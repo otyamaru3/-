@@ -21,9 +21,10 @@
 /*
   Brawl Stars Tactical Draft Arena — 2026-12-30 朝 改定 全111体・ガチ勢（上位帯3v3）一本
   ・スコア式（ガチ勢＝上位帯3v3一本）：
-      アンカー＝Brawl HQ レジェ+（勝率10＋使用率4）＋Brawl Meta レジェ+（勝率12＋採用率8＋BAN率8＝順位パーセンタイル）＋GameWith最強18 ＝ 60
+      アンカー＝Brawl HQ レジェ+（勝率12＋使用率2）＋Brawl Meta レジェ+（勝率16＋採用率3＋BAN率5＝順位パーセンタイル）＋GameWith最強22 ＝ 60
       クロス（合意±30・合成±18）＝BIガチ18・BIマルチ4・BZ全体勝率5・BZ使用率1・BS PICK勝率5・DraftMeta BAN3 ＝ 36
       最新プロYouTube（直近14日）＝4本以上30%／2〜3本22%／1本のみ14%／言及なし0%・キャップ撤廃（ytCap=100）・鮮度減衰 0.5^(日数/14)
+      プロ推薦コンセンサス（全111体共通）＝推薦/TOP/初手/実戦系（全111体Tier表以外）のランク戦動画での選出本数を全111体で順位パーセンタイル化 × 20%固定
   ・モード切替（全モード／ブロストライカー／エメラルドハント／強奪／賞金稼ぎ／ノックアウト／ホットゾーン）— BIのモード別スコア連動（モード別もガチ基準）
   ・実測クロスは外れ値±18点キャップ・ベイズ平滑化（HQ m=6,000）・新キャラ時間減衰（実装日から45日で自動0）
   ・判定保留（ランク戦未計測）：Brawl HQ・Brawl Meta レジェンド以上の両方が未計測のキャラは総合スコアを保留し一覧末尾の「⏳ 判定保留」帯へ分離
@@ -1389,8 +1390,8 @@ const BANDS = {
   "id": "all",
   "label": "ガチ勢（上位帯3v3）",
   "short": "ガチ勢",
-  "summary": "<strong>ガチ勢ランキング（2026-12-30 朝 改定・全111体・上位帯3v3一本）</strong>：1位<strong>エドガー（89点）</strong>・2位<strong>サージ（89点）</strong>・3位<strong>メロディー（87点）</strong>・4位<strong>ミスターP（87点）</strong>・5位<strong>ルー（83点）</strong>・6位<strong>8ビット（81点）</strong>・7位<strong>Emz（80点）</strong>・8位<strong>チャック（78点）</strong>・9位<strong>チェスター（78点）</strong>・10位<strong>ヴィンス（77点）</strong>。アンカー（上限なし）＝Brawl HQ レジェ+（勝率10＋使用率4）＋Brawl Meta レジェ+（勝率12＋採用率8＋BAN率8＝順位パーセンタイル）＋GameWith最強18＝60、クロス36（BIガチ18・BIマルチ4・BZ5・BZ使用1・SP5・BAN3）＋最新プロYouTube 0〜30%（4本以上30%／2〜3本22%／1本14%・<b>キャップ撤廃</b>）。<b>GameWith最強をアンカーへ復帰</b>し、<b>採用率・BAN率・HQ標本平滑化（m=6,000）</b>を追加、<b>プロYouTubeの途中切り捨てを撤廃</b>しました。ランク戦上位帯の実測が無いキャラ（ルビー・レイ）は<b>判定保留（ランク戦未計測）</b>として一覧末尾の帯へ分離しています。",
-  "basis": "全モード（ガチ勢＝上位帯3v3一本）：Brawl HQ Ranked「レジェンド以上（Legendary+）」12/29 8:49更新・観測12/17 8:02〜12/29 8:34 UTC・124,076戦・最低314有効試合・106体（ルビー・レイ・ウェンディ・サム・ジェヨン未掲載）→ 勝率10（ベイズm=6,000）＋使用率4／Brawl Meta（brawlstats.org）ガチバトル レジェンド以上 12/29・6,288,155戦・109体（ルビー・レイ未掲載）→ 勝率12（観測レンジ）＋採用率8＋BAN率8（順位パーセンタイル）／GameWith最強 12/22 13:43・111体 → 18／クロス：BIガチ 12/29 18:04〜18:15（109体）18・BIマルチ（111体）4・BrawlZone Ranked 7日 12/29（109体）5＋使用1・BS PICK 24h 12/29 18:03（109体）5・DraftMeta Masters+ BAN 12/29（111体）3／最新プロYouTube 直近14日 12/15〜29・検証済み13本・カバー111/111体（4本以上30%／2〜3本22%／1本14%・キャップ撤廃）／モード別＝BIガチ45＋BIマルチ15＋GW最強20＋BZモード/BAN20。すべて2026-12-29 18:03〜18:20 JST取得。"
+  "summary": "<strong>ガチ勢ランキング（2026-12-30 朝② 改定・全111体・上位帯3v3一本）</strong>：1位<strong>サージ（90点）</strong>・2位<strong>メロディー（90点）</strong>・3位<strong>ルー（86点）</strong>・4位<strong>8ビット（84点）</strong>・5位<strong>ミスターP（83点）</strong>・6位<strong>チェスター（80点）</strong>・7位<strong>チャック（79点）</strong>・8位<strong>ヴィンス（79点）</strong>・9位<strong>Emz（77点）</strong>・10位<strong>アンジェロ（77点）</strong>。アンカー（上限なし）＝Brawl HQ レジェ+（勝率12＋使用率2）＋Brawl Meta レジェ+（勝率16＋採用率3＋BAN率5＝順位パーセンタイル）＋GameWith最強22＝60、クロス36（BIガチ18・BIマルチ4・BZ5・BZ使用1・SP5・BAN3）＋最新プロYouTube 0〜30%（4本以上30%／2〜3本22%／1本14%・<b>キャップ撤廃</b>）＋<b>プロ推薦コンセンサス20%</b>（全111体Tier表以外の推薦/TOP/初手/実戦系動画での選出本数を全111体で順位パーセンタイル化）。<b>使用率・採用率・BAN率の「人気要因」を20→10へ半減</b>し、<b>プロ推薦コンセンサス</b>で「全111体Tier表1本だけに言及されたキャラ」が実測（人気）だけで上位へ出ないようにしました。ランク戦上位帯の実測が無いキャラ（ルビー・レイ）は<b>判定保留（ランク戦未計測）</b>として一覧末尾の帯へ分離しています。",
+  "basis": "全モード（ガチ勢＝上位帯3v3一本）：Brawl HQ Ranked「レジェンド以上（Legendary+）」12/29 8:49更新・観測12/17 8:02〜12/29 8:34 UTC・124,076戦・最低314有効試合・106体（ルビー・レイ・ウェンディ・サム・ジェヨン未掲載）→ 勝率12（ベイズm=6,000）＋使用率2（控えめなブレーキ）／Brawl Meta（brawlstats.org）ガチバトル レジェンド以上 12/29・6,288,155戦・109体（ルビー・レイ未掲載）→ 勝率16（観測レンジ）＋採用率3＋BAN率5（順位パーセンタイル）／GameWith最強 12/22 13:43・111体 → 22／クロス：BIガチ 12/29 18:04〜18:15（109体）18・BIマルチ（111体）4・BrawlZone Ranked 7日 12/29（109体）5＋使用1・BS PICK 24h 12/29 18:03（109体）5・DraftMeta Masters+ BAN 12/29（111体）3／最新プロYouTube 直近14日 12/15〜29・検証済み13本・カバー111/111体（4本以上30%／2〜3本22%／1本14%・キャップ撤廃）／プロ推薦コンセンサス：検証済みランク戦動画のうち全111体Tier表ではない推薦/TOP/初手/実戦系8本での選出本数を全111体で順位パーセンタイル化（20%固定・全111体）／モード別＝BIガチ45＋BIマルチ15＋GW最強20＋BZモード/BAN20。すべて2026-12-29 18:03〜18:20 JST取得。",
  }
 };
 const BADGE_DEFS = {
@@ -1819,7 +1820,7 @@ const DEFAULT_PATCH_WATCH = [
 
 const DEFAULT_DATA = {
   updated_at: "2026-12-29",
-  meta_sources_html: "\n<h3>📚 環境Tier 参照データ（2026-12-29 18:03〜18:20 JST 取得・全111体／ガチ勢＝上位帯3v3一本・2026-12-30 朝 改定）</h3><div class=\"src-tier\"><strong>🅰️ ガチ勢アンカー（スコアの中心・上限なし・合計60）</strong>：<strong>Brawl HQ Ranked「レジェンド以上（Legendary+）」</strong>（12/29 8:49更新・124,076戦・106体 → 勝率10〔ベイズm=6,000〕＋使用率4）／<strong>Brawl Meta（brawlstats.org）レジェンド以上</strong>（12/29・6,288,155戦・109体 → 勝率12〔観測レンジ0–100〕＋採用率8〔順位パーセンタイル〕＋BAN率8〔順位パーセンタイル〕）／<strong>GameWith 最強キャラランキング</strong>（2026/12/22 13:43更新・7段階・111体 → 18）</div><div class=\"src-tier\"><strong>🅱️ クロス（アンカー合意から±30点・合成±18点キャップ・合計36）</strong>：<strong>Brawl Insights ガチバトルTier</strong>（12/29 18:04〜18:15再取得・ランク戦30日・109体）→ 18／<strong>Brawl Insights マルチプレイTier</strong>（80M+・111体）→ 4／<strong>BrawlZone Ranked</strong>（12/29・7日・109体）→ 勝率5・使用率1／<strong>BS PICK</strong>（12/29 18:03・直近24h・8,823,558戦・109体）→ 5／<strong>DraftMeta Masters+ BAN</strong>（12/29・111体）→ 3</div><div class=\"src-tier\"><strong>📺 最新プロYouTube（直近14日 12/15〜29・検証済み13本・カバー111/111体）</strong>：<strong>4本以上30%／2〜3本22%／1本のみ14%／言及なし0%</strong>（未言及は残りの重みを再正規化）・<strong>キャップ撤廃（プロの評価点をそのまま反映）</strong>・鮮度減衰 0.5^(日数/14)。12/14公開の2本（Vlakx・してたんぽ初手）は15日前のため14日ルールで除外。</div><div class=\"src-tier\"><strong>🔶 参考のみ（スコア外）</strong>：GameWith 初心者おすすめ（初心者帯寄りのため不採用）／Brawl Planet（60体分のみ）／BTNランク戦（判定保留の補完ゲートのみ）。</div><p><strong>⏳ 判定保留（ランク戦未計測）</strong>：Brawl HQ と Brawl Meta レジェンド以上の両方が未計測のキャラ（ルビー・レイ）は、ランク戦実測が無いため総合スコアを保留し、一覧末尾の「判定保留」帯へ分離します（TOP圏には入れません。実測が取れ次第、自動で通常の順位へ）。</p><p><strong>2026-12-30 朝 改定</strong>：①プロYouTubeの途中クリップ（旧±20/±18/±14）を撤廃。②Brawl Metaの採用率・BAN率を順位パーセンタイル化してアンカーに追加し、Brawl HQ勝率のベイズ平滑化を m=2,500→6,000 に強化。③GameWith最強をアンカー18%へ復帰（初心者おすすめは0%のまま）。④環境Tierの計算は上位帯3v3の実測だけに統一し、帯切替ボタンを削除しました。</p>",
+  meta_sources_html: "\n<h3>📚 環境Tier 参照データ（2026-12-29 18:03〜18:20 JST 取得・全111体／ガチ勢＝上位帯3v3一本・2026-12-30 朝 改定）</h3><div class=\"src-tier\"><strong>🅰️ ガチ勢アンカー（スコアの中心・上限なし・合計60）</strong>：<strong>Brawl HQ Ranked「レジェンド以上（Legendary+）」</strong>（12/29 8:49更新・124,076戦・106体 → 勝率12〔ベイズm=6,000〕＋使用率2〔控えめなブレーキ〕）／<strong>Brawl Meta（brawlstats.org）レジェンド以上</strong>（12/29・6,288,155戦・109体 → 勝率16〔観測レンジ0–100〕＋採用率3〔順位パーセンタイル〕＋BAN率5〔順位パーセンタイル〕）／<strong>GameWith 最強キャラランキング</strong>（2026/12/22 13:43更新・7段階・111体 → 22）</div><div class=\"src-tier\"><strong>🅱️ クロス（アンカー合意から±30点・合成±18点キャップ・合計36）</strong>：<strong>Brawl Insights ガチバトルTier</strong>（12/29 18:04〜18:15再取得・ランク戦30日・109体）→ 18／<strong>Brawl Insights マルチプレイTier</strong>（80M+・111体）→ 4／<strong>BrawlZone Ranked</strong>（12/29・7日・109体）→ 勝率5・使用率1／<strong>BS PICK</strong>（12/29 18:03・直近24h・8,823,558戦・109体）→ 5／<strong>DraftMeta Masters+ BAN</strong>（12/29・111体）→ 3</div><div class=\"src-tier\"><strong>📺 最新プロYouTube（直近14日 12/15〜29・検証済み13本・カバー111/111体）</strong>：<strong>4本以上30%／2〜3本22%／1本のみ14%／言及なし0%</strong>（未言及は残りの重みを再正規化）・<strong>キャップ撤廃（プロの評価点をそのまま反映）</strong>・鮮度減衰 0.5^(日数/14)。12/14公開の2本（Vlakx・してたんぽ初手）は15日前のため14日ルールで除外。</div><div class=\"src-tier\"><strong>🤝 プロ推薦コンセンサス（2026-12-30 朝② 追加・全111体共通・固有名なし）</strong>：直近14日の検証済みランク戦動画のうち<strong>「全111体Tier表（kind=full-tier）ではない」推薦/TOP/初手/実戦系の動画（8本：やぴ×あちゃぴ・してたんぽ推し・じぇね初手・れび14選・SpenLC・じぇね隠れTOP10・しずく実戦・じぇね環境例）</strong>で、そのキャラが選出された本数 recN を数え、<strong>全111体での順位パーセンタイル（0–100）</strong>に換算して<strong>20%固定（PRO_CONS_W）</strong>で合成します（recN=0でも0点にせず順位パーセンタイルの下限に留める。分布：0本62体／1本26体／2本9体／3本6体／4本4体／5本2体／6本2体）。</div><div class=\"src-tier\"><strong>🔶 参考のみ（スコア外）</strong>：GameWith 初心者おすすめ（初心者帯寄りのため不採用）／Brawl Planet（60体分のみ）／BTNランク戦（判定保留の補完ゲートのみ）。</div><p><strong>⏳ 判定保留（ランク戦未計測）</strong>：Brawl HQ と Brawl Meta レジェンド以上の両方が未計測のキャラ（ルビー・レイ）は、ランク戦実測が無いため総合スコアを保留し、一覧末尾の「判定保留」帯へ分離します（TOP圏には入れません。実測が取れ次第、自動で通常の順位へ）。</p><p><strong>2026-12-30 朝 改定</strong>：①プロYouTubeの途中クリップ（旧±20/±18/±14）を撤廃。②Brawl Metaの採用率・BAN率を順位パーセンタイル化してアンカーに追加し、Brawl HQ勝率のベイズ平滑化を m=2,500→6,000 に強化。③GameWith最強をアンカーへ復帰（初心者おすすめは0%のまま）。④環境Tierの計算は上位帯3v3の実測だけに統一し、帯切替ボタンを削除しました。</p><p><strong>2026-12-30 朝② 改定</strong>：①<b>プロ推薦コンセンサス20%を追加</b>（上の🤝欄・全111体共通）。全111体Tier表1本だけの言及（recN=0）のキャラが実測85.5%だけで上位に飛び出す抜け穴を解消。②<b>人気要因（使用率・採用率・BAN率）を20→10へ半減</b>：HQ使用率4→2・Brawl Meta採用率8→3・BAN率8→5。解放分は勝率（HQ 10→12・Brawl Meta 12→16）とGameWith最強（18→22）へ配分。③プロYouTubeのキャップ撤廃（ytCap=100）・重み（4本以上30%／2〜3本22%／1本のみ14%）は維持。</p>",
   solo_builds: [
  {
   "id": "shelly",
@@ -2061,7 +2062,7 @@ const DEFAULT_DATA = {
  }
 ],
   solo_sources_html: "\n<h3>📚 ソロバトロワ 参照データ（2026-12-29 18:10〜18:15 JST 取得・全111体／BI＋GameWith中心 再構築版）</h3><div class=\"src-tier\"><strong>🅰️ 主軸</strong>：<strong>Brawl Insights マルチプレイ「ソロ バトルロイヤル」</strong>（mode_id=48000006・80M+勝敗・過去30日・トロ帯重み・111体・12/29 18:14再取得〈19時更新前のため12/28 19時版と同値〉）／<strong>GameWith バトルロイヤル（バトロイ）</strong>（2026/12/22 13:43更新・7段階・111体）</div><div class=\"src-tier\"><strong>📺 最新プロYouTube（ソロ・検証済み2本：なる 12/26 TOP10／Nave 12/26 TOP5＋EX・カバー12/111体）</strong>：<strong>4本以上30%／2〜3本22%／1本のみ10%／言及なし0%</strong>（現在は2本のため実質2本=22%／1本=10%）・YTキャップ <strong>4本以上±20点／2〜3本±18点／1本±14点</strong>（合意＝BIソロ＋GW）。</div><div class=\"src-tier\"><strong>🅱️ 実測クロスチェック（合意から±30点・合成±18点キャップ）</strong>：<strong>BrawlMetrics ソロ</strong>（12/29更新・2,669,596戦・111体）／<strong>BrawlZone ソロ</strong>（12/29取得・798,226 decided・111体）／<strong>Gamercraft ソロ</strong>（12/29取得・857,930戦・111体）</div><p><strong>2026-12-29 18時 修正</strong>：BrawlMetrics ソロの試合数 n（ベイズ補正の分母）が一部キャラで欠損・過小になっていたのを、12/29 18:10取得の実測 n に全111体で置き換えました（例：シェリー 319,900／エドガー 319,900／サンダーフロッグ 22,716）。SRC_POOL.solo も再計算（bm 54.37〜77.74／bzs 25.31〜61.26／gc 38.23〜60.10・平均 66.14／48.21／49.76）。</p>\n",
-  update_log_html: "<p><strong>📌 2026-12-30 朝 改定（ガチ勢＝上位帯3v3一本・採用率/BAN率アンカー・GameWith復帰・プロYouTubeキャップ撤廃・判定保留の分離）</strong>：①<b>プロYouTubeの途中切り捨てを撤廃</b>：旧ytCap（±20/±18/±14）をやめ、プロ評価点をそのまま反映（重みは4本以上30%／2〜3本22%／1本のみ14%／言及なし0%）。ジェシー・ビー・ボウ・ローサ・ビビなどの「弱い」評価が切り捨てられなくなりました。②<b>上位帯アンカーを再設計</b>：Brawl HQ レジェ+（勝率10〔ベイズm=6,000〕＋使用率4）＋Brawl Meta レジェ+（勝率12＋採用率8＋BAN率8＝順位パーセンタイル）＋GameWith最強18＝60。クロス36（BIガチ18・BIマルチ4・BZ5・BZ使用1・SP5・BAN3）。③<b>GameWith最強をアンカーへ復帰</b>（12/22 13:43のまま・初心者おすすめは引き続き0%）。④<b>ランク戦未計測のキャラを「判定保留」帯へ分離</b>：Brawl HQ・Brawl Meta レジェンド以上の両方が未計測のキャラ（ルビー・レイ）は総合スコアを保留し、TOP圏に入れず一覧末尾の判定保留帯に表示。⑤<b>環境Tierの計算を上位帯3v3の実測だけに統一</b>し、帯切替ボタンを削除。</p><ul class=\"log-list\"><li><strong>総合TOP10（変更前→変更後）</strong>：変更前 1.メロディー84・2.サージ83・3.ルビー81・4.ルー79・5.レイ77・6.ミスターP76・7.サンダーフロッグ74・8.Emz73・9.チャック73・10.エドガー72 ／ 変更後 1位<strong>エドガー（89点）</strong>・2位<strong>サージ（89点）</strong>・3位<strong>メロディー（87点）</strong>・4位<strong>ミスターP（87点）</strong>・5位<strong>ルー（83点）</strong>・6位<strong>8ビット（81点）</strong>・7位<strong>Emz（80点）</strong>・8位<strong>チャック（78点）</strong>・9位<strong>チェスター（78点）</strong>・10位<strong>ヴィンス（77点）</strong>。</li><li><strong>GameWith最強との主な整合（12/22）</strong>：チャック A（旧ガチ1位→8位）・ビビ S（旧ガチ6位→25位）・ボウ S+（旧8位→26位）・ビー A+（旧18位→53位）・ジェシー A（旧64点→71位）・ローサ B（旧58点→74位）を下降。ルビー・レイ（GW SS暫定）はランク戦上位帯実測が両方未計測のため判定保留へ。</li></ul><p>・<strong>日付</strong>：反映 2026-12-30（朝）。データ取得は 2026-12-29 18:03〜18:20 JST（Brawl HQ 12/29 8:49・Brawl Meta 12/29・GameWith 12/22 13:43・BI 12/29 18:04〜18:15・BrawlZone/BS PICK 12/29・DraftMeta 12/29・プロYouTube 12/15〜29の13本）。</p>",
+  update_log_html: "<p><strong>📌 2026-12-30 朝② 改定（プロ推薦コンセンサス20%追加・使用率/採用率/BAN率の重み半減）</strong>：①<b>プロ推薦コンセンサス（全111体共通・固有名なし）を追加</b>：直近14日の検証済みランク戦動画のうち<b>全111体Tier表（full-tier）ではない</b>推薦/TOP/初手/実戦系の8本で、そのキャラが選出された本数 recN を全111体で<b>順位パーセンタイル化（0–100）</b>し、<b>20%固定（PRO_CONS_W）</b>で合成（recN=0でも0点にせず下限あり）。全111体Tier表1本だけの言及（recN=0）のキャラが実測（人気）85.5%だけで上位に飛び出す抜け穴を解消しました。②<b>使用率・採用率・BAN率の「人気要因」を20→10へ半減</b>：HQ使用率4→2・Brawl Meta採用率8→3・BAN率8→5。解放分は勝率（HQ 10→12・Brawl Meta 12→16）と<b>GameWith最強 18→22</b>へ配分。③<b>プロYouTubeのキャップ撤廃（ytCap=100）・重み（4本以上30%／2〜3本22%／1本のみ14%）・弱評価の切り捨て撤廃はそのまま維持</b>。</p><ul class=\"log-list\"><li><strong>TOP10（変更前→変更後）</strong>：変更前 1.エドガー89・2.サージ89・3.メロディー87・4.ミスターP87・5.ルー83・6.8ビット81・7.Emz80・8.チャック78・9.チェスター78・10.ヴィンス77 ／ 変更後 1位<strong>サージ（90点）</strong>・2位<strong>メロディー（90点）</strong>・3位<strong>ルー（86点）</strong>・4位<strong>8ビット（84点）</strong>・5位<strong>ミスターP（83点）</strong>・6位<strong>チェスター（80点）</strong>・7位<strong>チャック（79点）</strong>・8位<strong>ヴィンス（79点）</strong>・9位<strong>Emz（77点）</strong>・10位<strong>アンジェロ（77点）</strong>。</li><li><strong>主な動き</strong>：エドガー（旧1位89→13位75・推薦選出0本・プロYT1本）・エル・プリモ（旧12位73→33位66・選出0本）・ビビ（旧25位69→38位62・選出0本）が下降。推薦コンセンサス6本のサージ・メロディー、4本のルー、3本のチェスター・ヴィンス・8ビットが上位へ。リコ（旧17位71→29位67）・モーティス（旧18位71→28位68）・ブロック（旧11位76→20位72）は使用率・BAN率の重み半減で下降。</li></ul><p><strong>📌 2026-12-30 朝 改定（旧版・数値は当時のもの。最新の重みは上の「朝② 改定」）</strong>：①<b>プロYouTubeの途中切り捨てを撤廃</b>：旧ytCap（±20/±18/±14）をやめ、プロ評価点をそのまま反映（重みは4本以上30%／2〜3本22%／1本のみ14%／言及なし0%）。ジェシー・ビー・ボウ・ローサ・ビビなどの「弱い」評価が切り捨てられなくなりました。②<b>上位帯アンカーを再設計</b>：Brawl HQ レジェ+（勝率10〔ベイズm=6,000〕＋使用率4）＋Brawl Meta レジェ+（勝率12＋採用率8＋BAN率8＝順位パーセンタイル）＋GameWith最強18＝60。クロス36（BIガチ18・BIマルチ4・BZ5・BZ使用1・SP5・BAN3）。③<b>GameWith最強をアンカーへ復帰</b>（12/22 13:43のまま・初心者おすすめは引き続き0%）。④<b>ランク戦未計測のキャラを「判定保留」帯へ分離</b>：Brawl HQ・Brawl Meta レジェンド以上の両方が未計測のキャラ（ルビー・レイ）は総合スコアを保留し、TOP圏に入れず一覧末尾の判定保留帯に表示。⑤<b>環境Tierの計算を上位帯3v3の実測だけに統一</b>し、帯切替ボタンを削除。</p><ul class=\"log-list\"><li><strong>総合TOP10（変更前→変更後）</strong>：変更前 1.メロディー84・2.サージ83・3.ルビー81・4.ルー79・5.レイ77・6.ミスターP76・7.サンダーフロッグ74・8.Emz73・9.チャック73・10.エドガー72 ／ 変更後 1位<strong>エドガー（89点）</strong>・2位<strong>サージ（89点）</strong>・3位<strong>メロディー（87点）</strong>・4位<strong>ミスターP（87点）</strong>・5位<strong>ルー（83点）</strong>・6位<strong>8ビット（81点）</strong>・7位<strong>Emz（80点）</strong>・8位<strong>チャック（78点）</strong>・9位<strong>チェスター（78点）</strong>・10位<strong>ヴィンス（77点）</strong>。</li><li><strong>GameWith最強との主な整合（12/22）</strong>：チャック A（旧ガチ1位→8位）・ビビ S（旧ガチ6位→25位）・ボウ S+（旧8位→26位）・ビー A+（旧18位→53位）・ジェシー A（旧64点→71位）・ローサ B（旧58点→74位）を下降。ルビー・レイ（GW SS暫定）はランク戦上位帯実測が両方未計測のため判定保留へ。</li></ul><p>・<strong>日付</strong>：反映 2026-12-30（朝）。データ取得は 2026-12-29 18:03〜18:20 JST（Brawl HQ 12/29 8:49・Brawl Meta 12/29・GameWith 12/22 13:43・BI 12/29 18:04〜18:15・BrawlZone/BS PICK 12/29・DraftMeta 12/29・プロYouTube 12/15〜29の13本）。</p>",
   patch_watch: DEFAULT_PATCH_WATCH
 };
 
@@ -2236,15 +2237,19 @@ const SOLO_ROSTER = {
   "dynamike": {"jp":"ダイナマイク","bm":[63.9,0.97,25842],"bz":[42.9,0.81,6427],"gc":[39.1,12.1,10418],"btn":null,"apt":null,"gw":"A"},
   "barley": {"jp":"バーリー","bm":[68.2,0.82,21891],"bz":[44.0,0.39,3096],"gc":[35.8,4.4,3792],"btn":null,"apt":null,"gw":"B"},
 };
-/* ============ スコア計算（2026-12-30 朝 改定：ガチ勢＝上位帯3v3一本・全111体）
-   1) アンカー（上限なし・合意）＝Brawl HQ レジェンド以上（勝率10〔ベイズm=6,000〕＋使用率4）
-      ＋Brawl Meta（brawlstats.org）レジェンド以上（勝率12〔観測レンジ0–100〕＋採用率8＋BAN率8〔順位パーセンタイル〕）
-      ＋GameWith最強18 ＝ 60。
+/* ============ スコア計算（2026-12-30 朝② 改定：ガチ勢＝上位帯3v3一本・全111体）
+   1) アンカー（上限なし・合意）＝Brawl HQ レジェンド以上（勝率12〔ベイズm=6,000〕＋使用率2＝控えめなブレーキ）
+      ＋Brawl Meta（brawlstats.org）レジェンド以上（勝率16〔観測レンジ0–100〕＋採用率3＋BAN率5〔順位パーセンタイル〕）
+      ＋GameWith最強22 ＝ 60。（使用率・採用率・BAN率の人気要因は 20→10 へ半減）
    2) クロス（アンカー合意から±30点・合成±18点）＝BIガチ18・BIマルチ4・BZ全体勝率5・BZ使用率1・BS PICK勝率5・DraftMeta BAN3 ＝ 36。
    3) 最新プロYouTube（直近14日・検証済み動画のみ）＝4本以上30%／2〜3本22%／1本のみ14%／言及なし0%（キャップ撤廃・残りを再正規化）。
-   4) 総合＝ガチ勢（上位帯3v3）一本。bandId "all" は "legend" と同じ計算を返す。
-   5) ランク戦上位帯アンカー実測（HQ も BSC も両方）が未計測のキャラ＝判定保留（ランク戦未計測）。総合スコアを出さず一覧末尾へ分離。
-   6) GameWith 初心者おすすめ と 手動プロ評価はスコアに使わない（初心者帯の偏り・主観バイアスを避ける）。 */
+   4) プロ推薦コンセンサス（全111体共通・固有名なし）＝PRO_YT_LATEST の「全111体Tier表（kind="full-tier"）ではない」ランク戦動画
+      （推薦/TOP/初手/実戦系：scope==="ranked" かつ kind!=="full-tier"）での選出本数 recN を全111体で順位パーセンタイル化（0–100）し、
+      PRO_CONS_W=20% 固定で合成（YTカバー時は残りを比例縮小）。選出0本でも0点にせず順位パーセンタイルの下限に留める。
+      複数の推薦動画で繰り返し選ばれるキャラが高く、全111体Tier表1本だけの言及（recN=0）のキャラは低くなる。
+   5) 総合＝ガチ勢（上位帯3v3）一本。bandId "all" は "legend" と同じ計算を返す。
+   6) ランク戦上位帯アンカー実測（HQ も BSC も両方）が未計測のキャラ＝判定保留（ランク戦未計測）。総合スコアを出さず一覧末尾へ分離。
+   7) GameWith 初心者おすすめ と 手動プロ評価はスコアに使わない（初心者帯の偏り・主観バイアスを避ける）。 */
 const LAST_PATCH_DATE = "2026-11-11"; // 最終バランス調整（新キャラ減衰・調整ウォッチ用）
 const NEW_DECAY_DAYS = 45, NEW_MAX_PENALTY = 8;
 const SHRINK_PRIOR = 50.0;      // ベイズ事前勝率 50.0%
@@ -2252,11 +2257,14 @@ const SHRINK = { bzMode: 3250, bzAll: 19000, hq: 6000, sp: 32000, app: 15500, bm
 const OUTLIER = { sub: 30, total: 18 };
 const GW_PTS = { "SSS": 100, "SS": 90, "S+": 80, "S": 70, "A+": 60, "A": 50, "B": 40 };
 const BAND_W = {
-  /* 2026-12-30 朝 改定：ガチ勢（上位帯3v3）一本・帯切替なし（総合＝ガチ勢）。
-     アンカー（上限なし・合意）＝Brawl HQ レジェ+（勝率10・使用率4）＋Brawl Meta レジェ+（勝率12＝観測レンジ0–100・採用率8・BAN率8＝順位パーセンタイル）＋GameWith最強18 ＝ 60。
+  /* 2026-12-30 朝② 改定：ガチ勢（上位帯3v3）一本・帯切替なし（総合＝ガチ勢）。
+     アンカー（上限なし・合意）＝Brawl HQ レジェ+（勝率12・使用率2）＋Brawl Meta レジェ+（勝率16＝観測レンジ0–100・採用率3・BAN率5＝順位パーセンタイル）＋GameWith最強22 ＝ 60。
+     使用率・採用率・BAN率（人気要因）は 4+8+8=20 → 2+3+5=10 へ半減（使用率は「低標本・超特化ノイズを抑える控えめなブレーキ」程度）。
+     解放分は 勝率（HQ 10→12・Brawl Meta 12→16＝+6）と GameWith最強（18→22＝+4）へ配分。
      クロス（合意から±30・合成±18）＝BIガチ18・BIマルチ4・BZ全体勝率5・BZ使用率1・BS PICK勝率5・DraftMeta BAN3 ＝ 36。
-     最新プロYouTube＝4本以上30%／2〜3本22%／1本のみ14%／言及なし0%（キャップ撤廃・言及本数だけで信頼度を制御）。 */
-  legend: { hqW: 10, hqP: 4, bscW: 12, bscP: 8, bscB: 8, gwStr: 18, cross: 36 }
+     最新プロYouTube＝4本以上30%／2〜3本22%／1本のみ14%／言及なし0%（キャップ撤廃・言及本数だけで信頼度を制御）。
+     プロ推薦コンセンサス＝PRO_CONS_W（20%）固定・全111体共通の順位パーセンタイル。 */
+  legend: { hqW: 12, hqP: 2, bscW: 16, bscP: 3, bscB: 5, gwStr: 22, cross: 36 }
 };
 const BAND_W_MODE = {
   /* モード別（6モード）は上位帯のモード別実測が無いため従来式（ガチ基準）。 */
@@ -2305,6 +2313,39 @@ const PRO_YT_LATEST = {"updated_at":"2026-12-29","window":"2026-12-15〜2026-12-
    評価動画 4本以上=30%／2〜3本=22%／1本のみ=10%／言及なし=0%、YTキャップは合意(BI+GW)から 4本以上±20点／2〜3本±18点／1本±14点 */
 function ytWeight(n) { return n >= 4 ? 30 : (n >= 2 ? 22 : (n === 1 ? 14 : 0)); }  /* 2026-12-30 朝：1本のみ 10→14%（キャップ撤廃に伴い単独動画の重みを現実的な範囲で少し上げる） */
 function ytCap(n) { return 100; }  /* 2026-12-30 朝：ガチ勢のYTクリップを撤廃（プロ評価点をそのまま使用。信頼度は ytWeight(n) で制御） */
+/* ==== 2026-12-30 朝② 追加：プロ推薦コンセンサス（全111体共通・固有名なし） ====
+   PRO_YT_LATEST.scores[slug].ids のうち「scope==='ranked' かつ kind!=='full-tier'」の動画（推薦/TOP/初手/実戦系：全111体Tier表以外）で
+   選出された本数 recN を数え、全111体での順位パーセンタイル（biasPctMap・0–100）をコンセンサス点にする。
+   ・recN=0（全111体Tier表1本だけの言及）でも0点にはならない（順位パーセンタイルの下限）。
+   ・複数の推薦動画で繰り返し選ばれるキャラほど高い。
+   ・重み PRO_CONS_W=20%（ガチ勢の全莫平均のみ。YTと同じく残りの重みを比例縮小。モード別・ソロには適用しない）。 */
+const PRO_CONS_W = 20;
+let PRO_CONS_IDX = null;
+function proConsensusIndex() {
+  if (PRO_CONS_IDX) return PRO_CONS_IDX;
+  const vids = PRO_YT_LATEST.videos || [];
+  const byId = {};
+  vids.forEach(v => { byId[v.id] = v; });
+  const sc = PRO_YT_LATEST.scores || {};
+  const pairs = [];
+  const cnt = {};
+  ROSTER.forEach(e => {
+    const yt = sc[e.k];
+    if (!yt || yt.score == null) return;
+    let n = 0;
+    (yt.ids || []).forEach(id => { const v = byId[id]; if (v && v.scope === "ranked" && v.kind !== "full-tier") n++; });
+    cnt[e.k] = n;
+    pairs.push([e.k, n]);
+  });
+  PRO_CONS_IDX = { n: cnt, pct: biasPctMap(pairs) };
+  return PRO_CONS_IDX;
+}
+function proConsensusOf(k) {
+  const idx = proConsensusIndex();
+  if (!idx || !Object.prototype.hasOwnProperty.call(idx.pct, k)) return null;
+  return { n: idx.n[k], pct: idx.pct[k] };
+}
+function proConsensusN(k) { const p = proConsensusOf(k); return p ? p.n : 0; }
 /* ソロは従来どおりのキャップ（±20/±18/±14）と重み（4本以上30%／2〜3本22%／1本10%）を維持 */
 function soloYtWeight(n) { return n >= 4 ? 30 : (n >= 2 ? 22 : (n === 1 ? 10 : 0)); }
 function soloYtCap(n) { return n >= 4 ? 20 : (n >= 2 ? 18 : 14); }
@@ -2355,14 +2396,15 @@ function ytVideosHtml(scope) {
   var sc = PRO_YT_LATEST.scores || {}, ss = PRO_YT_LATEST.soloScores || {};
   var cov = Object.keys(sc).length, covSolo = Object.keys(ss).length;
   var head = `<h3>📺 直近14日（${esc(PRO_YT_LATEST.window)}）のプロ・YouTube最新Tier（検証済み ${all.length}本／${scope === "solo" ? "ソロ用 " + covSolo + "/111体カバー" : "ガチ勢用 " + cov + "/111体カバー"}）</h3>`
-    + `<p class="yt-lead">公開日・チャンネル・URLを確認した動画のみ採用（12/14〜12/28の外・公開日未確認・古い環境の動画は不採用）。重み：ガチ勢＝評価動画4本以上=${ytWeight(4)}%／2〜3本=${ytWeight(3)}%／1本のみ=${ytWeight(1)}%／言及なし=0%（残りの重みを再正規化・ペナルティなし・<strong>キャップ撤廃</strong>でプロの評価点をそのまま反映）。ソロ＝4本以上=${soloYtWeight(4)}%／2〜3本=${soloYtWeight(3)}%／1本のみ=${soloYtWeight(1)}%・キャップは合意（BIソロ＋GW）から±${soloYtCap(4)}点／±${soloYtCap(3)}点／±${soloYtCap(1)}点。</p>`
+    + `<p class="yt-lead">公開日・チャンネル・URLを確認した動画のみ採用（12/14〜12/28の外・公開日未確認・古い環境の動画は不採用）。重み：ガチ勢＝評価動画4本以上=${ytWeight(4)}%／2〜3本=${ytWeight(3)}%／1本のみ=${ytWeight(1)}%／言及なし=0%（残りの重みを再正規化・ペナルティなし・<strong>キャップ撤廃</strong>でプロの評価点をそのまま反映）。<strong>🤝 プロ推薦コンセンサス（2026-12-30 朝② 追加）</strong>＝全111体Tier表（kind=full-tier）ではない推薦/TOP/初手/実戦系のランク戦動画での選出本数を全111体で順位パーセンタイル化し<strong>${PRO_CONS_W}%固定</strong>で合成（0本でも0点にせず下限あり）。ソロ＝4本以上=${soloYtWeight(4)}%／2〜3本=${soloYtWeight(3)}%／1本のみ=${soloYtWeight(1)}%・キャップは合意（BIソロ＋GW）から±${soloYtCap(4)}点／±${soloYtCap(3)}点／±${soloYtCap(1)}点。</p>`
     + `<p class="yt-lead"><strong>⏳ 鮮度重み</strong>：動画公開日からの経過日数で <code>0.5^(日数/14)</code>（0日=1.00／7日=0.71／14日=0.50）を各動画のスコアに掛けて<strong>加重平均</strong>し直しています（新しい実測ほど強く反映）。<strong>📐 パーセンタイル正規化</strong>：クリエイターのTier表は最上位が SS／SSS／★ と異なり、1枠あたりの人数も違うため、固定ラベル採点はせず<strong>常に全行の人数・並び（上→下・同じ行は左が強い）から順位パーセンタイル</strong>（<code>100×(110−順位)/110</code> 等）で点にします。新キャラ追加時も同じ規則です。</p>`;
   return head + list.map(ytVideoLine).join("");
 }
 function ytChipText(k, s) {
   var yt = s && s.yt; if (!yt || !yt.n) return "";
   var tags = (yt.tags || []).slice(0, 3).join("・");
-  return "📺 最新YT " + Math.round(yt.score) + "点（" + yt.n + "本: " + tags + (yt.n > 3 ? " ほか" + (yt.n - 3) + "本" : "") + "）";
+  var pc = s && s.proCons;
+  return "📺 最新YT " + Math.round(yt.score) + "点（" + yt.n + "本: " + tags + (yt.n > 3 ? " ほか" + (yt.n - 3) + "本" : "") + "）" + (pc ? "／🤝 推薦選出" + pc.n + "本" : "");
 }
 function clamp(x, a, b) { a = a || 0; b = b === undefined ? 100 : b; return Math.max(a, Math.min(b, x)); }
 function r1(x) { return Math.round(x * 10) / 10; }
@@ -2431,12 +2473,13 @@ function robustCross(consensus, crosses) {
 }
 
 const MISSING_LABEL = {
-  legend: { hqW: "HQレジェ+ 勝率", hqP: "HQレジェ+ 使用率", bscW: "Brawl Metaレジェ+ 勝率", bscP: "Brawl Metaレジェ+ 採用率", bscB: "Brawl Metaレジェ+ BAN率", gwStr: "GameWith最強", cross: "実測クロス(BIガチ/BIマルチ/BZ/SP/BAN)", proYt: "最新プロYT（12/15〜29）" }
+  legend: { hqW: "HQレジェ+ 勝率", hqP: "HQレジェ+ 使用率", bscW: "Brawl Metaレジェ+ 勝率", bscP: "Brawl Metaレジェ+ 採用率", bscB: "Brawl Metaレジェ+ BAN率", gwStr: "GameWith最強", cross: "実測クロス(BIガチ/BIマルチ/BZ/SP/BAN)", proYt: "最新プロYT（12/15〜29）", proCons: "プロ推薦コンセンサス(選出本数)" }
 };
-/* ============ ガチ勢帯の内訳（2026-12-30 朝 改定・ガチ勢一本／上位帯実測アンカー方式） ============
+/* ============ ガチ勢帯の内訳（2026-12-30 朝② 改定・ガチ勢一本／上位帯実測アンカー方式）
    アンカー（合意・上限なし）＝Brawl HQ レジェンド以上（勝率・使用率）＋Brawl Meta（brawlstats.org）レジェンド以上（勝率・採用率・BAN率）＋GameWith最強。
    クロス（合意から±30・合成±18）＝BIガチ・BIマルチ・BZ全体勝率・BZ使用率・BS PICK勝率・DraftMeta BAN。
-   モード別（6モード）は従来式（BIガチ45・BIマルチ15・GW20＋BZモード/BAN）。
+   プロ推薦コンセンサス（全111体共通）＝全111体Tier表以外のランク戦動画での選出本数の順位パーセンタイル（proConsensusIndex）・PRO_CONS_W=20%固定（全モード平均のみ）。
+   モード別（6モード）は従来式（BIガチ45・BIマルチ15・GW20＋BZモード/BAN）＝コンセンサスは適用しない。
    ランク戦上位帯アンカー実測（HQ も BSC も両方）が未計測のキャラは anchorMissing=true → 判定保留（ランク戦未計測）。 */
 function bscPbIndex() {
   if (BSC_PB_IDX) return BSC_PB_IDX;
@@ -2541,7 +2584,10 @@ function computeBand(e, bandId, modeId) {
   const ytE = ytEntryOf(e.k);
   const ytSc = (ytE && ytE.score != null) ? ytFreshScore(ytE) : null;
   const wYt = (ytE && ytSc != null) ? ytWeight(ytE.n) : 0;
-  const baseScale = (100 - wYt) / 100;
+  /* 🤝 プロ推薦コンセンサス（全111体共通・ランク戦の推薦/TOP/初手/実戦系動画での選出本数の順位パーセンタイル）。全モード平均のみ・判定保留は0。 */
+  const pcE = (!isModeBand && !holdRanked) ? proConsensusOf(e.k) : null;
+  const wCons = (pcE && pcE.pct != null) ? PRO_CONS_W : 0;
+  const baseScale = (100 - wYt - wCons) / 100;
   /* 合意＝上位帯実測アンカー（主軸キー：w のうち cross 以外） */
   const mainKeys = Object.keys(w).filter(x => x !== "cross");
   let tw = 0, acc = 0;
@@ -2562,6 +2608,7 @@ function computeBand(e, bandId, modeId) {
     add("cross", cross, w.cross * baseScale);
   }
   if (!holdRanked && ytClamped != null) add("proYt", ytClamped, wYt);
+  if (!holdRanked && pcE && pcE.pct != null) add("proCons", pcE.pct, wCons);
   let totW = 0;
   parts.forEach(p => { if (p.score != null) totW += p.w; });
   const missing = parts.filter(p => p.score == null).map(p => p.label);
@@ -2602,6 +2649,7 @@ function computeBand(e, bandId, modeId) {
     parts: parts, missing: missing, noMeasured: !hasMeasured, holdRanked: holdRanked, consensus: consensus, cross: cross, crosses: made.crosses, crossScores: cs,
     wrS: wrS, pickS: pickS, banS: banS,
     yt: (ytE ? { score: ytSc, raw: ytE.score, clamped: ytClamped, consensus: consensus, n: ytE.n, ids: ytE.ids, tags: ytE.tags, jp: ytE.jp || null, ov: ytE.ov || null } : null), ytW: wYt,
+    proCons: (pcE ? { n: pcE.n, pct: pcE.pct } : null), consW: wCons,
     ban: (made.raw.ban != null ? made.raw.ban : (e.ban != null ? e.ban : null)),
     raw: made.raw, gwTier: GW_TIER[e.k] || null,
     biR: byKey.biR ? byKey.biR.score : (cs.biR != null ? cs.biR : null), biMP: byKey.biMP ? byKey.biMP.score : (cs.biMP != null ? cs.biMP : null), gwS: byKey.gwStr ? byKey.gwStr.score : (cs.gwStr != null ? cs.gwStr : null),
@@ -3463,7 +3511,7 @@ function statLine(r) {
 function sourceChipText(r) {
   const isMode = currentMode !== "all";
   if (isMode) return `実測: BrawlZone ${MODES[currentMode].label} ランク戦7日＋Brawl Insights（ガチ・マルチ 同モード）＋GameWith最強（全体）`;
-  return "実測: Brawl HQ レジェ+・Brawl Meta レジェ+（勝率・採用率・BAN率）＋GameWith最強＝アンカー／Brawl Insights ガチ・マルチ・BrawlZone・BS PICK・DraftMeta BAN＝クロス／最新プロYouTube";
+  return "実測: Brawl HQ レジェ+・Brawl Meta レジェ+（勝率・採用率・BAN率）＋GameWith最強＝アンカー／Brawl Insights ガチ・マルチ・BrawlZone・BS PICK・DraftMeta BAN＝クロス／最新プロYouTube＋プロ推薦コンセンサス（選出本数）";
 }
 /* 照合ライン（Brawl Insights／GameWith）：スコアの主軸。生の数値と本表順位との比較目安を並記する。 */
 function ourTierFromRank(rank, n) {
@@ -3539,7 +3587,7 @@ function renderMetaCards(list, overallRank) {
     chips.push(`<span class="chip mode">${esc(sourceChipText(r))}</span>`);
     { const rl = roleOf(r.e.k); if (rl) lead.push(`<span class="chip rtag" title="役割・射程：GameWith全キャラ一覧（2026-11-10更新）">${esc(rl.role)}・${esc(rl.range)}</span>`); }
     const ytChip = ytChipText(r.e.k, s.subL || s);
-    if (ytChip) { const ytObj = (s.subL || s).yt; const ytFl = ytObj ? ytFlagText(ytObj) : ""; chips.push(`<span class="chip yt" title="直近14日(${esc(PRO_YT_LATEST.window)})に公開・検証したプロYouTube動画 ${s.subL ? s.subL.yt.n : (s.yt ? s.yt.n : 0)}本の合意。1本のみは${ytWeight(1)}%、2〜3本は${ytWeight(3)}%、4本以上は${ytWeight(4)}%でガチ勢スコアに反映（未言及は重み0で再正規化・ペナルティなし）。2026-12-30 朝に途中切り捨て（旧±20/±18/±14キャップ）を撤廃し、プロの評価点をそのまま反映。⏳鮮度重み 0.5^(公開日からの日数/14)（0日=1.00→14日=0.50）で動画別スコアを加重平均。${ytFl ? ytFl + "。" : ""}詳細は下の🧮スコア式と📚参照ソース。">${esc(ytChip)}${ytFl ? ' <b>⚠</b>' : ''}</span>`); }
+    if (ytChip) { const ytObj = (s.subL || s).yt; const ytFl = ytObj ? ytFlagText(ytObj) : ""; chips.push(`<span class="chip yt" title="直近14日(${esc(PRO_YT_LATEST.window)})に公開・検証したプロYouTube動画 ${s.subL ? s.subL.yt.n : (s.yt ? s.yt.n : 0)}本の合意。1本のみは${ytWeight(1)}%、2〜3本は${ytWeight(3)}%、4本以上は${ytWeight(4)}%でガチ勢スコアに反映（未言及は重み0で再正規化・ペナルティなし）。2026-12-30 朝に途中切り捨て（旧±20/±18/±14キャップ）を撤廃し、プロの評価点をそのまま反映。⏳鮮度重み 0.5^(公開日からの日数/14)（0日=1.00→14日=0.50）で動画別スコアを加重平均。🤝 プロ推薦コンセンサス（2026-12-30 朝② 追加）＝全111体Tier表（full-tier）以外の推薦/TOP/初手/実戦系動画での選出本数を全111体で順位パーセンタイル化し${PRO_CONS_W}%固定で合成（0本でも0点にしない）。${ytFl ? ytFl + "。" : ""}詳細は下の🧮スコア式と📚参照ソース。">${esc(ytChip)}${ytFl ? ' <b>⚠</b>' : ''}</span>`); }
     { const rc = recentChipHtml(r.e.k); if (rc) chips.push(rc); }
     if (s.newActive) chips.push(`<span class="pen-chip">実装から ${s.days}日・新キャラ補正 −${Math.round(s.penalty)}点（45日で自動0）</span>`);
     if (isModeView) {
@@ -3713,20 +3761,22 @@ function renderFormula() {
   const wLm = BAND_W_MODE.legend;
   const cwA = CROSS_W.legendAll, cwM = CROSS_W.legendMode;
   const anchorSum = wL.hqW + wL.hqP + wL.bscW + wL.bscP + wL.bscB + wL.gwStr;
-  const eqL = `スコア ＝ <span class="w">Brawl HQ レジェ+勝率 × ${wL.hqW}%</span> ＋ <span class="w">Brawl HQ レジェ+使用率 × ${wL.hqP}%</span> ＋ <span class="w">Brawl Meta レジェ+勝率 × ${wL.bscW}%</span> ＋ <span class="w">Brawl Meta レジェ+採用率 × ${wL.bscP}%</span> ＋ <span class="w">Brawl Meta レジェ+BAN率 × ${wL.bscB}%</span> ＋ <span class="w">GameWith最強 × ${wL.gwStr}%</span>（アンカー合計 ${anchorSum}）＋ <span class="w">実測クロス × ${wL.cross}%</span> ＋ <span class="w">最新プロYouTube(直近14日) × 0〜${ytWeight(4)}%</span>（100点満点・YTカバー時は残りの重みを比例縮小）`;
+  const eqL = `スコア ＝ <span class="w">Brawl HQ レジェ+勝率 × ${wL.hqW}%</span> ＋ <span class="w">Brawl HQ レジェ+使用率 × ${wL.hqP}%</span> ＋ <span class="w">Brawl Meta レジェ+勝率 × ${wL.bscW}%</span> ＋ <span class="w">Brawl Meta レジェ+採用率 × ${wL.bscP}%</span> ＋ <span class="w">Brawl Meta レジェ+BAN率 × ${wL.bscB}%</span> ＋ <span class="w">GameWith最強 × ${wL.gwStr}%</span>（アンカー合計 ${anchorSum}）＋ <span class="w">実測クロス × ${wL.cross}%</span> ＋ <span class="w">最新プロYouTube(直近14日) × 0〜${ytWeight(4)}%</span> ＋ <span class="w">プロ推薦コンセンサス(選出本数パーセンタイル) × ${PRO_CONS_W}%</span>（100点満点・プロYouTube/コンセンサスを入れる分だけ残りの重みを比例縮小）`;
   document.getElementById("formulaBody").innerHTML = `
     <div class="formula-eq">
       ${isMode ? `モード別（${esc((MODES[currentMode] || {}).label || currentMode)}）＝ <span class="w">BIガチ・同モード × ${wLm.biR}%</span> ＋ <span class="w">BIマルチ・同モード × ${wLm.biMP}%</span> ＋ <span class="w">GameWith最強 × ${wLm.gwStr}%</span> ＋ <span class="w">BZモード/BAN クロス × ${wLm.cross}%</span> ＋ <span class="w">最新プロYouTube 0〜${ytWeight(4)}%</span>` : eqL}
     </div>
-    <p>・<strong>いまの方式（2026-12-30 朝 改定・ガチ勢＝上位帯3v3一本／全111体共通・キャラ名ハードコードなし）</strong>：<strong>アンカー＝Brawl HQ レジェンド以上（勝率${wL.hqW}%＋使用率${wL.hqP}%）＋Brawl Meta レジェンド以上（勝率${wL.bscW}%＋採用率${wL.bscP}%＋BAN率${wL.bscB}%）＋GameWith最強（${wL.gwStr}%）</strong>を<b>上限なしの合意</b>にし、<strong>クロス${wL.cross}%（各±${OUTLIER.sub}・合成±${OUTLIER.total}）＝BIガチ${cwA.biR}・BIマルチ${cwA.biMP}・BZ全体勝率${cwA.bzW}・BZ使用率${cwA.bzP}・BS PICK勝率${cwA.spW}・DraftMeta BAN${cwA.ban}</strong>を<b>アンカー合意から±${OUTLIER.sub}点（合成±${OUTLIER.total}点）に制限して</b>合成します。これに<strong>直近14日の検証済みプロYouTube最新Tier</strong>（4本以上=${ytWeight(4)}%／2〜3本=${ytWeight(3)}%／1本のみ=${ytWeight(1)}%／言及なし=0%）を上乗せ${isMode ? "。モード別＝BIガチ" + wLm.biR + "%＋BIマルチ" + wLm.biMP + "%＋GW最強" + wLm.gwStr + "%＋BZモード/BAN " + wLm.cross + "%（＋プロYouTube）" : ""}。</p>
-    <p>・<strong>2026-12-30 朝 改定の3点（12/29版からの変更）</strong>：① <b>プロYouTubeの途中切り捨て（旧ytCap ±20/±18/±14）を撤廃</b>。プロが「最弱・弱い」と評価した点を勝率側の値で切り捨てないようにし、信頼度は言及本数（4本以上${ytWeight(4)}%／2〜3本${ytWeight(3)}%／1本${ytWeight(1)}%）だけで制御します。② <b>上位帯アンカーに採用率・BAN率・標本平滑化を追加</b>：Brawl Meta（brawlstats.org）レジェンド以上の<b>採用率(pick_rate)とBAN率(ban_rate)を順位パーセンタイル化</b>してアンカーに組み込み、Brawl HQの勝率はベイズ平滑化 m=${fmtNum(SHRINK.hq)}（旧2,500）に強化して少標本（991戦・2,393戦など）のブレを抑えました。③ <b>GameWith最強をアンカーへ復帰（${wL.gwStr}%）</b>：同環境（12/22 13:43のまま）の信頼基準として弱キャラのブレーキに使います（<b>GameWith 初心者おすすめは引き続き0%・完全不使用</b>）。</p>
+    <p>・<strong>いまの方式（2026-12-30 朝② 改定・ガチ勢＝上位帯3v3一本／全111体共通・キャラ名ハードコードなし）</strong>：<strong>アンカー＝Brawl HQ レジェンド以上（勝率${wL.hqW}%＋使用率${wL.hqP}%）＋Brawl Meta レジェンド以上（勝率${wL.bscW}%＋採用率${wL.bscP}%＋BAN率${wL.bscB}%）＋GameWith最強（${wL.gwStr}%）</strong>を<b>上限なしの合意</b>にし、<strong>クロス${wL.cross}%（各±${OUTLIER.sub}・合成±${OUTLIER.total}）＝BIガチ${cwA.biR}・BIマルチ${cwA.biMP}・BZ全体勝率${cwA.bzW}・BZ使用率${cwA.bzP}・BS PICK勝率${cwA.spW}・DraftMeta BAN${cwA.ban}</strong>を<b>アンカー合意から±${OUTLIER.sub}点（合成±${OUTLIER.total}点）に制限して</b>合成します。これに<strong>直近14日の検証済みプロYouTube最新Tier</strong>（4本以上=${ytWeight(4)}%／2〜3本=${ytWeight(3)}%／1本のみ=${ytWeight(1)}%／言及なし=0%）と<strong>プロ推薦コンセンサス</strong>（全111体Tier表以外の推薦/TOP/初手/実戦系動画での選出本数を全111体で順位パーセンタイル化・${PRO_CONS_W}%固定）を上乗せ${isMode ? "。モード別＝BIガチ" + wLm.biR + "%＋BIマルチ" + wLm.biMP + "%＋GW最強" + wLm.gwStr + "%＋BZモード/BAN " + wLm.cross + "%（＋プロYouTube）" : ""}。</p>
+    <p>・<strong>2026-12-30 朝② 改定の2点（朝版からの変更）</strong>：① <b>プロ推薦コンセンサス ${PRO_CONS_W}% を追加（全111体共通・固有名なし）</b>：直近14日の検証済みランク戦動画のうち<b>「全111体Tier表（kind="full-tier"）ではない」推薦/TOP/初手/実戦系の動画</b>で、そのキャラが選出された本数 recN を全111体で<b>順位パーセンタイル化（0–100）</b>して合成します（recN=0でも0点にせず順位パーセンタイルの下限に留める）。これにより「全111体Tier表1本だけの言及（recN=0）＝プロの推薦コンセンサス無し」のキャラが、使用率・BAN率などの実測だけで上位に飛び出す抜け穴を解消しました。② <b>使用率・採用率・BAN率（人気要因）を20→10へ半減</b>：HQ使用率 4→${wL.hqP}・Brawl Meta採用率 8→${wL.bscP}・BAN率 8→${wL.bscB}（使用率は「低標本・超特化ノイズを抑える控えめなブレーキ」程度に留め、純粋な人気だけで押し上がらない配分）。解放分は勝率（HQ 10→${wL.hqW}・Brawl Meta 12→${wL.bscW}）と<b>GameWith最強 18→${wL.gwStr}</b>へ配分し、<b>プロ推薦コンセンサス＋プロYouTube生点＋GameWith最強</b>で弱キャラ・勝率上振れ型を止めます。</p>
+    <p>・<strong>朝版（同日朝）からの維持点</strong>：<b>プロYouTubeの途中切り捨て（旧ytCap ±20/±18/±14）は撤廃のまま</b>。プロが「最弱・弱い」と評価した点を勝率側の値で切り捨てないようにし、信頼度は言及本数（4本以上${ytWeight(4)}%／2〜3本${ytWeight(3)}%／1本${ytWeight(1)}%）だけで制御します。Brawl HQ勝率のベイズ平滑化 m=${fmtNum(SHRINK.hq)}・Brawl Metaの採用率/BAN率順位パーセンタイル・<b>GameWith最強（${wL.gwStr}%）</b>は維持（<b>GameWith 初心者おすすめは引き続き0%・完全不使用</b>）。</p>
     <ul class="log-list">
-      <li><strong>スコア式</strong>＝<code>Brawl HQ レジェ+勝率 ${wL.hqW}% ＋ HQレジェ+使用率 ${wL.hqP}% ＋ Brawl Meta レジェ+勝率 ${wL.bscW}% ＋ Brawl Meta レジェ+採用率 ${wL.bscP}% ＋ Brawl Meta レジェ+BAN率 ${wL.bscB}% ＋ GameWith最強 ${wL.gwStr}% ＋ 実測クロス ${wL.cross}% ＋ 最新プロYouTube 0〜${ytWeight(4)}%</code>。クロス内訳＝BIガチ${cwA.biR}・BIマルチ${cwA.biMP}・BZ全体勝率${cwA.bzW}・BZ使用率${cwA.bzP}・BS PICK勝率${cwA.spW}・DraftMeta BAN${cwA.ban}。</li>
+      <li><strong>スコア式</strong>＝<code>Brawl HQ レジェ+勝率 ${wL.hqW}% ＋ HQレジェ+使用率 ${wL.hqP}% ＋ Brawl Meta レジェ+勝率 ${wL.bscW}% ＋ Brawl Meta レジェ+採用率 ${wL.bscP}% ＋ Brawl Meta レジェ+BAN率 ${wL.bscB}% ＋ GameWith最強 ${wL.gwStr}% ＋ 実測クロス ${wL.cross}% ＋ 最新プロYouTube 0〜${ytWeight(4)}% ＋ プロ推薦コンセンサス ${PRO_CONS_W}%</code>。クロス内訳＝BIガチ${cwA.biR}・BIマルチ${cwA.biMP}・BZ全体勝率${cwA.bzW}・BZ使用率${cwA.bzP}・BS PICK勝率${cwA.spW}・DraftMeta BAN${cwA.ban}。</li>
       <li><strong>Tier</strong>：スコア順（上位5%＝SS／次の20%＝S／次の35%＝A／残り＝B「注目」）。<strong>⏳ 判定保留（ランク戦未計測）</strong>：Brawl HQ と Brawl Meta レジェンド以上の両方が未計測のキャラ（現在はルビー・レイ）は、ランク戦実測が無いため総合スコアを保留し、一覧末尾の「⏳ 判定保留」帯に分離表示します（TOP圏には入れません。実測が取れ次第、自動で通常の順位へ）。</li>
       <li><strong>正規化</strong>：<code>Brawl HQ勝率＝(n×実測 + m×50.0)÷(n+m)</code> を観測レンジで0–100化（m＝HQ ${fmtNum(SHRINK.hq)}／BZ全体 ${fmtNum(SHRINK.bzAll)}／BZモード ${fmtNum(SHRINK.bzMode)}／BS PICK ${fmtNum(SHRINK.sp)}）。<b>Brawl Metaの勝率は観測レンジ（${SRC_POOL.bsc.winLo}〜${SRC_POOL.bsc.winHi}%）で0–100化、採用率・BAN率は順位パーセンタイル（109体中）</b>。HQ使用率はlog10で0–100化、DraftMeta BAN率は最小〜最大を0–100化、BIは順位パーセンタイル、GameWithは SSS100／SS90／S+80／S70／A+60／A50／B40。</li>
-      <li><strong>被覆率（全111体）</strong>：Brawl HQ レジェ+ 106/111（ルビー・レイ・ウェンディ・サム・ジェヨン未掲載＝重み再正規化）／Brawl Metaレジェ+ 109/111（ルビー・レイ未掲載）／BIガチ 109/111／BIマルチ 111/111／GameWith最強 111/111／BrawlZone 109/111／BS PICK 109/111／DraftMeta BAN 111/111。</li>
+      <li><strong>被覆率（全111体）</strong>：Brawl HQ レジェ+ 106/111（ルビー・レイ・ウェンディ・サム・ジェヨン未掲載＝重み再正規化）／Brawl Metaレジェ+ 109/111（ルビー・レイ未掲載）／BIガチ 109/111／BIマルチ 111/111／GameWith最強 111/111／BrawlZone 109/111／BS PICK 109/111／DraftMeta BAN 111/111／プロ推薦コンセンサス 111/111（検証済みランク戦8本の選出本数・順位パーセンタイル）。</li>
     </ul>
     <p>・<strong>最新プロ・YouTube（直近14日：${esc(PRO_YT_LATEST.window)}・${(PRO_YT_LATEST.videos || []).length}本）</strong>：公開日・チャンネル・URLを確認した動画だけを採用（14日より前・公開日未確認・旧環境は不採用）。評価動画が<strong>4本以上=${ytWeight(4)}%／2〜3本=${ytWeight(3)}%／1本のみ=${ytWeight(1)}%／言及なし=0%</strong>で合成し（YTカバー時は残りの重みを比例縮小）、言及のないキャラは残りの重みを再正規化。<strong>キャップは撤廃（プロの評価点をそのまま使用）</strong>。鮮度減衰は <code>days = updated_at − date</code> で <code>0.5^(days/14)</code> を動画別スコア <code>pv[]</code> に掛けて加重平均。</p>
+    <p>・<strong>🤝 プロ推薦コンセンサス（全111体共通・固有名なし・${PRO_CONS_W}%固定）</strong>：<code>PRO_YT_LATEST.scores[slug].ids</code> のうち <code>scope==="ranked" かつ kind!=="full-tier"</code> の動画（推薦/TOP/初手/実戦系：全111体Tier表以外）で選出された本数 <code>recN</code> を数え、全111体での<b>順位パーセンタイル（0–100・同数は中間順位）</b>をコンセンサス点として合成します（<code>proConsensusIndex()</code>・<b>recN=0でも0点にせず順位パーセンタイルの下限に留める</b>）。recN の分布（111体）：0本62体→27.7点／1本26体→67.7点／2本9体→83.6点／3本6体→90.5点／4本4体→95.0点／5本2体→97.7点／6本2体→99.5点。全111体Tier表1本だけの言及のキャラ（ex. エドガー・エル・プリモ・ビビ）は低く、複数の推薦動画で繰り返し選ばれるキャラ（サージ・メロディー6本、ノリ・コレット5本、ルー・アンジェロ・グレイ・グリフ4本 等）が高く出ます。モード別・ソロ・判定保留には適用しません。</p>
     <p>・<strong>📐 パーセンタイル正規化ルール（動画Tier表・全クリエイター共通）</strong>：固定ラベル採点はせず、常に全行の人数・並びから順位パーセンタイル（Tier表＝<code>100×(110−順位)/110</code>、TOP10＝<code>100−5×(順位−1)</code>、順位のない推薦リスト＝均一85点）で採点。字幕・画面が曖昧なキャラは未評価。</p>
     <p>・<strong>🧪 調整後の実力寄り補正</strong>：直近指数＝BZ 7日勝率35%＋BS PICK 24h勝率35%＋最新プロYT(鮮度減衰)30% と、30日アンカー＝BIガチ70%＋BIマルチ30% の差 <code>Δ</code>。|Δ| ≥ ${RECENT_ADJ.th} のキャラに ±clamp(round((|Δ|−${RECENT_ADJ.base})/${RECENT_ADJ.div}), ${RECENT_ADJ.min}, ${RECENT_ADJ.max}) 点（±3〜6点上限）。</p>
     <p>・<strong>⚖️ 常時自動補正（全111体共通の統計式・名前指定なし）</strong>：データ充足ゲートを満たすキャラだけに3つを常時自動適用（各 −${BIAS.art.min}〜−${BIAS.art.max}点）。<br>
@@ -3736,7 +3786,7 @@ function renderFormula() {
       ・<strong>データ不足（判定保留・補正0）</strong>：${biasHoldText()}<br>
       ※データ不足キャラ（elig=false）は新3補正・直近補正ともに0（判定保留）。補正の点数と根拠は各カードの内訳・詳細シート・VS比較に表示します。</p>
     <p>・<strong>🎯 モード別 常時自動補正</strong>：上の3つと同じ式・同じ定数を6モード（エメハン・ブロスト・強奪・賞金・ホットゾーン・ノックアウト）のガチ勢スコアへ適用（BZモード対戦数≥${BIAS.mode.minGames}＋BIガチ/BIマルチのモード別順位あり）。不足は判定保留（0点）。</p>
-    <p>・<strong>使っていない情報（意図的）</strong>：GameWith 初心者おすすめ（初心者帯のプレイ寄り）／公開日や出典を確認できない手動プロ評価・14日より前のYouTube動画／Brawl Planet（60体分のみ）／使用率だけの単純加点（採用率は順位パーセンタイルとして既にアンカーに含みます）。</p>
+    <p>・<strong>使っていない情報（意図的）</strong>：GameWith 初心者おすすめ（初心者帯のプレイ寄り）／公開日や出典を確認できない手動プロ評価・14日より前のYouTube動画／Brawl Planet（60体分のみ）／使用率・採用率・BAN率の過大な加点（人気要因は20→10へ半減し、使用率は「低標本・超特化ノイズを抑える控えめなブレーキ」としてのみ使用。採用率・BAN率は順位パーセンタイルとしてアンカーに含みます）。</p>
     <p>・<strong>データ取得（2026-12-29 18:03〜18:20 JST）</strong>：Brawl HQ 12/29 8:49更新（124,076戦・106体）／Brawl Meta レジェ+ 12/29（6,288,155戦・109体・採用率・BAN率含む）／Brawl Insights ガチ・マルチ 12/29 18:04〜18:15（マルチは19時更新前で同値）／BrawlZone 12/29・109体／BS PICK 12/29 18:03・8,823,558戦・109体／DraftMeta 12/29・111体／GameWith最強 12/22 13:43（アンカーへ復帰）。</p>
     <p>・<strong>バッジ</strong>：穴場＝実測クロスで勝率65以上＆使用率30以下／過大評価＝使用率85以上＆勝率40以下／BAN常連＝DraftMeta BAN率40%以上／新キャラ＝実装45日以内／判定保留＝ランク戦上位帯実測が両方未計測／一部未取得＝主軸・クロスにnullあり。</p>
     <ul class="legend-list">
@@ -4630,7 +4680,7 @@ function renderAll() {
     ? `${mapObj.jp}（${mapObj.en}）：マップ別スコア v2（${mapObj.scope === "ranked" ? "BI30＋BTN28＋ブロナビ10＋SP16＋BP16＋BZ14dクロス22｜シーズン52 プール（ランク戦実測）" : "BTN22＋SP18＋BP30＋BM30｜今日の通常ローテ（実測）"}）${mapIsToday(currentMap) ? "・今日" : ""}`
     : (isMode
       ? `${m.label}：BI（ガチ・マルチ）モード別＋BrawlZone ランク戦7日（全ランク）＋GameWith最強・最新プロYouTube`
-      : `ガチ勢（上位帯3v3）基準：HQレジェ+勝率${BAND_W.legend.hqW}＋使用率${BAND_W.legend.hqP}＋Brawl Metaレジェ+勝率${BAND_W.legend.bscW}＋採用率${BAND_W.legend.bscP}＋BAN率${BAND_W.legend.bscB}＋GameWith最強${BAND_W.legend.gwStr}＝アンカー60／クロス${BAND_W.legend.cross}（BIガチ${CROSS_W.legendAll.biR}・BIマルチ${CROSS_W.legendAll.biMP}・BZ${CROSS_W.legendAll.bzW}・BZ使用${CROSS_W.legendAll.bzP}・SP${CROSS_W.legendAll.spW}・BAN${CROSS_W.legendAll.ban}）＋最新プロYouTube 0〜${ytWeight(4)}%（4本以上${ytWeight(4)}%／2〜3本${ytWeight(3)}%／1本${ytWeight(1)}%・キャップなし・全111体）`);
+      : `ガチ勢（上位帯3v3）基準：HQレジェ+勝率${BAND_W.legend.hqW}＋使用率${BAND_W.legend.hqP}＋Brawl Metaレジェ+勝率${BAND_W.legend.bscW}＋採用率${BAND_W.legend.bscP}＋BAN率${BAND_W.legend.bscB}＋GameWith最強${BAND_W.legend.gwStr}＝アンカー60／クロス${BAND_W.legend.cross}（BIガチ${CROSS_W.legendAll.biR}・BIマルチ${CROSS_W.legendAll.biMP}・BZ${CROSS_W.legendAll.bzW}・BZ使用${CROSS_W.legendAll.bzP}・SP${CROSS_W.legendAll.spW}・BAN${CROSS_W.legendAll.ban}）＋最新プロYouTube 0〜${ytWeight(4)}%（4本以上${ytWeight(4)}%／2〜3本${ytWeight(3)}%／1本${ytWeight(1)}%・キャップなし・全111体）＋プロ推薦コンセンサス${PRO_CONS_W}%（推薦/TOP/初手/実戦系の選出本数パーセンタイル・全111体）`);
   document.getElementById("topTitle").textContent = mapObj ? `${mapObj.jp} TOP8 詳しい根拠` : `${isMode ? m.label + " " : ""}TOP8 詳しい根拠`;
   document.getElementById("topNote").textContent = mapObj ? `${m.label}・${mapObj.jp} 上位8体・マップ別内訳つき` : `${b.label}${isMode ? "・" + m.label : ""} 上位8体・スコア内訳つき`;
 
