@@ -2467,11 +2467,12 @@ const CROSS_W = {
 };
 const MODE_CROSS_CONF_M = 2500;
 const BSC_WF_W = 8;      // BSC World Finals 2026 大会P+B枠（総合8%）
+const BSC_WF_DATE = "2026-11-22"; // 2026-11-20〜22 東京開催（11/11大規模調整後・次期大規模調整時は自動リセット）
 const YT_FULL_W = 70;    // full-tier 8人統合重み（総合70%）
 const BSC_WF_UNPICKED = 15; // WF2026未出場28体の中立低値（圏外ペナルティを過度にしない）
 const PATCH_HISTORY = {
-  major: [{ date: "2026-11-11", label: "35体大規模バランス調整", mul: 0.10 }],
-  minor: [{ date: "2026-12-09", keys: ["wendy"], label: "ウェンディ小バフ", mul: 0.35 }]
+  major: [{ date: "2026-11-11", label: "35体大規模バランス調整", mul: 0.00 }],
+  minor: [{ date: "2026-12-09", keys: ["wendy"], label: "ウェンディ小バフ", mul: 0.10 }]
 };
 const YT_INDEP_W = {
   achapi1215: 1.00,
@@ -2569,7 +2570,7 @@ function wf2026ScoreOf(k) {
 }
 /* ==== 2026-12-29 夜② 追加：鮮度減衰・調整後補正・職人対策の設計定数 ==== */
 /* 鮮度重み = 0.5^(公開日からの経過日数 / 14)。0日=1.00／7日=0.71／14日=0.50。動画別スコア pv に掛けて加重平均 */
-const YT_FRESH = { halfLifeDays: 14 };
+const YT_FRESH = { halfLifeDays: 7, postPatchHalfLifeDays: 3.5, postPatchWindowDays: 21, maxAgeDays: 28, postPatchMaxAgeDays: 21 };
 /* 直近ウィンドウ vs 30日アンカーの乖離スキャン：|Δ|>=28 で ±3〜6点の実力寄り補正
    直近指数 = BZ 7日 35% + BS PICK 24h 35% + 最新プロYT(鮮度減衰) 30%（各ソース順位パーセンタイル）
    30日アンカー = BIガチ(ランク戦30日) 70% + BIマルチ 30%（順位パーセンタイル） */
@@ -2744,15 +2745,57 @@ function soloYtWeight(uN) { return ytWeight(uN); }
 function soloYtCap(uN) { return uN >= 4 ? 20 : (uN >= 2 ? 18 : 14); }
 function ytEntryOf(k) { return (PRO_YT_LATEST.scores && Object.prototype.hasOwnProperty.call(PRO_YT_LATEST.scores, k)) ? PRO_YT_LATEST.scores[k] : null; }
 function ytSoloEntryOf(k) { return (PRO_YT_LATEST.soloScores && Object.prototype.hasOwnProperty.call(PRO_YT_LATEST.soloScores, k)) ? PRO_YT_LATEST.soloScores[k] : null; }
-/* ⏳ 鮮度減衰（2026-12-29 夜②）: 公開日からの経過日数 days=(updated_at − date) で 0.5^(days/14)。
-   0日=1.00／3日=0.86／7日=0.71／10日=0.61／14日=0.50。各動画のスコア pv[] に掛けて加重平均する。 */
+/* ⏳ 高速鮮度減衰・調整後自動加速（2026-12-30 v3）:
+   ・平常時: 半減期 7日（0日=1.00／3日=0.74／7日=0.50／14日=0.25／21日=0.13／28日超=0除外）
+   ・大規模バランス調整後 21日間: 半減期 3.5日（0日=1.00／3日=0.55／7日=0.25／14日=0.06／21日超=0除外）
+   ・大規模調整日より前: patchDecayMul()=0.00（完全リセット）、小調整前(同日含)=0.10（90%減衰）
+   ・長期統計(30d/14d/7d/1d): 大規模調整直後は調整前期間をまたぐ比率に応じて postPatchWindowMul() で自動縮小 */
+function ytRefDateStr() {
+  var cands = [];
+  if (typeof PRO_YT_LATEST !== "undefined" && PRO_YT_LATEST && PRO_YT_LATEST.updated_at) cands.push(PRO_YT_LATEST.updated_at);
+  if (typeof MAP_YT !== "undefined" && MAP_YT && MAP_YT.updated_at) cands.push(MAP_YT.updated_at);
+  if (typeof DATA !== "undefined" && DATA && DATA.updated_at) cands.push(DATA.updated_at);
+  if (!cands.length && REF_DATE) cands.push(fmtDate(REF_DATE));
+  cands.sort();
+  return cands.length ? cands[cands.length - 1] : null;
+}
+function latestMajorPatchInfo(refDateStr) {
+  var ref = refDateStr || ytRefDateStr();
+  if (!ref || !PATCH_HISTORY || !PATCH_HISTORY.major || !PATCH_HISTORY.major.length) return null;
+  var refD = parseISODate(ref);
+  var best = null;
+  for (var i = 0; i < PATCH_HISTORY.major.length; i++) {
+    var m = PATCH_HISTORY.major[i];
+    var ds = daysBetween(m.date, refD);
+    if (ds >= 0 && (!best || ds < best.days)) best = { date: m.date, label: m.label, days: ds };
+  }
+  return best;
+}
+function isPostPatchWindow(refDateStr) {
+  var info = latestMajorPatchInfo(refDateStr);
+  return !!(info && info.days <= YT_FRESH.postPatchWindowDays);
+}
+function ytFreshHalfLife(refDateStr) {
+  return isPostPatchWindow(refDateStr) ? YT_FRESH.postPatchHalfLifeDays : YT_FRESH.halfLifeDays;
+}
+function postPatchWindowMul(windowDays, refDateStr) {
+  if (!(windowDays > 0)) return 1;
+  var info = latestMajorPatchInfo(refDateStr);
+  if (!info || info.days >= windowDays) return 1;
+  var r = Math.max(0, info.days / windowDays);
+  return Math.pow(r, 1.5);
+}
 function ytFreshW(dateStr) {
-  if (!dateStr) return 0.75;
-  var upd = PRO_YT_LATEST.updated_at || (REF_DATE ? fmtDate(REF_DATE) : null);
+  if (!dateStr) return 0.50;
+  var upd = ytRefDateStr();
   if (!upd) return 1;
   var d = daysBetween(dateStr, parseISODate(upd));
   if (!(d >= 0)) d = 0;
-  return Math.pow(0.5, d / YT_FRESH.halfLifeDays);
+  var post = isPostPatchWindow(upd);
+  var maxAge = post ? YT_FRESH.postPatchMaxAgeDays : YT_FRESH.maxAgeDays;
+  if (d > maxAge) return 0;
+  var hl = post ? YT_FRESH.postPatchHalfLifeDays : YT_FRESH.halfLifeDays;
+  return Math.pow(0.5, d / hl);
 }
 const YT_WINSOR = 25;  /* 2026-12-30 昼：3本以上あるキャラは中央値から±25点を超える動画別スコアを丸めてから鮮度加重平均（1人の極端な評価・外れクリエイターの影響を抑え、複数人の合意を重視） */
 function ytMedian(arr) { const a = arr.slice().sort((x, y) => x - y); const n = a.length; if (!n) return null; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
@@ -2767,7 +2810,7 @@ function ytSpread(entry) { /* 動画間の意見の割れ（生スコアの標�
    ・クリエイター内：Σ(鮮度重み×pv)/Σ(鮮度重み)
    ・クリエイター間：1人=1票の単純平均（3人以上は中央値±YT_WINSORで外れ値を丸める）
    ・uN が ytWeight(uN) のバケットに使われる（重複カウント禁止） */
-function ytCreatorVotes(entry) {
+function ytCreatorVotes(entry, slug) {
   if (!entry) return null;
   var ids = entry.ids || [], pv = entry.pv || [];
   var by = {}, orderC = [];
@@ -2775,16 +2818,17 @@ function ytCreatorVotes(entry) {
     var v = ytVideoById(ids[i]);
     if (!v) continue;
     var sc = pv[i]; if (sc == null || !isFinite(sc)) continue;
+    var w = ytFreshW(v.date) * patchDecayMul(v.date, slug || null);
+    if (w <= 0) continue;
     var c = v.creator || v.id;
     if (!by[c]) { by[c] = { creator: c, sw: 0, ss: 0, n: 0 }; orderC.push(c); }
-    var w = ytFreshW(v.date);
     by[c].sw += w; by[c].ss += w * sc; by[c].n++;
   }
-  var votes = orderC.map(function (c) { var o = by[c]; return { creator: c, score: o.sw > 0 ? o.ss / o.sw : 0, n: o.n }; });
+  var votes = orderC.map(function (c) { var o = by[c]; return o.sw > 0 ? { creator: c, score: o.ss / o.sw, n: o.n, w: Math.min(1, o.sw) } : null; }).filter(Boolean);
   if (!votes.length) return null;
   if (votes.length >= 3) { var med = ytMedian(votes.map(function (x) { return x.score; })); votes.forEach(function (x) { x.score = clamp(x.score, med - YT_WINSOR, med + YT_WINSOR); }); }
-  var sum = 0; votes.forEach(function (x) { sum += x.score; });
-  return { uN: votes.length, votes: votes, score: Math.round(sum / votes.length * 10) / 10 };
+  var sw = 0, ss = 0; votes.forEach(function (x) { var ww = x.w > 0 ? x.w : 1; sw += ww; ss += ww * x.score; });
+  return { uN: votes.length, votes: votes, score: sw > 0 ? Math.round(ss / sw * 10) / 10 : null };
 }
 function overallYtVotes(entry, slug) {
   /* 2026-12-30 v2 改定：
@@ -2803,16 +2847,18 @@ function overallYtVotes(entry, slug) {
     var sc = (v.kind === "full-tier" && probitMap[vid] && probitMap[vid][slug] != null)
       ? probitMap[vid][slug] : pv[i];
     if (sc == null || !isFinite(sc)) continue;
-    var c = v.creator || vid;
-    if (!by[c]) { by[c] = { creator: c, full: null, hasFull: false, fullW: 1.0, fullDate: "", sw: 0, ss: 0, n: 0, decayed: false }; orderC.push(c); }
     var pm = patchDecayMul(v.date, slug);
     var fw = ytFreshW(v.date);
     var iw = (YT_INDEP_W[vid] != null ? YT_INDEP_W[vid] : 1.0);
+    var effW = iw * pm * fw;
+    if (effW <= 0) continue; // 大規模調整前リセットまたは鮮度期限切れは完全除外
+    var c = v.creator || vid;
+    if (!by[c]) { by[c] = { creator: c, full: null, hasFull: false, fullW: 0, fullDate: "", sw: 0, ss: 0, n: 0, decayed: false }; orderC.push(c); }
     if (pm < 1.0) by[c].decayed = true;
     if (v.kind === "full-tier") {
       by[c].full = sc;
       by[c].hasFull = true;
-      by[c].fullW = iw * pm;
+      by[c].fullW = effW;
       by[c].fullDate = v.date || "";
     }
     by[c].sw += fw * pm;
@@ -2821,8 +2867,9 @@ function overallYtVotes(entry, slug) {
   }
   var allVotes = orderC.map(function (c) {
     var o = by[c];
-    return { creator: c, score: o.hasFull ? o.full : (o.sw > 0 ? o.ss / o.sw : 0), w: o.hasFull ? o.fullW : 0.7, n: o.n, hasFull: o.hasFull, decayed: o.decayed };
-  });
+    if (o.n <= 0) return null;
+    return { creator: c, score: o.hasFull ? o.full : (o.sw > 0 ? o.ss / o.sw : 0), w: o.hasFull ? o.fullW : (0.7 * Math.min(1, o.sw)), n: o.n, hasFull: o.hasFull, decayed: o.decayed };
+  }).filter(function (x) { return !!x && x.w > 0; });
   if (!allVotes.length) return null;
   var fullVotes = allVotes.filter(function (x) { return x.hasFull; });
   var used = fullVotes.length >= 2 ? fullVotes : allVotes;
@@ -2831,18 +2878,18 @@ function overallYtVotes(entry, slug) {
     used = used.map(function (x) { return { creator: x.creator, score: clamp(x.score, med - YT_WINSOR, med + YT_WINSOR), w: x.w, n: x.n, hasFull: x.hasFull, decayed: x.decayed }; });
   }
   var sw = 0, ss = 0, anyDecayed = false;
-  used.forEach(function (x) { var ww = x.w > 0 ? x.w : 0.1; sw += ww; ss += ww * x.score; if (x.decayed) anyDecayed = true; });
+  used.forEach(function (x) { sw += x.w; ss += x.w * x.score; if (x.decayed) anyDecayed = true; });
   return { uN: used.length, fullN: fullVotes.length, totalU: allVotes.length, fullOnly: fullVotes.length >= 2, votes: used, decayed: anyDecayed, score: sw > 0 ? Math.round(ss / sw * 10) / 10 : null };
 }
 function overallYtWeight(uN, fullN) {
   return fullN >= 2 ? YT_FULL_W : (uN >= 1 ? 25 : 0);
 }
-function ytUniqueCreators(entry) { if (!entry) return 0; var cv = ytCreatorVotes(entry); return cv ? cv.uN : (entry.n || 0); }
-function ytFreshScore(entry) {
+function ytUniqueCreators(entry, slug) { if (!entry) return 0; var cv = ytCreatorVotes(entry, slug); return cv ? cv.uN : 0; }
+function ytFreshScore(entry, slug) {
   if (!entry || entry.score == null) return null;
   if (!entry.pv || !entry.ids || entry.pv.length !== entry.ids.length) return entry.score; /* pv未提供時は従来平均 */
-  var cv = ytCreatorVotes(entry);
-  return cv ? cv.score : entry.score;
+  var cv = ytCreatorVotes(entry, slug);
+  return cv ? cv.score : null;
 }
 function ytClamp(score, consensus, n) { if (score == null || !isFinite(score)) return null; if (consensus == null || !isFinite(consensus)) return clamp(score, 0, 100); const cap = ytCap(n); return clamp(score, consensus - cap, consensus + cap); }
 function soloYtClamp(score, consensus, n) { if (score == null || !isFinite(score)) return null; if (consensus == null || !isFinite(consensus)) return clamp(score, 0, 100); const cap = soloYtCap(n); return clamp(score, consensus - cap, consensus + cap); }
@@ -2856,9 +2903,9 @@ function ytFlagText(yt) {
 }
 function ytVideoById(id) { var vs = PRO_YT_LATEST.videos || []; for (var i = 0; i < vs.length; i++) { if (vs[i].id === id) return vs[i]; } return null; }
 function ytVideoLine(v) {
-  var d = v.date ? String(v.date).slice(5).replace("-", "/") : "";
   var fw = v.date ? ytFreshW(v.date) : null;
-  var fwTxt = fw != null ? `・鮮度×${fw.toFixed(2)}` : "";
+  var pm = v.date ? patchDecayMul(v.date, null) : 1;
+  var fwTxt = fw != null ? (pm <= 0 ? "・調整前除外(×0)" : (fw <= 0 ? "・期限超除外(×0)" : `・鮮度×${fw.toFixed(2)}`)) : "";
   return `<div class="yt-video"><a href="${esc(v.url)}" target="_blank" rel="noopener"><b>${esc(v.title)}</b></a><span class="yt-meta"> — ${esc(v.creator)}（${esc(v.date || "")}公開・${esc(v.kind || "")}${fwTxt}）</span>${v.note ? `<div class="yt-note">${esc(v.note)}</div>` : ""}</div>`;
 }
 function ytVideosHtml(scope) {
@@ -2866,9 +2913,11 @@ function ytVideosHtml(scope) {
   var list = all.filter(function(v){ return scope === "all" ? true : (scope === "solo" ? (v.scope === "solo" || v.scope === "context") : v.scope === "ranked"); });
   var sc = PRO_YT_LATEST.scores || {}, ss = PRO_YT_LATEST.soloScores || {};
   var cov = Object.keys(sc).length, covSolo = Object.keys(ss).length;
-  var head = `<h3>📺 直近14日（${esc(PRO_YT_LATEST.window)}）のプロ・YouTube最新Tier（検証済み ${all.length}本／${scope === "solo" ? "ソロ用 " + covSolo + "/111体カバー" : "ガチ勢用 " + cov + "/111体カバー"}）</h3>`
-    + `<p class="yt-lead"><strong>総合（2026-12-30 v2 改定）</strong>：国内外の全キャラTier表<strong>${Object.keys(PRO_YT_RAW_FULL).length}人</strong>（あちゃぴ12/15・じぇね12/17・Sou12/17・Ash12/9・Vlakx12/16・Bren12/17・je12/21・Gaebe12/24）を<strong>BlomミッドランクProbit正規化</strong>（ラベル名・枠サイズ差を完全解消・N_eff=111）＋独立性調整重み（Ash類似のVlakx/jeは0.45）＋バランス調整日減衰（大規模11/11前は×0.10・ウェンディ12/9前は×0.35）＋中央値±${YT_WINSOR}点ウィンザライズで統合し、<strong>${YT_FULL_W}%</strong>で反映。残りは<strong>上位帯実測＆クロス22%＋BSC WF2026大会P+B ${BSC_WF_W}%</strong>（92試合・83体／コレット等も補完）。ソロ・モード別はユニーククリエイター1票化＝uNで5人以上=${soloYtWeight(5)}%／3〜4人=${soloYtWeight(3)}%／2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%／0人=0%。</p>`
-    + `<p class="yt-lead"><strong>⏳ 鮮度重み</strong>：動画公開日からの経過日数で <code>0.5^(日数/14)</code>（0日=1.00／7日=0.71／14日=0.50）を各動画のスコアに掛けて<strong>加重平均</strong>し直しています（新しい実測ほど強く反映）。<strong>📐 パーセンタイル正規化</strong>：クリエイターのTier表は最上位が SS／SSS／★ と異なり、1枠あたりの人数も違うため、固定ラベル採点はせず<strong>常に全行の人数・並び（上→下・同じ行は左が強い）から順位パーセンタイル</strong>（<code>100×(111−順位)/110</code> 等）で点にします。形式別ルール：①全111体Tier表＝順位パーセンタイル（★等の最上位行を別行として数える）／②順位付きTOP10・TOP5＝<code>100−5×(順位−1)</code>（未言及は0点にしない）／③順位のない推薦リスト＝均一85点／④実戦・初手ピック＝使用82・BAN筆頭88・警戒78・名指し80。新キャラ追加時も同じ規則です。</p>`;
+  var refS = ytRefDateStr(), hl = ytFreshHalfLife(refS), postP = isPostPatchWindow(refS), mj = latestMajorPatchInfo(refS);
+  var modeTag = postP ? `調整後高速モード中（${mj.date}から${mj.days}日・半減期${hl}日・${YT_FRESH.postPatchMaxAgeDays}日超除外）` : `平常モード（半減期${hl}日・${YT_FRESH.maxAgeDays}日超除外／調整後${YT_FRESH.postPatchWindowDays}日間は半減期${YT_FRESH.postPatchHalfLifeDays}日に自動加速）`;
+  var head = `<h3>📺 最新プロ・YouTube Tier（${esc(PRO_YT_LATEST.window)}・基準日${esc(refS || "")}・検証済み ${all.length}本／${scope === "solo" ? "ソロ用 " + covSolo + "/111体カバー" : "ガチ勢用 " + cov + "/111体カバー"}）</h3>`
+    + `<p class="yt-lead"><strong>総合（2026-12-30 v3 鮮度高速化）</strong>：国内外の全キャラTier表<strong>${Object.keys(PRO_YT_RAW_FULL).length}人</strong>（あちゃぴ12/15・じぇね12/17・Sou12/17・Ash12/9・Vlakx12/16・Bren12/17・je12/21・Gaebe12/24）を<strong>BlomミッドランクProbit正規化</strong>（ラベル名・枠サイズ差を完全解消・N_eff=111）＋独立性調整重み（Ash類似のVlakx/jeは0.45）＋<strong>高速鮮度重み</strong>（full-tier票にも乗算・${modeTag}）＋<strong>調整日リセット</strong>（大規模11/11前は重み0%・ウェンディ12/9以前の評価は×0.10）＋中央値±${YT_WINSOR}点ウィンザライズで統合し、<strong>${YT_FULL_W}%</strong>で反映。残りは<strong>上位帯実測＆クロス22%＋BSC WF2026大会P+B ${BSC_WF_W}%</strong>（92試合・83体／次期大規模調整時は大会データも自動0%）。ソロ・モード別はユニーククリエイター1票化＝uNで5人以上=${soloYtWeight(5)}%／3〜4人=${soloYtWeight(3)}%／2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%／0人=0%。</p>`
+    + `<p class="yt-lead"><strong>⏳ 高速鮮度重み・調整後切替</strong>：平常時は <code>0.5^(日数/${YT_FRESH.halfLifeDays})</code>（0日=1.00／7日=0.50／14日=0.25／21日=0.13／${YT_FRESH.maxAgeDays}日超=除外）、大規模バランス調整後${YT_FRESH.postPatchWindowDays}日間は <code>0.5^(日数/${YT_FRESH.postPatchHalfLifeDays})</code>（3日=0.55／7日=0.25／14日=0.06／${YT_FRESH.postPatchMaxAgeDays}日超=除外）を各動画に適用して<strong>最新評価へ素早く切替</strong>します。大規模調整前の動画・大会データは即0%除外、調整前期間をまたぐ長期統計（30日/14日/7日）も経過比率 <code>(経過日/集計窓)^1.5</code> で自動縮小し直近データ（24h・7d・調整後YT）を優先します。<strong>📐 パーセンタイル正規化</strong>：最上位が SS／SSS／★ 等で異なり枠人数も違うため、固定ラベル採点はせず<strong>常に全行の人数・並び（上→下・同じ行は左が強い）から順位で採点</strong>します。</p>`;
   return head + list.map(ytVideoLine).join("");
 }
 function ytChipText(k, s) {
@@ -2909,8 +2958,9 @@ function modeYtBuild() {
   const valid = {}; ROSTER.forEach(e => { valid[e.k] = 1; });
   const add = (m, k, creator, date, score, tag) => {
     if (!idx[m] || !valid[k]) return;
+    const w = ytFreshW(date) * patchDecayMul(date, k);
+    if (w <= 0) return;
     const o = idx[m][k] || (idx[m][k] = { by: {} });
-    const w = ytFreshW(date);
     if (!o.by[creator]) o.by[creator] = { creator: creator, sw: 0, ss: 0, n: 0, tag: tag };
     o.by[creator].sw += w; o.by[creator].ss += w * score; o.by[creator].n++;
   };
@@ -2929,11 +2979,13 @@ function modeYtBuild() {
   });
   M6.forEach(m => Object.keys(idx[m]).forEach(k => {
     const o = idx[m][k];
-    let votes = Object.keys(o.by).map(c => { const b = o.by[c]; return { creator: c, score: b.sw > 0 ? Math.round(b.ss / b.sw * 10) / 10 : 0, n: b.n, tag: b.tag }; });
+    let votes = Object.keys(o.by).map(c => { const b = o.by[c]; return b.sw > 0 ? { creator: c, score: Math.round(b.ss / b.sw * 10) / 10, w: Math.min(1, b.sw), n: b.n, tag: b.tag } : null; }).filter(Boolean);
+    if (!votes.length) { delete idx[m][k]; return; }
     if (votes.length >= 3) { const med = ytMedian(votes.map(v => v.score)); votes.forEach(v => { v.score = clamp(v.score, med - YT_WINSOR, med + YT_WINSOR); }); }
-    const sum = votes.reduce((a, v) => a + v.score, 0);
+    const wsum = votes.reduce((a, v) => a + v.w, 0);
+    const sum = votes.reduce((a, v) => a + v.w * v.score, 0);
     o.votes = votes; o.uN = votes.length; o.n = votes.length;
-    o.score = Math.round(sum / votes.length * 10) / 10;
+    o.score = wsum > 0 ? Math.round(sum / wsum * 10) / 10 : null;
     o.tags = votes.map(v => v.tag + " " + Math.round(v.score) + "点");
   }));
   MODE_YT_IDX = idx;
@@ -3171,12 +3223,15 @@ function legendParts(e, modeId) {
     if (ms) {
       raw.win = ms[0]; raw.u = ms[1]; raw.ban = ms[2]; raw.n = ms[3]; raw.src = "bz";
       if (ms[3] >= BIAS.mode.minGames) {
+        const mBz7 = postPatchWindowMul(7);
         const p = SRC_POOL.bzMode[modeId];
         const adj = bayesAdjWin(ms[0], ms[3], SHRINK.bzMode);
         raw.wAdj = adj;
-        crosses.push({ key: "bzW", label: "BZモード勝率", score: normRange(adj, p.winLo, p.winHi), w: cw.bzW });
-        crosses.push({ key: "bzP", label: "BZモード使用率", score: normLog(ms[1], p.pickLo, p.pickHi), w: cw.bzP });
-        crosses.push({ key: "ban", label: "BZモードBAN率", score: normRange(ms[2], p.banLo, p.banHi), w: cw.ban });
+        if (mBz7 > 0) {
+          crosses.push({ key: "bzW", label: "BZモード勝率", score: normRange(adj, p.winLo, p.winHi), w: cw.bzW * mBz7 });
+          crosses.push({ key: "bzP", label: "BZモード使用率", score: normLog(ms[1], p.pickLo, p.pickHi), w: cw.bzP * mBz7 });
+          crosses.push({ key: "ban", label: "BZモードBAN率", score: normRange(ms[2], p.banLo, p.banHi), w: cw.ban * mBz7 });
+        }
       } else {
         raw.smallN = true;
       }
@@ -3214,29 +3269,30 @@ function legendParts(e, modeId) {
   }
   const gwS = gwPts(GW_TIER[k]);
   if (gwS != null) { parts.gwStr = gwS; raw.gwStr = GW_TIER[k] || null; }
-  /* ── クロス（全ランク帯ソース） ── */
+  /* ── クロス（全ランク帯ソース・大規模調整直後は集計窓に応じて自動縮小） ── */
+  const m30 = postPatchWindowMul(30), m14 = postPatchWindowMul(14), m7 = postPatchWindowMul(7), m1 = postPatchWindowMul(1);
   const br = BI_OVERALL[k];
-  if (br) { raw.biR = br; crosses.push({ key: "biR", label: "BIガチ(全ランク)", score: biPctOf(br[1], 109), w: cw.biR }); }
+  if (br) { raw.biR = br; crosses.push({ key: "biR", label: "BIガチ(全ランク)", score: biPctOf(br[1], 109), w: cw.biR * m30 }); }
   const mp = BI_MP_OVERALL[k];
-  if (mp) { raw.biMP = mp; crosses.push({ key: "biMP", label: "BIマルチ(全トロ帯)", score: biPctOf(mp[1], 111), w: cw.biMP }); }
+  if (mp) { raw.biMP = mp; crosses.push({ key: "biMP", label: "BIマルチ(全トロ帯)", score: biPctOf(mp[1], 111), w: cw.biMP * m30 }); }
   const bz = BZ_OVERALL[k];
   if (bz) {
     const p = SRC_POOL.bzAll;
     const adj = bayesAdjWin(bz[0], bz[3], SHRINK.bzAll);
     raw.bzWin = bz[0]; raw.bzAdj = adj; raw.bzUse = bz[1]; raw.bzN = bz[3];
-    crosses.push({ key: "bzW", label: "BZ全体勝率", score: normRange(adj, p.winLo, p.winHi), w: cw.bzW });
-    crosses.push({ key: "bzP", label: "BZ全体使用率", score: normLog(bz[1], p.pickLo, p.pickHi), w: cw.bzP });
+    crosses.push({ key: "bzW", label: "BZ全体勝率", score: normRange(adj, p.winLo, p.winHi), w: cw.bzW * m7 });
+    crosses.push({ key: "bzP", label: "BZ全体使用率", score: normLog(bz[1], p.pickLo, p.pickHi), w: cw.bzP * m7 });
   }
   const sp = SP_OVERALL[k];
   if (sp) {
     const p = SRC_POOL.sp;
     const adj = bayesAdjWin(sp[0], sp[2], SHRINK.sp);
     raw.spWin = sp[0]; raw.spAdj = adj; raw.spN = sp[2];
-    crosses.push({ key: "spW", label: "BS PICK勝率", score: normRange(adj, p.winLo, p.winHi), w: cw.spW });
+    crosses.push({ key: "spW", label: "BS PICK勝率", score: normRange(adj, p.winLo, p.winHi), w: cw.spW * m1 });
   }
   if (e.ban != null) {
     raw.ban = e.ban;
-    crosses.push({ key: "ban", label: "BAN率(DraftMeta)", score: normRange(e.ban, SRC_POOL.dm.lo, SRC_POOL.dm.hi), w: cw.ban });
+    crosses.push({ key: "ban", label: "BAN率(DraftMeta)", score: normRange(e.ban, SRC_POOL.dm.lo, SRC_POOL.dm.hi), w: cw.ban * m14 });
   }
   return { parts: parts, crosses: crosses, raw: raw, aux: aux, anchorMissing: !hasAnchor };
 }
@@ -3271,7 +3327,7 @@ function computeBand(e, bandId, modeId) {
   /* 🤝 プロ推薦コンセンサス（全111体共通・ランク戦の推薦/TOP/初手/実戦系動画での選出本数の順位パーセンタイル）。全モード平均のみ・判定保留は0。 */
   const pcE = (!isModeBand && !holdRanked) ? proConsensusOf(e.k) : null;
   const wCons = (pcE && pcE.pct != null && PRO_CONS_W > 0) ? PRO_CONS_W : 0;
-  const wWf = (!isModeBand && !holdRanked) ? BSC_WF_W : 0;
+  const wWf = (!isModeBand && !holdRanked) ? (BSC_WF_W * patchDecayMul(BSC_WF_DATE, e.k)) : 0;
   const wfSc = wWf > 0 ? wf2026ScoreOf(e.k) : null;
   const baseScale = Math.max(0, (100 - wYt - wCons - wWf) / 100);
   /* 合意＝上位帯実測アンカー（主軸キー：w のうち cross 以外） */
@@ -3289,13 +3345,14 @@ function computeBand(e, bandId, modeId) {
   const ytClamped = (!holdRanked && wYt > 0 && ytSc != null) ? ytClamp(ytSc, consensus, ytU) : null;
   const parts = [];
   const add = (key, score, ww) => { parts.push({ key: key, label: labels[key] || key, score: (score != null && isFinite(score)) ? score : null, w: ww, eff: null }); };
+  const m30A = postPatchWindowMul(30);
   if (isModeBand) {
-    add("biR", holdRanked ? null : made.parts.biR, w.biR * baseScale);
-    add("biMP", holdRanked ? null : made.parts.biMP, w.biMP * baseScale);
-    if (w.gwStr > 0) add("gwStr", holdRanked ? null : made.parts.gwStr, w.gwStr * baseScale);
+    add("biR", holdRanked ? null : made.parts.biR, w.biR * baseScale * m30A);
+    add("biMP", holdRanked ? null : made.parts.biMP, w.biMP * baseScale * m30A);
+    if (w.gwStr > 0) add("gwStr", holdRanked ? null : made.parts.gwStr, w.gwStr * baseScale * m30A);
     add("cross", holdRanked ? null : cross, w.cross * baseScale * modeCrossConf);
   } else {
-    mainKeys.forEach(key => add(key, holdRanked ? null : made.parts[key], holdRanked ? 0 : w[key] * baseScale));
+    mainKeys.forEach(key => add(key, holdRanked ? null : made.parts[key], holdRanked ? 0 : w[key] * baseScale * m30A));
     add("cross", cross, w.cross * baseScale);
   }
   if (!holdRanked && wfSc != null && wWf > 0) parts.push({ key: "wf2026", label: "BSC WF2026 大会P+B", score: wfSc, w: wWf, eff: null });
@@ -3393,7 +3450,7 @@ function recentIndex() {
     if (bz) bzAdj[k] = bayesAdjWin(bz[0], bz[3], SHRINK.bzAll);
     if (sp) spAdj[k] = bayesAdjWin(sp[0], sp[2], SHRINK.sp);
     const ye = ytEntryOf(k);
-    if (ye && ye.score != null) ytv[k] = ytFreshScore(ye);
+    if (ye && ye.score != null) { const ysc = ytFreshScore(ye, k); if (ysc != null) ytv[k] = ysc; }
   });
   const pBz = pct(bzAdj), pSp = pct(spAdj), pYt = pct(ytv);
   const out = {};
@@ -4764,7 +4821,7 @@ function renderFormula() {
   const wLm = BAND_W_MODE.legend;
   const cwA = CROSS_W.legendAll, cwM = CROSS_W.legendMode;
   const anchorSum = wL.hqW + wL.hqP + wL.bscW + wL.bscP + wL.bscB + wL.gwStr;
-  const eqL = `スコア ＝ <span class="w">プロYT 8人Probit統合 × ${YT_FULL_W}%</span>（Blomミッドランク正規化・枠サイズ/ラベル差解消・独立性重み＆調整日減衰）＋ <span class="w">上位帯実測＆クロス × ${100 - YT_FULL_W - BSC_WF_W}%</span>（アンカー${anchorSum}＋クロス${wL.cross}）＋ <span class="w">BSC WF2026 大会P+B × ${BSC_WF_W}%</span>（92試合・83体／コレット等補完）。※大規模調整(11/11)前は×0.10・小調整(12/9ウェンディ)前は×0.35へ自動減衰`;
+  const eqL = `スコア ＝ <span class="w">プロYT 8人Probit統合 × ${YT_FULL_W}%</span>（Blomミッドランク正規化・枠サイズ/ラベル差解消・独立性重み＆調整日減衰）＋ <span class="w">上位帯実測＆クロス × ${100 - YT_FULL_W - BSC_WF_W}%</span>（アンカー${anchorSum}＋クロス${wL.cross}）＋ <span class="w">BSC WF2026 大会P+B × ${BSC_WF_W}%</span>（92試合・83体／コレット等補完）。※鮮度半減期${YT_FRESH.halfLifeDays}日（${YT_FRESH.maxAgeDays}日超除外・大規模調整後${YT_FRESH.postPatchWindowDays}日間は半減期${YT_FRESH.postPatchHalfLifeDays}日＆${YT_FRESH.postPatchMaxAgeDays}日超除外）／大規模調整前は0%リセット・小調整(12/9ウェンディ)以前の評価は×0.10`;
   const consDist = (() => { const ix = proConsensusIndex(); const c = {}; Object.keys(ix.n).forEach(k => { c[ix.n[k]] = (c[ix.n[k]] || 0) + 1; }); return Object.keys(c).map(Number).sort((a, b) => a - b).map(n => `${n}本${c[n]}体→${smoothConsScore(n)}点`).join("／"); })();
   const vlist = versListText();
   const vcnt = versIndex(); const vN = Object.keys(vcnt).filter(k => !vcnt[k].hold).length, vHold = Object.keys(vcnt).filter(k => vcnt[k].hold).length;
@@ -4778,7 +4835,7 @@ function renderFormula() {
     </div>
     <p>・<strong>いまの方式（2026-12-30 夜 改定・ガチ勢＝上位帯3v3一本／全111体共通・キャラ名ハードコードなし）</strong>：①<strong>プロYT統合の抜本修正</strong>：同一クリエイターが全キャラ比較Tier表（<code>full-tier</code>）を持つ場合はその評価だけを採用し、別テーマ動画（初手/TOP10/育成/tips/実戦1試合）による「選ばれると下がる／1試合出ただけの中低評価が上がる」歪みを解消。さらに<code>full-tier</code>が2人以上揃うキャラ（現在全111体）は、じぇね下端欠落24体だけが重み半減で浮上しないよう一律<strong>55%</strong>で合成。②<strong>プロ推薦コンセンサス別枠加算を廃止（18%→0%）</strong>：未選出の強キャラに20〜42点を掛け続ける欠損罰と二重計上を解消。③<strong>実測アンカーの重みを適正化（45%分）</strong>：上位帯でプロ評価と相関が極めて高い採用率・BAN率・BIガチ順位（<code>bscP</code> ${wL.bscP}・<code>bscB</code> ${wL.bscB}・<code>hqP</code> ${wL.hqP}・<code>ban</code> ${cwA.ban}・<code>biR</code> ${cwA.biR}・<code>biMP</code> ${cwA.biMP}）を中心にし、ノイズの大きい勝率（<code>hqW</code> ${wL.hqW}・<code>bscW</code> ${wL.bscW}・<code>bzW</code> ${cwA.bzW}・<code>spW</code> ${cwA.spW}）と環境遅れがあるGW最強（${wL.gwStr}）を適正配分へ。④<strong>総合の逆転補正3種（汎用性/常時自動/直近）を停止（0点）</strong>：人気強キャラを一律−6点・弱キャラを+2〜+5点押し上げていた平均への回帰を除去（参考診断値としては保持）。${isMode ? "※モード別＝BIガチ" + wLm.biR + "%＋BIマルチ" + wLm.biMP + "%＋GW最強" + wLm.gwStr + "%＋BZモード/BAN " + wLm.cross + "%（＋モード別プロYT）。" : ""}</p>
     <p>・<strong>2026-12-30 昼② 改定（昼夜からの変更）</strong>：①<b>プロYouTubeを総合の主役級へ</b>：ユニーククリエイター人数 uN で 5人以上=${ytWeight(5)}%／3〜4人=${ytWeight(3)}%／2人=${ytWeight(2)}%／1人=${ytWeight(1)}%／0人0%。<b>同一クリエイターの複数動画は鮮度加重平均で1票</b>（本数の重複カウント廃止＝例：じぇね4本→1票／Sou2本→1票）。1人だけは控えめ、複数プロが一致する評価を強く反映。②<b>プロ推薦コンセンサスはユニーク推薦クリエイター人数 recU の滑らかなカーブ（${PRO_CONS_W}%固定）へ</b>：<code>20＋80×(1−0.72^recU)</code>（同一クリエイターは1票。1人で跳ねず、複数人の合意でしっかり上がる。下の分布参照）。③<b>1人の外れ評価対策</b>：ユニーククリエイター3人以上のキャラは各クリエイター票を中央値±${YT_WINSOR}点で丸めてから平均（極端な1人の影響を抑制）。動画間の幅・標準偏差・日系↔海外の温度差は注記表示。④<b>強キャラ保護</b>は複数プロ合意（recU≥${BIAS.ban.protRecU} または uN≥${BIAS.ban.protYtU}かつプロYT平均≥${BIAS.ban.protYtScore}）のときだけ感情BAN補正を半減。⑤<b>🌐汎用性ルール</b>を総合（全モード平均）に追加。⑥<b>完成版スクショで全数修正</b>：Achapi 12/15 全111体8段階Tier表を追加、じぇね12/17を完成版の可視80体で再配置。⑦<b>検証済み${vidRanked.length + vidSolo.length + vidCtx.length}本</b>＝ガチ勢${vidRanked.length}・ソロ${vidSolo.length}・速報${vidCtx.length}（${esc(PRO_YT_LATEST.window)}）。⑧<b>モード別は2026-12-30 昼④で最新ルールへ統一</b>（モード固有の実測・モード別プロYouTube uN1票・BZ nゲート。詳細は下のモード別ルール）。</p>
-    <p>・<strong>📺 最新プロ・YouTube（直近14日：${esc(PRO_YT_LATEST.window)}・検証済み${(PRO_YT_LATEST.videos || []).length}本）</strong>：公開日・チャンネル・URL・字幕（またはTier表完成画面）を確認した動画だけを採用（14日より前・公開日未確認・旧環境は不採用）。ユニーククリエイター人数 uN が<strong>5人以上=${ytWeight(5)}%／3〜4人=${ytWeight(3)}%／2人=${ytWeight(2)}%／1人=${ytWeight(1)}%／0人=0%</strong>で合成し（同一クリエイターの複数動画は鮮度加重平均で1票・YTカバー時は残りの重みを比例縮小）、言及のないキャラは残りの重みを再正規化。<strong>キャップは撤廃</strong>。鮮度減衰は <code>0.5^(days/14)</code> を動画別スコア <code>pv[]</code> に掛けてクリエイター内で加重平均し、3人以上は中央値±${YT_WINSOR}点に丸めてから平均。</p>
+    <p>・<strong>📺 最新プロ・YouTube（直近14日：${esc(PRO_YT_LATEST.window)}・検証済み${(PRO_YT_LATEST.videos || []).length}本）</strong>：公開日・チャンネル・URL・字幕（またはTier表完成画面）を確認した動画だけを採用（14日より前・公開日未確認・旧環境は不採用）。ユニーククリエイター人数 uN が<strong>5人以上=${ytWeight(5)}%／3〜4人=${ytWeight(3)}%／2人=${ytWeight(2)}%／1人=${ytWeight(1)}%／0人=0%</strong>で合成し（同一クリエイターの複数動画は鮮度加重平均で1票・YTカバー時は残りの重みを比例縮小）、言及のないキャラは残りの重みを再正規化。<strong>キャップは撤廃</strong>。高速鮮度減衰は平常時 <code>0.5^(days/${YT_FRESH.halfLifeDays})</code>（${YT_FRESH.maxAgeDays}日超除外）、大規模調整後${YT_FRESH.postPatchWindowDays}日間は <code>0.5^(days/${YT_FRESH.postPatchHalfLifeDays})</code>（${YT_FRESH.postPatchMaxAgeDays}日超除外）をfull-tier票にも乗算。大規模調整前は0%リセット・小調整以前の評価は×0.10、3人以上は中央値±${YT_WINSOR}点に丸めてから加重平均。</p>
     <p>・<strong>📐 動画形式ごとの換算ルール（全クリエイター共通・固定ラベル採点なし）</strong>：<b>①全111体Tier表</b>＝完成画面・字幕で全行の人数と並び（上→下・同じ行は左が強い。★等の最上位行は必ず別行）を確認し、順位パーセンタイル <code>100×(111−順位)/110</code>（じぇね12/17・Sou12/17）。<b>②順位付きTOP10/TOP5</b>＝<code>100−5×(順位−1)</code>（じぇね12/22・SpenLC12/19）。選ばれていないキャラは0点にせず未言及（コンセンサス側で反映）。<b>③順位のない推薦リスト</b>＝傾斜なしの均一85点（してたんぽ12/17・れび12/19・Sou12/18）。<b>④実戦・初手ピック</b>＝使用/推し82・BAN筆頭88・警戒78・名指し強い枠80（しずく12/22・してたんぽ12/20・Ash12/23）。<b>⑤部分Tier表や実戦動画を全111体Tier表と混同しない</b>。字幕で配置が確定できないキャラは未評価。</p>
     <p>・<strong>🤝 プロ推薦コンセンサス（全111体共通・固有名なし・${PRO_CONS_W}%固定・滑らかカーブ）</strong>：<code>PRO_YT_LATEST.scores[slug].ids</code> のうち <code>scope==="ranked" かつ kind!=="full-tier"</code> の動画（現在${vidCons.length}本）で選出された<strong>ユニーク推薦クリエイター人数 recU</strong>（同一クリエイター1票）を <code>smoothConsScore(n)=round(20＋80×(1−0.72^n))</code> に換算（<b>0人→1人の急ジャンプなし</b>）。分布（${Object.keys(proConsensusIndex().n).length}体）：${consDist}。モード別・ソロ・判定保留には適用しません。</p>
     <p>・<strong>🌐 汎用性ルール（2026-12-30 昼 追加・総合＝全モード平均のみ・全111体共通）</strong>：BrawlZone ランク戦7日の<b>6モード実測</b>（<code>MODE_STATS</code>、そのモードの対戦数が ${fmtNum(VERS.minGames)} 戦以上あるモードだけを実測とみなす）から、モード別と同じベイズ補正・正規化スコア（0–100）を作り、<code>汎用性 V = 平均 − 0.5×偏り</code>（偏り＝上位2モードの平均 − 残りモードの平均）を計算。<b>${vN}体</b>を順位パーセンタイル <code>Vp</code> にし、<b>汎用性補正をかける前の総合順位パーセンタイル</b>との差 <code>diff</code> で <b>−${VERS.max}〜+${VERS.bonusMax}点</b>（diff ≤ −${VERS.th}：−2〜−${VERS.max}点／diff ≥ +${VERS.bonusTh}：+1〜+${VERS.bonusMax}点）。<br>・実測4モード未満（${vHold}体：${esc(vlist.hold)}）は<b>判定保留（標本不足）で補正0</b>——誤ってペナルティにしない（判定保留のルビー・レイも0）。<br>・減点（特定モード専の過大評価を戻す）：${esc(vlist.neg)}<br>・底上げ（全モードで実測が揃う）：${esc(vlist.pos)}<br>・モード別6種・マップ別・ソロには適用しません（そのモードで強いことは正しい評価）。</p>
@@ -4942,17 +4999,19 @@ function soloModel() {
     r.s.ax = r.axes.composite;
     r.parts = {}; r.scores = {};
     const ytE = ytSoloEntryOf(k);
-    const ytSc = (ytE && ytE.score != null) ? ytFreshScore(ytE) : null;
-    const ytU = (ytE && ytE.score != null) ? ytUniqueCreators(ytE) : 0;  /* 2026-12-30 昼③：本数ではなくユニーククリエイター人数 uN */
+    const ytSc = (ytE && ytE.score != null) ? ytFreshScore(ytE, k) : null;
+    const ytU = (ytE && ytE.score != null) ? ytUniqueCreators(ytE, k) : 0;  /* 2026-12-30 昼③：本数ではなくユニーククリエイター人数 uN */
     const wYt = (ytE && ytSc != null) ? soloYtWeight(ytU) : 0;
     const baseScale = (100 - wYt) / 100;
+    const sM30 = postPatchWindowMul(30), sM14 = postPatchWindowMul(14);
+    const soloSrcMul = { bi: sM30, gw: sM30, bm: sM30, bz: sM14, gc: sM14, ax: 1 };
     ["all", "top4", "win"].forEach(mode => {
       const w = W[mode];
       let tw = 0, acc = 0;
-      [["bi", w.bi], ["gw", w.gw]].forEach(pr => { const sc = r.s[pr[0]]; if (sc != null) { tw += pr[1]; acc += pr[1] * sc; } });
+      [["bi", w.bi * soloSrcMul.bi], ["gw", w.gw * soloSrcMul.gw]].forEach(pr => { const sc = r.s[pr[0]]; if (sc != null && pr[1] > 0) { tw += pr[1]; acc += pr[1] * sc; } });
       const consensus = tw > 0 ? acc / tw : null;
       const crosses = [];
-      ["bm", "bz", "gc", "ax"].forEach(key => { if (w[key] > 0) crosses.push({ key: key, label: LABEL[key], score: r.s[key], w: w[key] * baseScale }); });
+      ["bm", "bz", "gc", "ax"].forEach(key => { const kw = w[key] * baseScale * (soloSrcMul[key] != null ? soloSrcMul[key] : 1); if (kw > 0) crosses.push({ key: key, label: LABEL[key], score: r.s[key], w: kw }); });
       const cross = consensus != null ? robustCross(consensus, crosses) : null;
       const ytClamped = (wYt > 0 && ytE) ? soloYtClamp(ytSc, consensus, ytU) : null;
       const cw = crosses.reduce((a, c) => a + (c.score != null ? c.w : 0), 0);
@@ -5173,7 +5232,7 @@ function soloMethodHtml() {
     <div class="formula-eq">top4安定 ＝ <span class="w">BIソロ × ${W.top4.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.top4.gw}%</span> ＋ <span class="w">BM top4率 × ${W.top4.bm}%</span> ＋ <span class="w">BZ勝率 × ${W.top4.bz}%</span> ＋ <span class="w">GC勝率 × ${W.top4.gc}%</span> ＋ <span class="w">ソロ4軸 × ${W.top4.ax}%</span></div>
     <div class="formula-eq">1位狙い ＝ <span class="w">BIソロ × ${W.win.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.win.gw}%</span> ＋ <span class="w">BZ勝率 × ${W.win.bz}%</span> ＋ <span class="w">GC勝率 × ${W.win.gc}%</span> ＋ <span class="w">BM top4 × ${W.win.bm}%</span> ＋ <span class="w">ソロ4軸 × ${W.win.ax}%</span></div>
     <p>・<strong>ソロ専用4軸（チーム戦指標ゼロ）</strong>：<code>1on1性能</code>（BZ/GCソロ勝率）／<code>ブッシュ耐性</code>（役割・射程×生存力）／<code>生存力</code>（BM top4率・APT平均順位）／<code>キャリー力・味方依存の低さ</code>（自己完結役割×1on1×生存）。3v3のカウンター指標やチーム勝率は一切混入しません。</p>
-    <p>・<strong>最新プロYouTube（直近14日：${esc(PRO_YT_LATEST.window)}・2026-12-30 昼③ メインと統一）</strong>：ソロは検証済み動画 <strong>${(PRO_YT_LATEST.videos || []).filter(v => v.scope === "solo").length}本</strong>（なる 12/26 TOP10・Nave 12/26 TOP5＋EX）の合意を、<strong>ユニーククリエイター人数 uN</strong>（同一クリエイターの複数動画は鮮度加重平均で1票にまとめ、本数の水増しなし）で<strong>5人以上=${soloYtWeight(5)}%／3〜4人=${soloYtWeight(3)}%／2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%／言及なし=0%</strong>で合成します（メインの ytWeight と同一。現在のソロ検証動画は2人＝2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%。言及なしは残りの重みを再正規化・ペナルティなし）。全ソロモード（総合/top4安定/1位狙い）とも同じ重みで、ソロ独自の外れ値キャップはBIソロ＋GWの合意から<strong>4人以上=±${soloYtCap(4)}点／2〜3人=±${soloYtCap(3)}点／1人=±${soloYtCap(1)}点</strong>（<code>soloYtCap(uN)</code>）を超える部分を切り捨て。カバーは <strong>${Object.keys(PRO_YT_LATEST.soloScores || {}).length}/111体</strong>。</p>
+    <p>・<strong>最新プロYouTube（直近14日：${esc(PRO_YT_LATEST.window)}・2026-12-30 昼③ メインと統一）</strong>：ソロは検証済み動画 <strong>${(PRO_YT_LATEST.videos || []).filter(v => v.scope === "solo").length}本</strong>（なる 12/26 TOP10・Nave 12/26 TOP5＋EX）の合意を、<strong>ユニーククリエイター人数 uN</strong>（同一クリエイターの複数動画は高速鮮度減衰（平常時半減期7日／調整後3.5日・調整前0%除外）の加重平均で1票にまとめ、本数の水増しなし）で<strong>5人以上=${soloYtWeight(5)}%／3〜4人=${soloYtWeight(3)}%／2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%／言及なし=0%</strong>で合成します（メインの ytWeight と同一。現在のソロ検証動画は2人＝2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%。言及なしは残りの重みを再正規化・ペナルティなし）。全ソロモード（総合/top4安定/1位狙い）とも同じ重みで、ソロ独自の外れ値キャップはBIソロ＋GWの合意から<strong>4人以上=±${soloYtCap(4)}点／2〜3人=±${soloYtCap(3)}点／1人=±${soloYtCap(1)}点</strong>（<code>soloYtCap(uN)</code>）を超える部分を切り捨て。カバーは <strong>${Object.keys(PRO_YT_LATEST.soloScores || {}).length}/111体</strong>。</p>
     <p>・<strong>外れ値キャップ</strong>：各クロス項目（BM/BZ/GC）は「BIソロ＋GWの合意」から<strong>±${OUTLIER.sub}点</strong>、合成クロスは<strong>±${OUTLIER.total}点</strong>を上限に丸めます（単一ソースの極端なズレを信頼しすぎない）。</p>
     <p>・<strong>🎯 ソロ 人気偏重・常時職人補正（2026-12-29 夜⑤・全111体共通の汎用統計式）</strong>：<code>pickS</code>＝ソロ使用率スコア（BrawlMetrics使用率%・BrawlZoneソロ使用率%・Gamercraft使用率% の順位パーセンタイル平均）、<code>wrS</code>＝ソロ実測勝率スコア（BrawlZoneソロ補正勝率・Gamercraftソロ勝率の正規化0–100の平均）、<code>cons</code>＝ソロ主軸（BIソロ順位パーセンタイル×45＋GWバトロイ点×25）÷70。<strong>📈 人気偏重</strong>＝<code>pickS ≥ ${BIAS.pop.pickSMin}・wrS ≤ ${BIAS.pop.measMax}・cons − wrS ≥ ${BIAS.pop.gapMin}・主軸の高い方 ≥ ${BIAS.pop.biHighMin}</code> → −${BIAS.pop.min}〜−${BIAS.pop.max}点／<strong>🎯 常時職人</strong>＝<code>pickS ≤ ${BIAS.art.pickSMax}・wrS ≥ ${BIAS.art.wrSMin}</code> → −${BIAS.art.min}〜−${BIAS.art.max}点（ソロYT n≥${BIAS.art.protectYtN}＋GWソロ ${BIAS.art.protectGw.join("/")}＋上位帯実測ありは半減・上限−${BIAS.art.protMax}点）。ゲート：BIソロ・GWバトロイあり＋BZソロ ${SOLO_BIAS.gate.minBzN}戦以上＋GC ${SOLO_BIAS.gate.minGcN}戦以上＋BM使用率あり（不足は判定保留=0）。ソロ3モード（総合・top4安定・1位狙い）の合算に同じ値を加算。該当：${soloBiasListText()}。各ソロビルドカードの「照合」下と詳細シートに表示。</p>
     <p>・<strong>正規化</strong>：BIソロは順位パーセンタイル <code>(111−順位)÷110×100</code>、GWは SSS100／SS90／S+80／S70／A+60／A50／B40。BM/BZ/GCはベイズ補正後を取得111体の観測レンジで0–100化（BM ${P.bm.lo}〜${P.bm.hi}／BZ ${P.bzs.lo}〜${P.bzs.hi}／GC ${P.gc.lo}〜${P.gc.hi}）。</p>
@@ -5208,15 +5267,21 @@ function mapYtList(key, slug) {
   const pk = MAP_YT && MAP_YT.picks ? (MAP_YT.picks[key] || null) : null;
   if (!pk) return [];
   const a = slug ? pk[slug] : null;
-  return Array.isArray(a) ? a : [];
+  if (!Array.isArray(a)) return [];
+  return a.filter(x => {
+    const pm = patchDecayMul(x.d, slug);
+    const fw = ytFreshW(x.d);
+    return pm > 0 && fw > 0;
+  }).map(x => Object.assign({}, x, { _w: patchDecayMul(x.d, slug) * ytFreshW(x.d) }));
 }
 function mapStatsOf(key, skipPrior) {
   if (!skipPrior && MAP_SCORE_CACHE[key]) return MAP_SCORE_CACHE[key];
   const M = MAP_DATA.maps[key];
   if (!M || !M.rows) return null;
   const rows = M.rows, isR = M.scope === "ranked";
-  const W = isR ? { bi: MAP_W.bi, btn: MAP_W.btn, nav: MAP_W.nav, sp: MAP_W.sp, bp: MAP_W.bp }
-                : { btn: MAP_W.btnR, sp: MAP_W.spR, bp: MAP_W.bpR, bm: MAP_W.bmR };
+  const mm30 = postPatchWindowMul(30), mm14 = postPatchWindowMul(14), mm1 = postPatchWindowMul(1);
+  const W = isR ? { bi: MAP_W.bi * mm30, btn: MAP_W.btn * mm30, nav: MAP_W.nav * mm14, sp: MAP_W.sp * mm1, bp: MAP_W.bp * mm30 }
+                : { btn: MAP_W.btnR * mm30, sp: MAP_W.spR * mm1, bp: MAP_W.bpR * mm30, bm: MAP_W.bmR * mm30 };
   const sm = { bi: {}, btn: {}, nav: {}, sp: {}, bp: {}, bm: {} };
   // BTN advantage (smoothed by battles)
   for (let i = 0; i < ROSTER.length; i++) {
@@ -5285,13 +5350,14 @@ function mapStatsOf(key, skipPrior) {
     const statW = statKeys.reduce((a, k) => a + d[k][1], 0);
     const statCon = statW ? statKeys.reduce((a, k) => a + d[k][0] * d[k][1], 0) / statW : null;
     let score = anchor2;
-    if (bzCal[s] != null) score = anchor2 * (1 - MAP_W.cross) + Math.max(anchor2 - MAP_W.sub, Math.min(anchor2 + MAP_W.sub, bzCal[s])) * MAP_W.cross;
+    const mCross = MAP_W.cross * postPatchWindowMul(14);
+  if (bzCal[s] != null && mCross > 0) score = anchor2 * (1 - mCross) + Math.max(anchor2 - MAP_W.sub, Math.min(anchor2 + MAP_W.sub, bzCal[s])) * mCross;
     score = Math.max(anchor2 - MAP_W.total, Math.min(anchor2 + MAP_W.total, score));
     // プロYouTube マップ別（検証済みのみ・0件なら不発）
     const ytList = mapYtList(key, s);
     let ytUsed = null;
     if (ytList.length) {
-      const yn = ytList.length, ys = ytList.reduce((a, x) => a + (x.v != null ? x.v : 85), 0) / yn;
+      const yn = ytList.length, yws = ytList.reduce((a, x) => a + (x._w != null ? x._w : 1), 0), ys = yws > 0 ? ytList.reduce((a, x) => a + (x.v != null ? x.v : 85) * (x._w != null ? x._w : 1), 0) / yws : 85;
       const yw = (yn >= 2 ? MAP_W.ytW2 : MAP_W.ytW1) / 100, yc = yn >= 2 ? MAP_W.ytCap2 : MAP_W.ytCap1;
       const ya = Math.max(score - yc, Math.min(score + yc, ys));
       score = score * (1 - yw) + ya * yw; ytUsed = { n: yn, s: Math.round(ys * 10) / 10 };
@@ -5570,7 +5636,7 @@ function mapFormulaHtml() {
       ? `③ 合意＝<strong>BI 30%</strong>（30d・全ランク帯）＋<strong>BTN 28%</strong>（ランク戦30d・勝率駆動）＋<strong>ブロナビ 10%</strong>（エリートI+ 2〜4週 勝率）＋<strong>BS PICK 16%</strong>（24h）＋<strong>Brawl Planet 16%</strong>（ランク戦・全リーグ・毎時）→ 各ソースを合意から<strong>±${MAP_W.sub}点</strong>でキャップ→再計算。<br>`
       : `③ 合意＝<strong>BTN 22%</strong>（トロフィー30d）＋<strong>BS PICK 18%</strong>（24h）＋<strong>Brawl Planet 30%</strong>（トロフィー・毎時）＋<strong>BrawlMetrics 30%</strong>（トロフィー・12/28）→ 各ソースを合意から<strong>±${MAP_W.sub}点</strong>でキャップ→再計算。<br>`)
     + (isR ? `④ <code>BrawlZone 14d</code>（TOP10のみ）を合意から±${MAP_W.sub}点にキャップして<strong>${Math.round(MAP_W.cross * 100)}%</strong>で合成 → 最終値は合意から<strong>±${MAP_W.total}点</strong>上限。<br>` : `④ BI（ランク戦プールのみ）・BZ（サンプル不足）は対象外のため欠けとして重み再正規化。最終値は合意から<strong>±${MAP_W.total}点</strong>上限。<br>`)
-    + `⑤ <strong>プロYouTubeマップ別</strong>（直近14日・検証済みのみ・現在0件）：1本=6%／2本以上=10%で上乗せ・キャップ±10/±14点。0件の日は不発。<br>`
+    + `⑤ <strong>プロYouTubeマップ別</strong>（検証済みのみ・現在${Object.keys(MAP_YT.picks || {}).length}マップ採用・鮮度＆調整日フィルタ連動）：1本=6%／2本以上=10%で上乗せ・キャップ±10/±14点。大規模調整前や期限超の推薦は自動除外。調整直後は30d/14dソースも経過比率で自動縮小し24hデータを優先。<br>`
     + `⑥ <strong>使用率は加点に使わず参考表示のみ</strong>。ルビー・レイ等の未掲載は null（未取得）として重みを再正規化。<br>`
     + `<strong>🏷 マップv3機能</strong>：全33マップに<code>地形タイプ</code>（壁多め/ブッシュ/開け/バランス）を設定。少数サンプルマップ（SP&lt;20万戦 または BTN&lt;50万戦）は同地形タイプ（優先:同地形×同モード）の平均スコアへ <code>n/(n+300,000)</code> でベイズ統合。さらに<code>役割×射程×地形</code>の相性補正（最大±4.0点）を反映。全33マップ（ローテ含む）で<code>先手ピック向き</code>（採用上位20%・勝率+0.8%・上位18位）と<code>後出し専用</code>（採用下位45%・勝率+1.5%・上位30位）を分離表示します。<br>`
     + `※ データ：Brawl Insights（12/28更新・30日）／Brawl Time Ninja（" + MAP_SRC_META.btnTo + "生成・" + MAP_SRC_META.btnFrom + "〜" + MAP_SRC_META.btnTo + "）／ブロナビ（" + MAP_SRC_META.navUpdated + "・エリートI+ " + MAP_SRC_META.navPeriod + "）／BS PICK（${esc(M.spDate || MAP_SRC_META.spFallback)}更新・24h）／Brawl Planet（" + MAP_SRC_META.bpFetched + "・毎時更新）${isR ? "／BrawlZone（12/28・14日・TOP10）" : "／BrawlMetrics（" + MAP_SRC_META.bmUpdated + "）"}。</div>`;
@@ -5585,7 +5651,7 @@ function mapSourcesHtml() {
     + `<p><strong>ガチバトル シーズン52 固定プール（11/19〜・24マップ＝6モード×4）</strong>：BIマップ得点を45%→<strong>30%</strong>に下げ、勝率駆動の実測を主軸に再配分（BTNランク戦 勝率アドバンテージ <strong>28%</strong>／ブロナビ エリートI+ 勝率 <strong>10%</strong>（新規に採点へ）／BS PICK 直近24h <strong>16%</strong>／Brawl Planet ランク戦・全リーグ <strong>16%</strong>（新規・約78〜83万戦/マップ・毎時更新）の配分）。BrawlZone 14日 補正勝率TOP10 は 15%→<strong>22%</strong>のクロス。BIは人気・MVP率を含むモデルのため比率を下げ、順位パーセンタイルを50+(p−50)×0.84へ校正（1位=92点）して上位の張り付きを解消。</p>`
     + `<p><strong>🗓 今日のマップ（トロフィー通常ローテ）</strong>：開催中 ${esc(slotsTxt || "—")}（Brawl Time Ninja events 06:37 JST取得分・UTC→JST変換、終了時刻を越えたら upcoming の次マップへ自動切替）。ローテマップは BTN トロフィー 22%＋BS PICK トロフィー24h 18%＋Brawl Planet トロフィー 30%（約12〜107万戦・毎時）＋BrawlMetrics トロフィー 30%（約13〜88万戦・${MAP_SRC_META.bmUpdated}）の4ソース。旧版の2ソース・パーセンタイル平均は #1 が100.0に張り付いたため廃止（現在は上位90〜92点）。</p>`
     + `<p><strong>🗓 今日のソロマップ（${esc((S && S.jp) || "—")}）</strong>：BTNソロ トロフィー30d（勝率優位・勝率）＋Brawl Planet ソロ トロフィー ${S ? fmtNum(S.bpMatches || 0) : "—"}戦（平均順位）＋BrawlMetrics ソロ トロフィー ${S ? fmtNum(S.bmTotal || 0) : "—"}戦（TOP4率）の3ソース照合。BS PICKのソロマップ別は stat=null（提供なし）で未取得。</p>`
-    + `<p><strong>📺 プロYouTube マップ別（直近14日 ${esc(PRO_YT_LATEST.window)}）</strong>：検証済み${(PRO_YT_LATEST.videos || []).length}本（してたんぽ/じぇね/れび/SpenLC/しずく/Sou/なる/Nave/Ash/とまてぃーな）には<b>マップ名とキャラ名を両方明言した推薦が0件</b>のため、MAP_YT.picks は空（0件）でスコア影響なし。唯一の候補 Matsh 12/25「BEST BRAWLERS for EACH RANKED MAP」はポルトガル語の自動翻訳でマップ名が現プールと一致せず（Minecart Madness等）、規約どおり不採用。次回以降、該当動画が出たらここに追記される。</p>`
+    + `<p><strong>📺 プロYouTube マップ別（${esc(MAP_YT.window)}・高速鮮度＆調整日フィルタ適用）</strong>：${esc(MAP_YT.note || "")} 調整前リセット（重み0%）と鮮度減衰（平常時半減期${YT_FRESH.halfLifeDays}日／調整後${YT_FRESH.postPatchHalfLifeDays}日）を通過した推薦のみを加重平均で反映します。</p>`
     + `<p><strong>使っていない/未取得</strong>：Brawl HQ・DraftMeta のマップ別実測（公開なし）／BrawlZoneのローテマップ個別値（サンプル不足）／ソロのBS PICK（stat=null）／BIスコア0（算出不能）は未取得扱い。Gamercraftはマップ別の一覧ページが無く（各キャラの上位6マップのみ）不採用。マップ名のJP表記はブロナビ・BS PICK・GameWith・BTNで照合し、ルックアウト／ドライランはBTN表記のみのため「（BTN表記）」と明記。マップ画像は Brawlify CDN を240px幅WebPに縮小（${keys.length}枚＋ソロ1枚）。</p>` + extraSourcesHtml();
 }
 function mapStatLine(r) {
@@ -6629,7 +6695,7 @@ function extraSourcesHtml() {
   + `<p><strong>🧩 おすすめビルド 全111体（2026-12-29 夜⑤にTOP30から拡大）</strong>：全111体のガジェット・スタパ・ギア2・ハイパーチャージを、<strong>Draft Lookout「Suggested build」（2026-12-28）</strong>の推奨と切替メモ、<strong>Brawl Meta マスター以上所持者の使用率（2026年12月）</strong>、<strong>BrawlZone 初回購入者の勝率（2026-12-29）</strong>の3ソースで照合して収録。数値は各ソースの実測値のままで、創作はしていません（2026-12-29 夜⑤に全111体へ拡大。エリザベスは brawlstats／DL／BZ の英語表記「Piper」＝同ID 16000015 から、ルビー・レイもBM使用率・BZ初回購入勝率・DL推奨を取得済み）。既存の画像つき6体（シェリー・ゲイル・チェスター・コーデリアス・サージ・ストゥー）はソロタブのビルドカードをそのまま使用。</p>`
   + `<p><strong>📈 育成優先度ランキング（2026-12-29 夜追加）</strong>：総合力（環境Tier総合・ガチ勢の平均）40%＋汎用性（6モード中ガチ勢スコア${PRIO_T}以上のモード数と最低モード）25%＋ソロ適性（ソロ総合）15%＋調整リスク20%の全111体自動計算（手動順位なし）。調整リスクは 12/26 #BPAssemble 予告（未実装・未確定）の強化＋20／新バフィー＋15／弱体化−25と、11/11 バランス調整の実測変化（BrawlZone Patch Impact・2026-10-28〜11-11 vs 11-12〜11-26）の注記。</p>`
   + `<p><strong>🛡️ 役割・対面相性（2026-12-29 追加）</strong>：役割（アタッカー/タンク/スナイパー/グレネーディア/サポート/コントローラー/アサシン）と射程は <strong>GameWith 全キャラ一覧</strong>（gamewith.jp/brawlstars-jp/444455・2026-11-10更新・全111体）。「立ち位置目安」はその射程区分（短射程/普通/長射程/超長射程）から機械的に付けた目安です。対面相性は <strong>BrawlZone「How to counter …」</strong>（brawlzone.net/brawlers/&lt;slug&gt;/counters・ランク戦 直近21日・全ランク・2時間ごと更新・2026-12-29 07:45 JST取得）。上位8体の「そのキャラが相手に勝つ勝率%・予測比Δ・対戦数」と、ランク帯別（ダイヤ以下/ミシック/レジェンド/マスター〜プロ）の上位3体を収録。ルビー・レイは「ランク戦の対戦数がまだ不足」、エリザベスは未掲載のため<strong>未取得</strong>と表示します。既存の COUNTER_DB（brawlstats/DraftMeta/BrawlLab 等の対面メモ）は別枠「相性メモ」として明示的に分けています。</p>`
-  + `<p><strong>⏳ 鮮度減衰・📐 パーセンタイル正規化（2026-12-29 夜②）</strong>：プロYouTubeは動画別スコア <code>pv[]</code> に公開日からの経過日数の重み <code>0.5^(日数/14)</code>（0日=1.00→14日=0.50）を掛けて加重平均（<code>ytFreshScore</code>）。動画Tier表は固定ラベルをやめ、全行の人数・並びから順位パーセンタイルで採点（新キャラ追加時も同じ）。統計クロスは直近ウィンドウ（BS PICK 24h・BZ 7日）をやや厚く（SP 3→5・BZ 5→6・HQ 4→3）。</p>`
+  + `<p><strong>⏳ 高速鮮度減衰・調整後リセット・📐 パーセンタイル正規化（2026-12-30 v3）</strong>：プロYouTubeは平常時 <code>0.5^(日数/7)</code>（28日超除外）、大規模調整後21日間は <code>0.5^(日数/3.5)</code>（21日超除外）を full-tier 票含む全経路で適用。大規模調整前は0%リセット（大会WF2026含む）・個別小調整前(同日含)は×0.10。調整直後は30d/14d/7d統計も経過比率で自動縮小し直近データへ素早く切り替えます。動画Tier表は固定ラベルをやめ、全行の人数・並びから順位パーセンタイルで採点（新キャラ追加時も同じ）。統計クロスは直近ウィンドウ（BS PICK 24h・BZ 7日）をやや厚く（SP 3→5・BZ 5→6・HQ 4→3）。</p>`
   + `<p><strong>🧪 調整後の実力寄り補正（2026-12-29 夜②）</strong>：直近指数（BZ7日35%＋BS PICK 24h35%＋最新YT鮮度減衰30%・順位パーセンタイル）− 30日アンカー（BIガチ70%＋BIマルチ30%）の差 |Δ|≥${RECENT_ADJ.th} で ±${RECENT_ADJ.min}〜${RECENT_ADJ.max}点の補正（ガチ勢のみ）＋根拠1行。全111体を毎回スキャンし、12/26 #BPAssemble 予告（未実装）は本体スコアに混ぜません。</p>`
   + `<p><strong>⚖️ 常時自動補正・⚖️ 2キャラVS比較・🎲 今日のおすすめピック（2026-12-29 夜③）</strong>：🎯 常時職人補正（使用率スコア≤${BIAS.art.pickSMax}×勝率スコア≥${BIAS.art.wrSMin}の上振れを−${BIAS.art.min}〜−${BIAS.art.max}点・プロ公認は緩和）／📈 人気偏重補正（高使用率×実測勝率中位以下×BI主軸が実力以上 → −${BIAS.pop.min}〜−${BIAS.pop.max}点）／🚫 感情BAN補正（BAN順位が実力より+${BIAS.ban.gapMin}以上高い過剰BAN → −${BIAS.ban.min}〜−${BIAS.ban.max}点）を全111体共通の統計式で常時適用します。データ不足のキャラは判定保留（0点）。該当キャラと点数は🧮スコア式・各キャラ詳細シートに表示。VS比較は総合・ガチ勢・ソロ・6モード別・BAN率・実測の直接対面（上位帯 Brawl Meta／全ランク BrawlZone）・苦手・ビルド・調整リスク・自動補正を2カラム表示。今日のおすすめは開催中マップ×Lv11（0体なら全111体）から上位8体の重み付き抽選で1〜3体。いずれも実測値そのまで創作なし。</p>`
   + `<p><strong>🏆 ソロ「今日のマップ」画像・勝率（2026-12-29 夜②）</strong>：今日のソロマップ（${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.jp) || "—")}）の公式マップ画像（assets/maps/${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.id) || "")}.webp）と、実測勝率上位10体（BTNソロ トロフィー30d 勝率%・BrawlMetrics TOP4%・Brawl Planet 平均順位・合成点・JST終了時刻）を大きく表示します。データキーは <code>MAP_DATA.active.solo</code>（毎朝の自動更新・🗺️今日のマップ1時間更新と同一構造）。</p>`
