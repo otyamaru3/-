@@ -558,6 +558,13 @@ table.solo-ms td:nth-child(2) { font-weight: 800; }
 .chip.rtag { background: rgba(185, 131, 255, 0.14); border-color: rgba(185, 131, 255, 0.5); color: #E6D8FF; white-space: nowrap; }
 .badge.own { border-color: rgba(75, 232, 122, 0.55); color: #BDFAD0; background: rgba(75, 232, 122, 0.16); }
 .badge.countered { border-color: rgba(255, 158, 66, 0.7); color: #FFD9B0; background: rgba(255, 158, 66, 0.15); }
+.badge.firstpick { border-color: rgba(56, 201, 179, 0.72); color: #B8FFF1; background: rgba(56, 201, 179, 0.16); }
+.chip.terrain { border-color: rgba(126, 179, 255, 0.45); color: #CFE2FF; background: rgba(126, 179, 255, 0.10); }
+.solo-axes { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:6px 0 4px; font-size:11px; }
+.solo-ax { background:rgba(255,255,255,0.04); border-radius:6px; padding:4px 6px; }
+.solo-ax b { display:flex; justify-content:space-between; font-weight:600; color:#dce6f7; }
+.solo-ax i { display:block; height:4px; border-radius:2px; background:rgba(255,255,255,0.10); margin-top:3px; overflow:hidden; }
+.solo-ax i > u { display:block; height:100%; background:linear-gradient(90deg,#38c9b3,#6ea8fe); text-decoration:none; }
 .counter-line.ctr-line { background: rgba(255, 143, 160, 0.09); border: 1px solid rgba(255, 143, 160, 0.42); color: #FFE0E5; }
 .counter-line.ctr-line b { color: #FFB3BF; }
 .tchip[data-bk] { cursor: pointer; }
@@ -1544,10 +1551,15 @@ const BADGE_DEFS = {
     "label": "BAN常連",
     "desc": "DraftMeta Masters+ のBAN率40%以上（サンダーフロッグ・ヴィンス・エドガー）"
   },
+  "firstpick": {
+    "icon": "",
+    "label": "先手◎/汎用",
+    "desc": "総合上位30位以内・6モード中4モード以上が適正かつ苦手モード1以下（または苦手0＆汎用性上位35%）。「対策されやすい」とは別軸の独立バッジで両方確認可能"
+  },
   "countered": {
     "icon": "",
     "label": "対策されやすい",
-    "desc": "上位帯（Brawl Meta レジェンド以上）＋全ランク（BrawlZone）実測のカウンターで相手勝率52.5%以上の苦手が1体以上あり、使用率（Brawl Meta 採用率）1.5%以上の人気枠。対策ピックを当てられやすい（全111体共通・データ判定）"
+    "desc": "強キャラでも後出し対策を当てられやすい警告（先手◎と分離表示）。上位帯（Brawl Meta レジェンド以上）＋全ランク（BrawlZone）実測のカウンターで相手勝率52.5%以上の苦手が1体以上あり、採用率1.5%以上"
   },
   "new": {
     "icon": "",
@@ -2214,19 +2226,19 @@ const SOLO_MODE_DEFS = {
     "id": "all",
     "label": "総合",
     "short": "総合",
-    "note": "BIソロ45＋GWバトロイ25＋BM14＋BZ10＋GC6"
+    "note": "BIソロ30＋GWバトロイ20＋BM14＋BZ12＋GC8＋ソロ4軸16"
   },
   "top4": {
     "id": "top4",
     "label": "top4安定",
     "short": "top4安定",
-    "note": "BM top4率30＋BIソロ30＋GWバトロイ20＋BZ10＋GC10"
+    "note": "BM top4率28＋BIソロ22＋GWバトロイ16＋BZ10＋GC8＋ソロ4軸16"
   },
   "win": {
     "id": "win",
     "label": "1位狙い",
     "short": "1位狙い",
-    "note": "BIソロ40＋GWバトロイ20＋BZ20＋GC20"
+    "note": "BIソロ26＋GWバトロイ14＋BZ20＋GC16＋BM8＋ソロ4軸16"
   }
 };
 const SOLO_TIER_DEFS = [
@@ -2262,7 +2274,43 @@ const SOLO_TIER_DEFS = [
   }
 ];
 const SOLO_META = {"updated_at":"2026-12-29","bm_total":2669596,"bm_mean":66.14,"bm_m":500,"bz_total":798226,"bz_mean":48.21,"bz_m":500,"gc_total":857930,"gc_mean":49.76,"gc_m":800,"btn_total":17500000,"btn_mean":52.4,"btn_m":300,"apt_total":453116,"apt_prior":5.5,"apt_m":500,"gw_map":{"SSS":100,"SS":90,"S+":80,"S":70,"A+":60,"A":50,"B":40}};
-const SOLO_W = {"all":{"bi":45,"gw":25,"bm":14,"bz":10,"gc":6},"top4":{"bi":30,"gw":20,"bm":30,"bz":10,"gc":10},"win":{"bi":40,"gw":20,"bz":20,"gc":20}};
+const SOLO_W = {
+  all:  { bi: 30, gw: 20, bm: 14, bz: 12, gc: 8, ax: 16 },
+  top4: { bi: 22, gw: 16, bm: 28, bz: 10, gc: 8, ax: 16 },
+  win:  { bi: 26, gw: 14, bm: 8,  bz: 20, gc: 16, ax: 16 }
+};
+/* ソロ専用4軸（チーム戦指標ゼロ・ROLE_DATAとソロ実測のみ） */
+function soloAxesOf(r) {
+  const duel = (r.s.bz != null && r.s.gc != null) ? (r.s.bz * 0.55 + r.s.gc * 0.45) : (r.s.bz != null ? r.s.bz : (r.s.gc != null ? r.s.gc : 50));
+  const surv = r.s.bm != null ? (r.apt ? (r.s.bm * 0.78 + clamp((5.5 - r.apt.adj) / 2.5 * 100, 10, 95) * 0.22) : r.s.bm) : 50;
+  const rd = (typeof ROLE_DATA !== "undefined" && ROLE_DATA[r.k]) ? ROLE_DATA[r.k] : [0, 2];
+  const role = rd[0], rng = rd[1];
+  // ブッシュ耐性：近接/タンク/アサシン/範囲索敵＋生存力ベース
+  let bushBase = 50;
+  if (role === 1) bushBase += 24;      // タンク
+  else if (role === 6) bushBase += 20; // アサシン
+  else if (role === 5) bushBase += 8;  // コントローラー（索敵）
+  else if (role === 2) bushBase -= 18; // スナイパー
+  else if (role === 3) bushBase -= 14; // グレネーディア
+  if (rng <= 1) bushBase += 10;
+  else if (rng >= 4) bushBase -= 8;
+  const bush = clamp(Math.round(bushBase * 0.55 + surv * 0.45), 5, 98);
+  // キャリー力／味方依存度の低さ（サポートは低め、自己完結・1on1優位・ソロ1位勝率高め）
+  let soloIndep = 55;
+  if (role === 4) soloIndep -= 22;      // サポート（味方依存高）
+  else if (role === 6) soloIndep += 18; // アサシン（自己完結）
+  else if (role === 0) soloIndep += 10; // アタッカー
+  else if (role === 1) soloIndep += 8;  // タンク
+  else if (role === 5) soloIndep -= 4;  // コントローラー
+  const carry = clamp(Math.round(soloIndep * 0.40 + duel * 0.40 + surv * 0.20), 5, 98);
+  return {
+    duel: Math.round(duel),
+    bush: Math.round(bush),
+    surv: Math.round(surv),
+    carry: Math.round(carry),
+    composite: Math.round((duel * 0.30 + bush * 0.20 + surv * 0.25 + carry * 0.25) * 10) / 10
+  };
+}
 const SOLO_ROSTER = {
   "thunder_frogs": {"jp":"サンダーフロッグ","bm":[63.1,0.85,22716],"bz":[59.5,5.29,42229],"gc":[57.9,12.5,10764],"btn":[56.4,2.66],"apt":[4.15,0.91],"gw":"S+"},
   "ruby": {"jp":"ルビー","bm":[68.2,1.56,41611],"bz":[61.4,5.94,47416],"gc":[60.7,16.0,13757],"btn":[58.3,4.07],"apt":[3.98,1.58],"gw":"S+"},
@@ -2392,7 +2440,7 @@ const SOLO_ROSTER = {
 const LAST_PATCH_DATE = "2026-11-11"; // 最終バランス調整（新キャラ減衰・調整ウォッチ用）
 const NEW_DECAY_DAYS = 45, NEW_MAX_PENALTY = 8;
 const SHRINK_PRIOR = 50.0;      // ベイズ事前勝率 50.0%
-const SHRINK = { bzMode: 3250, bzAll: 19000, hq: 6000, sp: 32000, app: 15500, bm: 500, bzSolo: 500, gc: 800 };  /* 2026-12-30 朝：HQ標本小のブレ対策で hq 2500→6000 に強化 */
+const SHRINK = { bzMode: 5000, bzAll: 19000, hq: 6000, sp: 32000, app: 15500, bm: 500, bzSolo: 500, gc: 800 };  /* 2026-12-30 v2：モード別少数サンプルシュリンク強化(3250→5000) */  /* 2026-12-30 朝：HQ標本小のブレ対策で hq 2500→6000 に強化 */
 const OUTLIER = { sub: 30, total: 18 };
 const GW_PTS = { "SSS": 100, "SS": 90, "S+": 80, "S": 70, "A+": 60, "A": 50, "B": 40 };
 const BAND_W = {
@@ -2407,17 +2455,118 @@ const BAND_W = {
   legend: { hqW: 5, hqP: 6, bscW: 6, bscP: 14, bscB: 12, gwStr: 15, cross: 42 }
 };
 const BAND_W_MODE = {
-  /* 2026-12-30 昼④ 統一：モード別（6モード）はモード固有の実測を主役に据えたまま、総合と同じ最新ルールへ統一。
-     アンカー（合意・上限なし）＝BIガチ同モード45＋BIマルチ同モード15＋GameWith最強20（全体評価）＝80。
-     クロス（合意±30・合成±18）＝BZモード実測（ランク戦7日・n≥1,000のマスだけ）勝率11＋採用率4＋BAN率5＝20。
-     ＋ モード別プロYouTube 0〜50%（uN1票・同じ ytWeight・同じ鮮度減衰/中央値±25）を入れる分だけ残りを比例縮小。
-     ※全体Tier表のプロYouTube・プロ推薦コンセンサス・🌐汎用性・直近補正はモード別には使わない（モード固有の動画・実測だけ）。 */
-  legend: { biR: 45, biMP: 15, gwStr: 20, cross: 20 }
+  /* 2026-12-30 v2 改定：モード別（6モード）を完全モード内完結化（gwStr=0）・採用率/BAN率重視へ。
+     アンカー＝BIガチ同モード48＋BIマルチ同モード12＋GW最強0＝60。
+     クロス＝BZモード実測（n/(n+2500)連続信頼度重み付き）勝率6＋採用率16＋BAN率18＝40。
+     ＋ モード別プロYouTube（モード固有の検証済み動画のみ）。 */
+  legend: { biR: 48, biMP: 12, gwStr: 0, cross: 40 }
 };
 const CROSS_W = {
-  legendAll: { biR: 20, biMP: 6, bzW: 3, bzP: 3, spW: 2, ban: 8 },  /* 全ランク帯ソースをクロスへ（アンカー合意±30・合成±18で上限） */
-  legendMode: { bzW: 11, bzP: 4, ban: 5 }
+  legendAll: { biR: 20, biMP: 6, bzW: 3, bzP: 3, spW: 2, ban: 8 },
+  legendMode: { bzW: 6, bzP: 16, ban: 18 }
 };
+const MODE_CROSS_CONF_M = 2500;
+const BSC_WF_W = 8;      // BSC World Finals 2026 大会P+B枠（総合8%）
+const YT_FULL_W = 70;    // full-tier 8人統合重み（総合70%）
+const BSC_WF_UNPICKED = 15; // WF2026未出場28体の中立低値（圏外ペナルティを過度にしない）
+const PATCH_HISTORY = {
+  major: [{ date: "2026-11-11", label: "35体大規模バランス調整", mul: 0.10 }],
+  minor: [{ date: "2026-12-09", keys: ["wendy"], label: "ウェンディ小バフ", mul: 0.35 }]
+};
+const YT_INDEP_W = {
+  achapi1215: 1.00,
+  jene1217: 1.00,
+  sou1217: 0.90,
+  ash1209: 0.90,
+  gaebe1224: 0.85,
+  bren1217: 0.70,
+  vlakx1216: 0.45,
+  je1221: 0.45
+};
+const BSC_WF2026 = {"ruffs":[24,9,17,26.09,18.48,44.57],"chester":[23,12,7,25.0,7.61,31.52],"gus":[22,11,2,23.91,2.17,26.09],"surge":[18,10,26,19.57,28.26,40.22],"brock":[18,11,13,19.57,14.13,33.7],"otis":[16,6,6,17.39,6.52,22.83],"8bit":[16,8,27,17.39,29.35,42.39],"angelo":[16,8,13,17.39,14.13,31.52],"stu":[15,5,9,16.3,9.78,25.0],"max":[14,7,6,15.22,6.52,20.65],"colette":[14,6,29,15.22,31.52,39.13],"nori":[13,8,26,14.13,28.26,36.96],"lumi":[13,8,10,14.13,10.87,23.91],"griff":[12,3,13,13.04,14.13,25.0],"lou":[12,5,63,13.04,68.48,81.52],"colt":[11,8,6,11.96,6.52,18.48],"finx":[10,4,8,10.87,8.7,19.57],"belle":[10,2,3,10.87,3.26,14.13],"amber":[10,2,44,10.87,47.83,48.91],"kaze":[10,4,7,10.87,7.61,17.39],"gale":[10,7,15,10.87,16.3,19.57],"squeak":[10,5,4,10.87,4.35,15.22],"emz":[10,7,5,10.87,5.43,14.13],"edgar":[9,6,8,9.78,8.7,16.3],"berry":[9,5,16,9.78,17.39,21.74],"byron":[9,5,4,9.78,4.35,14.13],"janet":[9,5,2,9.78,2.17,11.96],"rico":[8,3,24,8.7,26.09,23.91],"mina":[8,4,10,8.7,10.87,19.57],"alli":[7,6,5,7.61,5.43,13.04],"gray":[7,4,4,7.61,4.35,11.96],"elizabeth":[7,4,7,7.61,7.61,15.22],"mr_p":[7,6,20,7.61,21.74,21.74],"gene":[7,7,7,7.61,7.61,15.22],"sirius":[7,2,2,7.61,2.17,9.78],"najia":[6,1,25,6.52,27.17,33.7],"moe":[6,4,10,6.52,10.87,17.39],"rt":[6,4,6,6.52,6.52,11.96],"melodie":[6,3,28,6.52,30.43,18.48],"penny":[6,2,1,6.52,1.09,7.61],"ash":[6,2,1,6.52,1.09,7.61],"leon":[5,1,3,5.43,3.26,8.7],"glowy":[5,3,13,5.43,14.13,18.48],"willow":[4,2,3,4.35,3.26,7.61],"hank":[4,3,6,4.35,6.52,10.87],"larry":[4,2,1,4.35,1.09,5.43],"el_primo":[4,1,3,4.35,3.26,7.61],"pearl":[3,3,3,3.26,3.26,6.52],"barley":[3,2,4,3.26,4.35,7.61],"nita":[3,2,0,3.26,0.0,3.26],"mandy":[3,1,24,3.26,26.09,29.35],"cosmo":[3,2,5,3.26,5.43,8.7],"bull":[3,0,0,3.26,0.0,3.26],"eve":[3,2,0,3.26,0.0,3.26],"lola":[3,1,1,3.26,1.09,4.35],"darryl":[3,1,1,3.26,1.09,3.26],"chuck":[3,1,11,3.26,11.96,11.96],"kit":[3,2,5,3.26,5.43,8.7],"carl":[2,1,1,2.17,1.09,3.26],"bolt":[2,0,3,2.17,3.26,5.43],"ziggy":[2,2,1,2.17,1.09,3.26],"pierce":[2,1,0,2.17,0.0,2.17],"juju":[2,2,1,2.17,1.09,3.26],"charlie":[2,0,1,2.17,1.09,3.26],"sprout":[2,0,0,2.17,0.0,2.17],"cordelius":[1,0,0,1.09,0.0,1.09],"bibi":[1,0,0,1.09,0.0,1.09],"spike":[1,1,1,1.09,1.09,2.17],"crow":[1,1,0,1.09,0.0,1.09],"doug":[1,1,0,1.09,0.0,1.09],"jae_yong":[1,0,1,1.09,1.09,2.17],"draco":[1,1,0,1.09,0.0,1.09],"buster":[1,0,0,1.09,0.0,1.09],"mortis":[1,1,5,1.09,5.43,6.52],"maisie":[1,0,1,1.09,1.09,2.17],"nani":[1,1,0,1.09,0.0,1.09],"shade":[1,1,0,1.09,0.0,1.09],"clancy":[1,1,0,1.09,0.0,1.09],"buzz":[1,0,1,1.09,1.09,2.17],"ollie":[1,1,0,1.09,0.0,1.09],"damian":[1,0,0,1.09,0.0,1.09],"rosa":[0,0,1,0.0,1.09,1.09],"starr_nova":[0,0,3,0.0,3.26,3.26]};
+const PRO_YT_RAW_FULL = {"achapi1215":{"ordered":true,"tiers":[{"label":"あちゃぴTier S+","keys":["vince","lou","melodie","thunder_frogs","amber","surge","chester","nori","angelo","mandy","8bit"]},{"label":"あちゃぴTier S","keys":["stu","brock","gray","najia","moe","max","rico","emz","edgar","mr_p","elizabeth"]},{"label":"あちゃぴTier A+","keys":["gale","griff","byron","belle","colt","colette","sirius","mina","spike","janet","gus","mortis","maisie","larry","squeak","otis","willow","berry","finx","chuck","kaze","lumi","rt","pierce","penny","ash","hank","starr_nova","rey","ruby","cosmo","pearl","el_primo"]},{"label":"あちゃぴTier A","keys":["juju","barley","sprout","alli","kit","carl","nani","buzz","charlie","gene","ruffs","eve","lola","glowy","cordelius","meeple","nita","draco","bolt","bibi","kenji","poco"]},{"label":"あちゃぴTier B+","keys":["tara","ziggy","lily","fang","sandy","trunk","gigi","bo","jae_yong","ollie","damian"]},{"label":"あちゃぴTier B","keys":["mico","doug","shade","tick","rosa","bea","leon","shelly","meg","darryl","frank"]},{"label":"あちゃぴTier C","keys":["buster","pam","bonnie","crow","wendy","clancy","dynamike","jessie","grom","bull","jacky"]},{"label":"あちゃぴTier D","keys":["sam"]}],"total":111},"jene1217":{"ordered":true,"tiers":[{"label":"じぇねTier ★","keys":["vince","thunder_frogs","lou","surge","chester","melodie","amber","mandy","mr_p","nori","gray"]},{"label":"じぇねTier 最強","keys":["gale","stu","brock","rico","max","8bit","griff","emz","angelo","najia","janet"]},{"label":"じぇねTier かなり強い","keys":["starr_nova","colt","sirius","otis","spike","mina","edgar","elizabeth","moe","el_primo","carl","chuck","belle","byron","rt","lumi","finx","colette","pierce","mortis","larry","juju"]},{"label":"じぇねTier 強い","keys":["leon","kaze","rey","ruby","gus","hank","cosmo","pearl","gene","ruffs","squeak","bibi","nita","cordelius","penny","kenji","nani","meeple","ash","doug","tara","buzz","draco","lily","fang","buster","ollie","alli","kit","ziggy","willow","berry"]},{"label":"じぇねTier 普通","keys":["sandy","glowy","jae_yong","shelly","eve","charlie","bull","lola","poco","darryl","maisie"]}],"total":87},"sou1217":{"ordered":false,"tiers":[{"label":"SouTier 破壊的","keys":["amber","chester","lou","mandy","melodie","mr_p","nori","surge","thunder_frogs","vince"]},{"label":"SouTier 準メタ","keys":["8bit","brock","byron","edgar","elizabeth","emz","gale","max","moe","rico"]},{"label":"SouTier 強い","keys":["alli","angelo","ash","barley","belle","berry","buzz","carl","chuck","colt","el_primo","finx","gene","gray","griff","gus","hank","janet","kaze","kit","lumi","maisie","meeple","mina","mortis","najia","nani","otis","pearl","penny","rey","ruby","ruffs","sirius","spike","sprout","squeak","stu","willow"]},{"label":"SouTier 普通","keys":["charlie","cordelius","cosmo","draco","eve","fang","glowy","jae_yong","juju","kenji","larry","leon","lily","lola","nita","poco","rt","sandy","starr_nova","tara"]},{"label":"SouTier 弱い","keys":["bea","bibi","bo","bolt","bonnie","bull","buster","clancy","crow","damian","darryl","doug","frank","gigi","jacky","meg","mico","ollie","pam","pierce","shade","shelly","trunk","ziggy"]},{"label":"SouTier 使うな","keys":["dynamike","grom","jessie","rosa","sam","tick","wendy"]}],"total":110},"ash1209":{"ordered":false,"tiers":[{"label":"6 Stars","keys":["thunder_frogs","chester","lou","rico","mr_p","melodie","vince","nori","surge","rey"]},{"label":"5 Stars","keys":["mandy","berry","brock","colette","stu","edgar","lumi","gray","elizabeth","mina","spike","gale","mortis","byron","willow","emz","amber","najia","pearl","8bit","angelo","ruffs","gus","otis","chuck","janet","alli","colt","ruby"]},{"label":"4 Stars","keys":["el_primo","kaze","finx","starr_nova","juju","larry","rt","belle","pierce","hank","cosmo","buzz","leon","glowy","barley","moe","gene","carl","max","sirius","griff","penny","squeak","ash"]},{"label":"3 Stars","keys":["eve","nani","bibi","tara","bull","cordelius","darryl","charlie","nita","poco","meeple","maisie","kenji","kit","bo","draco"]},{"label":"2 Stars","keys":["buster","sandy","doug","bonnie","lily","fang","trunk","frank","bolt","tick","rosa","bea","meg","lola","crow","ziggy","jae_yong","damian","gigi","shade","shelly"]},{"label":"1 Star","keys":["dynamike","grom","sam","jacky","clancy","jessie","mico","pam","wendy"]}],"total":109},"bren1217":{"ordered":true,"tiers":[{"label":"S","keys":["chester","gale","mr_p","lou","vince","amber"]},{"label":"A","keys":["angelo","sirius","mina","shade","squeak","nori","edgar","colette","melodie","stu","lumi","gray","max","ash","8bit","spike","berry","emz","rico","brock","mandy","najia"]},{"label":"B","keys":["ruffs","kaze","damian","pearl","elizabeth","wendy","cosmo","gene","barley","mortis","kit","finx","belle","byron","surge","pierce","colt","poco","draco","larry","moe","griff","gus","glowy","otis","kenji","cordelius","carl","buzz","rt"]},{"label":"C","keys":["hank","darryl","sprout","ziggy","leon","alli","lola","shelly","maisie","el_primo","ollie","crow","gigi","juju","nita","starr_nova","meeple","willow","eve","penny","bibi","charlie","chuck","jae_yong"]},{"label":"D","keys":["bull","rosa","trunk","meg","fang","bolt","janet","tara","buster","nani","pam","doug","jessie","sandy","bo","lily","frank","tick","bea","grom","bonnie","clancy","mico","sam","dynamike","jacky"]}],"total":108},"gaebe1224":{"ordered":true,"tiers":[{"label":"S","keys":["vince","mr_p","amber","lou","surge","chester","thunder_frogs","melodie"]},{"label":"A","keys":["brock","mandy","belle","rey","pierce","colette","rico","gale","otis","lumi","ruby","griff","gray","gus","8bit","poco","sirius","stu","edgar","nori","draco","ash"]},{"label":"B+","keys":["gene","angelo","byron","elizabeth","squeak","max","ruffs","emz","pearl","moe","maisie","colt","mina","el_primo"]},{"label":"B","keys":["nani","mortis","kenji","kaze","alli","leon","cosmo","starr_nova","najia","finx","meeple","penny","janet"]},{"label":"C+","keys":["berry","glowy","jae_yong","kit","wendy","rt","eve","sprout"]},{"label":"C","keys":["bea","nita","sandy","shade","fang","cordelius","lily","damian","meg","trunk","buster","ollie","hank","juju","barley","tick"]},{"label":"D","keys":["chuck","carl","spike","bo","charlie","tara","shelly","bull","bibi","buzz","ziggy","larry","willow"]},{"label":"E","keys":["mico","crow","frank","bolt","lola","clancy","pam","doug"]},{"label":"F","keys":["gigi","bonnie","jessie","dynamike","darryl","rosa","jacky","grom","sam"]}],"total":111},"je1221":{"ordered":false,"tiers":[{"label":"Best","keys":["rico","mr_p","lou","surge","amber","chester","janet","melodie","vince","thunder_frogs","nori"]},{"label":"Good","keys":["colt","brock","mortis","spike","8bit","emz","ruffs","stu","belle","griff","otis","gale","colette","larry","angelo","chuck","pearl","kit","gus","finx","lumi","alli","juju","moe","kenji","rey"]},{"label":"Balanced","keys":["barley","elizabeth","leon","max","byron","edgar","gray","mandy","rt","willow","berry","ruby","najia"]},{"label":"Last pick","keys":["el_primo","penny","darryl","carl","sprout","squeak","ash","draco","cosmo","ollie"]},{"label":"Bad","keys":["bull","nita","bo","tara","frank","gene","bibi","tick","sandy","lola","fang","eve","buster","maisie","cordelius","charlie","shade","meeple","starr_nova","kaze"]},{"label":"Very bad","keys":["shelly","dynamike","poco","crow","rosa","jessie","jacky","nani","bonnie","doug","hank","meg"]},{"label":"Rework","keys":["pam","grom","sam","mico","lily","clancy","damian","wendy"]}],"total":100},"vlakx1216":{"ordered":true,"tiers":[{"label":"Rank","keys":["thunder_frogs","lou","rico","chester","vince","nori","mr_p","surge","melodie","mandy","amber","berry","rey","edgar","brock","colette","stu","gray","elizabeth","lumi","spike","mina","willow","gale","mortis","byron","ollie","angelo","emz","pearl","ruffs","chuck","8bit","janet","gus","otis","el_primo","ruby","alli","colt","starr_nova","juju","larry","kaze","finx","belle","rt","hank","kenji","leon","buzz","sprout","glowy","cosmo","gene","carl","barley","griff","moe","max","penny","sirius","ash","squeak","najia","tara","nani","eve","bibi","darryl","bull","nita","poco","cordelius","bolt","charlie","meeple","draco","bo","maisie","doug","kit","buster","lily","sandy","bonnie","ziggy","fang","trunk","frank","rosa","meg","tick","lola","crow","bea","damian","shade","jae_yong","pierce","gigi","grom","shelly","sam","dynamike","mico","pam","clancy","jacky","wendy","jessie"]}],"total":111}};
+/* Acklam inverse normal CDF for Blom midrank Probit normalization */
+function normInv(p) {
+  p = Math.min(1 - 1e-6, Math.max(1e-6, p));
+  const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];
+  const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+  const c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+  const plow = 0.02425, phigh = 1 - plow;
+  let q, r;
+  if (p < plow) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if (p <= phigh) { q = p - 0.5; r = q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
+  q = Math.sqrt(-2 * Math.log(1 - p));
+  return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+}
+function patchDecayMul(dateStr, slug) {
+  if (!dateStr) return 1.0;
+  let mul = 1.0;
+  for (let i = 0; i < PATCH_HISTORY.major.length; i++) {
+    if (dateStr < PATCH_HISTORY.major[i].date) mul = Math.min(mul, PATCH_HISTORY.major[i].mul);
+  }
+  if (slug) {
+    for (let i = 0; i < PATCH_HISTORY.minor.length; i++) {
+      const m = PATCH_HISTORY.minor[i];
+      if (dateStr <= m.date && m.keys && m.keys.indexOf(slug) >= 0) mul = Math.min(mul, m.mul);
+    }
+  }
+  return mul;
+}
+let PROBIT_FULL_CACHE = null;
+function probitFullMap() {
+  if (PROBIT_FULL_CACHE) return PROBIT_FULL_CACHE;
+  const N_EFF = 111;
+  const out = {};
+  Object.keys(PRO_YT_RAW_FULL).forEach(vid => {
+    const spec = PRO_YT_RAW_FULL[vid];
+    const map = {};
+    let rank = 1;
+    const ordered = !!spec.ordered;
+    const isContinuous = ordered && (spec.tiers || []).length === 1;
+    (spec.tiers || []).forEach(t => {
+      const keys = t.keys || [];
+      const m = keys.length;
+      if (!m) return;
+      const rMid = rank + (m - 1) / 2;
+      keys.forEach((k, idx) => {
+        const rExact = rank + idx;
+        const r = isContinuous ? rExact : (ordered ? (0.7 * rExact + 0.3 * rMid) : rMid);
+        const p = (r - 0.375) / (N_EFF + 0.25);
+        const z = -normInv(p);
+        map[k] = Math.round(clamp(50 + 21 * z, 2, 99) * 10) / 10;
+      });
+      rank += m;
+    });
+    out[vid] = map;
+  });
+  PROBIT_FULL_CACHE = out;
+  return out;
+}
+let WF2026_IDX = null;
+function wf2026ScoreOf(k) {
+  if (!WF2026_IDX) {
+    const keys = Object.keys(BSC_WF2026);
+    // Combine PB% (75%) + shrunk win% (25%) for played brawlers, rank-normalize cleanly
+    const raw = {};
+    keys.forEach(s => {
+      const d = BSC_WF2026[s]; // [picks, wins, bans, pick%, ban%, pb%]
+      const p = d[0] || 0, w = d[1] || 0, pb = d[5] || 0;
+      const wr = p > 0 ? (w + 3 * 0.5) / (p + 3) : 0.45;
+      raw[s] = pb * 0.85 + wr * 100 * 0.15;
+    });
+    const sorted = keys.slice().sort((a, b) => raw[a] - raw[b]);
+    const idx = {};
+    sorted.forEach((s, i) => {
+      const p = (sorted.length > 1 ? i / (sorted.length - 1) : 0.5);
+      // Map played 83 brawlers into 35..98 range, preserving PB differentiation
+      const pbLog = Math.log(1 + Math.max(0, BSC_WF2026[s][5] || 0)) / Math.log(1 + 82);
+      idx[s] = Math.round(clamp(28 + 38 * p + 32 * pbLog, 25, 99) * 10) / 10;
+    });
+    WF2026_IDX = idx;
+  }
+  return WF2026_IDX[k] != null ? WF2026_IDX[k] : BSC_WF_UNPICKED;
+}
 /* ==== 2026-12-29 夜② 追加：鮮度減衰・調整後補正・職人対策の設計定数 ==== */
 /* 鮮度重み = 0.5^(公開日からの経過日数 / 14)。0日=1.00／7日=0.71／14日=0.50。動画別スコア pv に掛けて加重平均 */
 const YT_FRESH = { halfLifeDays: 14 };
@@ -2544,7 +2693,7 @@ const SRC_POOL = {"bzMode":{"brawl_ball":{"winLo":45.5611,"winHi":54.663,"pickLo
      ※実測クロスの±30/±18（OUTLIER.sub / OUTLIER.total）は据え置き。
    ・日系↔海外クリエイターの温度差（|日系平均−海外平均|≧20）と、実測（BI＋GW）↔YT生平均の乖離（≧25）は内訳・チップの注記に表示。
    ・毎朝の自動更新は meta_latest.pro_yt = { updated_at, videos[], scores{slug:{score,n,ids,tags,jp?,ov?}}, solo_scores{...} } で上書き可能。 */
-const PRO_YT_LATEST = {"updated_at":"2026-12-30","window":"2026-12-15〜2026-12-30","videos":[{"id":"jene1217","creator":"じぇね【Jene】","date":"2026-12-17","title":"【ブロスタ】新シーズン!!絶対に育てるべき全キャラ最強ティア表！育成ミスしたくなければ絶対見ろ！！！！","url":"https://youtu.be/Xcqpat1Q6_g","kind":"full-tier","scope":"ranked","note":"全111体 7段階Tier表（★11/最強11/かなり強い22/強い32/普通20/弱い10/最弱5・上ほど強い／同じ行は左ほど強い）。★が最上位"},{"id":"sitetampo1217","creator":"してたんぽ","date":"2026-12-17","title":"【ブロスタ】現環境「ガチバトル超おすすめキャラ」をプロが全て教えます！！【してたんぽ】","url":"https://youtu.be/K_GLYKHL70w","kind":"recommend-list","scope":"ranked","note":"ガチバトル超おすすめ11体（ルミ/メイジー/ジュジュ/ノリ/サージ/レイ/スターノヴァ/ガス/ブロック/コレット/メロディー）を実戦解説"},{"id":"jene1219","creator":"じぇね【Jene】","date":"2026-12-19","title":"【ブロスタ】誰でも勝率爆上がりwwwガチバ全モードの最強初手ピックをプロが徹底解説します！！","url":"https://youtu.be/ql2uqzKernc","kind":"mode-first-picks","scope":"ranked","note":"全6モードの最強初手ピック TOP5×6（計30枠）"},{"id":"rebi1219","creator":"れび","date":"2026-12-19","title":"【ブロスタ】ガチバ日本1位が教える!!タイプ別最優先育成キャラ14選を紹介!!","url":"https://youtu.be/aFh4e01DT5g","kind":"recommend-list","scope":"ranked","note":"タイプ別7×2=14体の最優先育成＋BANされやすい最強格5体。ガチバトル全球4位・国内1位"},{"id":"spenlc1219","creator":"SpenLC - Brawl Stars","date":"2026-12-20","title":"The Best 10 Brawlers For This Ranked Season!","url":"https://www.youtube.com/watch?v=oGs-ZJZD6bI","kind":"top10","scope":"ranked","note":"元世界王者による今シーズンのRankedおすすめ10体（順位なしの10選・BANされやすいTF/ヴィンスは除く）"},{"id":"sitetampo1220","creator":"してたんぽ","date":"2026-12-20","title":"【ブロスタ】後攻ピック最強です！！ランク上げガチってる人は絶対見て！【してたんぽ】","url":"https://youtu.be/hvu-vQGW05E","kind":"gameplay","scope":"ranked","note":"後攻ピック実戦（コレット/8ビット/メロディー/ゲイル/カール等をピック）。個別スコア化はせず参考扱い"},{"id":"jene1222","creator":"じぇね【Jene】","date":"2026-12-22","title":"【ブロスタ】プロが決める!!新シーズン絶対に育てるべき最強キャラTOP10【最新】","url":"https://youtu.be/1m_MsBVrMO0","kind":"top10","scope":"ranked","note":"定番を除く「隠れ強キャラ」TOP10（1 グレイ/2 MAX/3 グリフ/4 スターノヴァ/5 オーティス/6 モー/7 カール/8 ジャネット/9 スパイク/10 レオン）"},{"id":"shizuku1222","creator":"しずく (ZETA DIVISION)","date":"2026-12-22","title":"【ブロスタ】レジェ帯で困っている人向け！これを見ればピックに迷いません！","url":"https://youtu.be/VEpELr6vR-c","kind":"gameplay-picks","scope":"ranked","note":"レジェ帯5試合のBAN/PICK実戦（使用:カゼ/8ビット/MAX/ジャネット/メロディー、BAN:ルー/コレット、警戒:モーティス/ガス/スプラウト、推奨:ジュジュ/ルミ/グリフ/フィンクス/サージ/ペニー/パム/ミナ/ナジア）"},{"id":"naru1226","creator":"なる","date":"2026-12-26","title":"忖度なし『ガチ猛者』が決める現環境最強キャラランキング【ブロスタ】","url":"https://youtu.be/5fLPKMaVoWw","kind":"solo-top10","scope":"solo","note":"ソロバトロワ＆使いやすさ重視の現環境TOP10"},{"id":"nave1226","creator":"Nave【ブロスタソロバトロワガチ勢】","date":"2026-12-26","title":"【ブロスタ】ソロバトロワで🏆3000達成しやすい最強キャラTOP5🔥 ※大切なお知らせがあります※","url":"https://youtu.be/KtyyiJiAsqI","kind":"solo-top5","scope":"solo","note":"ソロ3000達成しやすい最強TOP5＋EX（上級者向けストゥー）"},{"id":"jene1227","creator":"じぇね【Jene】","date":"2026-12-27","title":"【ブロスタ】沼る人は見て！！勝てる人だけがやっている上手くなるための7選を全て教えちゃいます！！","url":"https://youtu.be/E2inrGWSc3U","kind":"tips","scope":"ranked","note":"上手くなる7選。強奪の環境キャラ例としてメロディー/ノリ/コレット/8ビット/チャックを明言"},{"id":"sou1227","creator":"Sou*【そう】","date":"2026-12-27","title":"【緊急】最新バランス調整と新バフィー情報が公式映像に映りこんだ！？まとめて徹底紹介します！【ブロスタ】【アプデ情報】","url":"https://youtu.be/dgP7TKxVjrc","kind":"balance-leak","scope":"context","note":"12/27映りこみの未確定バランス調整・新バフィー速報（数値はスコアに使わず patch_watch 専用）"},{"id":"sou1217","creator":"Sou*【そう】","date":"2026-12-17","title":"【ブロスタ】新キャラ\"レイ＆ルビー\"実装後の最新環境！ガチバトル＆33最強キャラTier表！【初心者必見】【トロ上げ】【育成】","url":"https://www.youtube.com/watch?v=FP8kOJWTmEQ","kind":"full-tier","scope":"ranked","note":"6段階Tier（破壊的10/準メタ10/強い39/普通20/弱い24/使うな7＋コレットは字幕でTier発言を確認できず未評価の110体）。字幕で各キャラのTierを確認。同Tier内の左右の並びは字幕のみでは確定できないため、同Tierはブロック中央の順位パーセンタイル（100×(111−順位)/110）で採点"},{"id":"sou1218","creator":"Sou*【そう】","date":"2026-12-18","title":"【ブロスタ】最新環境はこいつらを今すぐ育てて！育成必須の最強キャラ7選を大紹介！【初心者必見】【育成】【ガチバトル】【トロ上げ】","url":"https://www.youtube.com/watch?v=LkuoAnDChvw","kind":"recommend-list","scope":"ranked","note":"育成必須7選（汎用性・育成コスト・弱体化耐性の基準）: サージ/アンジェロ/ノリ/グレイ/エリザベス/モー/エドガー＝順位なしのため均一85点。その他候補（エムズ/アンバー/コレット/ブロック等）は選出7体に含めない"},{"id":"ash1222","creator":"Ash Brawl Stars","date":"2026-12-23","title":"The 6 Best Carry Brawlers RIGHT NOW! #brawlstars","url":"https://www.youtube.com/watch?v=PAJRZfVtbwQ","kind":"mode-picks","scope":"ranked","note":"モード別キャリー: エメハン=サージ、強奪=ノリ、賞金/ノックアウト=マンディ・ヴィンス、ブロスト=エル・プリモ、ホットゾーン=チャック＝順位なしのため均一85点。対タンク初手の言及（サージ/ルー/チェスター）は80点"},{"id":"achapi1215","creator":"Achapi【あちゃぴ】","date":"2026-12-15","title":"【ブロスタ】全111体レイ&ルビー登場後のマルチ&ガチバトル対応最新Tier表を紹介！【最強キャラランキング】","url":"https://www.youtube.com/watch?v=QaBag_1q5xc","kind":"full-tier","scope":"ranked","note":"完成版スクリーンショット（ユーザー提供・12/30 12:22）の全111体を1体ずつ照合。S+/S/A+/A/B+/B/C/Dの8段階・各行左→右が強→弱。12/15公開のため14日を1日超過するが、11/11以降バランス調整・新キャラ実装がなく同環境の為、ユーザー指示の「同環境なら継続採用」ルールで採用。","adopted":"same-meta-continued"}],"scores":{"thunder_frogs":{"score":89.3,"n":5,"ids":["jene1217","jene1219","rebi1219","sou1217","achapi1215"],"tags":["じぇねTier ★","じぇね初手 72","れび14選 82","SouTier 破壊的","あちゃぴTier S+"],"pv":[99.1,72,82,95.9,97.3],"jp":{"s":89.3,"n":5}},"ruby":{"score":58.5,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+"],"pv":[57.3,64.5,53.6],"jp":{"s":58.5,"n":3}},"rey":{"score":65.5,"n":4,"ids":["jene1217","sitetampo1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","してたんぽ推し 85","SouTier 強い","あちゃぴTier A+"],"pv":[58.2,85,64.5,54.5],"jp":{"s":65.5,"n":4}},"vince":{"score":92.3,"n":6,"ids":["jene1217","jene1219","rebi1219","sou1217","ash1222","achapi1215"],"tags":["じぇねTier ★","じぇね初手 91","れび14選 82","SouTier 破壊的","Ashキャリー 85","あちゃぴTier S+"],"pv":[100.0,90.8,82,95.9,85,100.0],"jp":{"s":93.7,"n":5},"ov":{"s":85.0,"n":1}},"mr_p":{"score":85.6,"n":4,"ids":["jene1217","jene1219","sou1217","achapi1215"],"tags":["じぇねTier ★","じぇね初手 72","SouTier 破壊的","あちゃぴTier S"],"pv":[92.7,72,95.9,81.8],"jp":{"s":85.6,"n":4}},"chuck":{"score":74.5,"n":6,"ids":["jene1217","spenlc1219","jene1227","sou1217","ash1222","achapi1215"],"tags":["じぇねTier かなり強い","SpenLC 10選 85","じぇね環境例 80","SouTier 強い","Ashキャリー 85","あちゃぴTier A+"],"pv":[70.0,85,80,64.5,85,62.7],"jp":{"s":69.3,"n":4},"ov":{"s":85.0,"n":2}},"bolt":{"score":25.6,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier A"],"pv":[17.7,33.6],"jp":{"s":25.6,"n":2}},"hank":{"score":65.3,"n":4,"ids":["jene1217","spenlc1219","sou1217","achapi1215"],"tags":["じぇねTier 強い","SpenLC 10選 85","SouTier 強い","あちゃぴTier A+"],"pv":[55.5,85,64.5,56.4],"jp":{"s":58.8,"n":3},"ov":{"s":85.0,"n":1}},"bo":{"score":20.6,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier B+"],"pv":[17.7,23.6],"jp":{"s":20.6,"n":2}},"bibi":{"score":33.5,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier A"],"pv":[50.0,17.7,32.7],"jp":{"s":33.5,"n":3}},"starr_nova":{"score":68.6,"n":5,"ids":["jene1217","sitetampo1217","jene1222","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","してたんぽ推し 85","じぇね隠れTOP10 85","SouTier 普通","あちゃぴTier A+"],"pv":[80.0,85,85,37.7,55.5],"jp":{"s":68.6,"n":5}},"juju":{"score":62.7,"n":5,"ids":["jene1217","sitetampo1217","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","してたんぽ推し 85","しずく実戦 80","SouTier 普通","あちゃぴTier A"],"pv":[60.9,85,80,37.7,50.0],"jp":{"s":62.7,"n":5}},"edgar":{"score":82.2,"n":4,"ids":["jene1217","sou1217","sou1218","achapi1215"],"tags":["じぇねTier かなり強い","SouTier 準メタ","Sou育成7選 85","あちゃぴTier S"],"pv":[74.5,86.8,85,82.7],"jp":{"s":82.2,"n":4}},"surge":{"score":88.3,"n":10,"ids":["jene1217","sitetampo1217","jene1219","rebi1219","spenlc1219","shizuku1222","sou1217","sou1218","ash1222","achapi1215"],"tags":["じぇねTier ★","してたんぽ推し 85","じぇね初手 90","れび14選 85","SpenLC 10選 85","しずく実戦 80","SouTier 破壊的","Sou育成7選 85","Ashキャリー 85","あちゃぴTier S+"],"pv":[97.3,85,89.5,85,85,80,95.9,85,85,95.5],"jp":{"s":89.2,"n":8},"ov":{"s":85.0,"n":2}},"jessie":{"score":3.6,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 使うな","あちゃぴTier C"],"pv":[3.6,3.6],"jp":{"s":3.6,"n":2}},"melodie":{"score":88.3,"n":8,"ids":["jene1217","sitetampo1217","jene1219","rebi1219","shizuku1222","jene1227","sou1217","achapi1215"],"tags":["じぇねTier ★","してたんぽ推し 85","じぇね初手 84","れび14選 85","しずく実戦 82","じぇね環境例 80","SouTier 破壊的","あちゃぴTier S+"],"pv":[95.5,85,84.5,85,82,80,95.9,98.2],"jp":{"s":88.3,"n":8}},"angelo":{"score":81.0,"n":7,"ids":["jene1217","jene1219","rebi1219","spenlc1219","sou1217","sou1218","achapi1215"],"tags":["じぇねTier 最強","じぇね初手 72","れび14選 85","SpenLC 10選 85","SouTier 強い","Sou育成7選 85","あちゃぴTier S+"],"pv":[82.7,72,85,85,64.5,85,92.7],"jp":{"s":80.3,"n":6},"ov":{"s":85.0,"n":1}},"cosmo":{"score":48.3,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A+"],"pv":[54.5,37.7,52.7],"jp":{"s":48.3,"n":3}},"damian":{"score":19.3,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier B+"],"pv":[17.7,20.9],"jp":{"s":19.3,"n":2}},"ash":{"score":62.6,"n":4,"ids":["jene1217","rebi1219","sou1217","achapi1215"],"tags":["じぇねTier 強い","れび14選 85","SouTier 強い","あちゃぴTier A+"],"pv":[43.6,85,64.5,57.3],"jp":{"s":62.6,"n":4}},"gus":{"score":73.3,"n":6,"ids":["jene1217","sitetampo1217","spenlc1219","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier 強い","してたんぽ推し 85","SpenLC 10選 85","しずく実戦 78","SouTier 強い","あちゃぴTier A+"],"pv":[56.4,85,85,78,64.5,70.9],"jp":{"s":71.0,"n":5},"ov":{"s":85.0,"n":1}},"emz":{"score":81.5,"n":4,"ids":["jene1217","jene1219","sou1217","achapi1215"],"tags":["じぇねTier 最強","じぇね初手 72","SouTier 準メタ","あちゃぴTier S"],"pv":[83.6,72,86.8,83.6],"jp":{"s":81.5,"n":4}},"lou":{"score":89.7,"n":7,"ids":["jene1217","jene1219","rebi1219","shizuku1222","sou1217","ash1222","achapi1215"],"tags":["じぇねTier ★","じぇね初手 84","れび14選 82","しずく実戦 88","SouTier 破壊的","Ash対タンク初手 80","あちゃぴTier S+"],"pv":[98.2,84.5,82,88,95.9,80,99.1],"jp":{"s":91.3,"n":6},"ov":{"s":80.0,"n":1}},"lily":{"score":35.0,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier B+"],"pv":[39.1,37.7,28.2],"jp":{"s":35.0,"n":3}},"brock":{"score":87.3,"n":4,"ids":["jene1217","sitetampo1217","sou1217","achapi1215"],"tags":["じぇねTier 最強","してたんぽ推し 85","SouTier 準メタ","あちゃぴTier S"],"pv":[88.2,85,86.8,89.1],"jp":{"s":87.3,"n":4}},"gray":{"score":83.2,"n":8,"ids":["jene1217","jene1219","rebi1219","spenlc1219","jene1222","sou1217","sou1218","achapi1215"],"tags":["じぇねTier ★","じぇね初手 82","れび14選 85","SpenLC 10選 85","じぇね隠れTOP10 85","SouTier 強い","Sou育成7選 85","あちゃぴTier S"],"pv":[90.9,82,85,85,85,64.5,85,88.2],"jp":{"s":82.9,"n":7},"ov":{"s":85.0,"n":1}},"willow":{"score":54.2,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+"],"pv":[32.7,64.5,65.5],"jp":{"s":54.2,"n":3}},"alli":{"score":49.1,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A"],"pv":[35.5,64.5,47.3],"jp":{"s":49.1,"n":3}},"eve":{"score":35.0,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier A"],"pv":[27.3,37.7,40.0],"jp":{"s":35.0,"n":3}},"bull":{"score":15.0,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","SouTier 弱い","あちゃぴTier C"],"pv":[25.5,17.7,1.8],"jp":{"s":15.0,"n":3}},"maisie":{"score":60.1,"n":4,"ids":["jene1217","sitetampo1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","してたんぽ推し 85","SouTier 強い","あちゃぴTier A+"],"pv":[21.8,85,64.5,69.1],"jp":{"s":60.1,"n":4}},"max":{"score":85.1,"n":5,"ids":["jene1217","jene1222","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier 最強","じぇね隠れTOP10 85","しずく実戦 82","SouTier 準メタ","あちゃぴTier S"],"pv":[86.4,85,82,86.8,85.5],"jp":{"s":85.1,"n":5}},"mico":{"score":18.9,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier B"],"pv":[17.7,20.0],"jp":{"s":18.9,"n":2}},"janet":{"score":78.2,"n":6,"ids":["jene1217","rebi1219","jene1222","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier 最強","れび14選 85","じぇね隠れTOP10 85","しずく実戦 82","SouTier 強い","あちゃぴTier A+"],"pv":[80.9,85,85,82,64.5,71.8],"jp":{"s":78.2,"n":6}},"meg":{"score":15.2,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier B"],"pv":[17.7,12.7],"jp":{"s":15.2,"n":2}},"shelly":{"score":19.8,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","SouTier 弱い","あちゃぴTier B"],"pv":[28.2,17.7,13.6],"jp":{"s":19.8,"n":3}},"gale":{"score":84.7,"n":4,"ids":["jene1217","rebi1219","sou1217","achapi1215"],"tags":["じぇねTier 最強","れび14選 82","SouTier 準メタ","あちゃぴTier A+"],"pv":[90.0,82,86.8,80.0],"jp":{"s":84.7,"n":4}},"chester":{"score":89.2,"n":6,"ids":["jene1217","jene1219","rebi1219","sou1217","ash1222","achapi1215"],"tags":["じぇねTier ★","じぇね初手 84","れび14選 85","SouTier 破壊的","Ash対タンク初手 80","あちゃぴTier S+"],"pv":[96.4,83.7,85,95.9,80,94.5],"jp":{"s":91.1,"n":5},"ov":{"s":80.0,"n":1}},"wendy":{"score":5.0,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 使うな","あちゃぴTier C"],"pv":[3.6,6.4],"jp":{"s":5.0,"n":2}},"pearl":{"score":56.6,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+"],"pv":[53.6,64.5,51.8],"jp":{"s":56.6,"n":3}},"doug":{"score":26.5,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier B"],"pv":[42.7,17.7,19.1],"jp":{"s":26.5,"n":3}},"ollie":{"score":25.3,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier B+"],"pv":[36.4,17.7,21.8],"jp":{"s":25.3,"n":3}},"cordelius":{"score":41.1,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A"],"pv":[48.2,37.7,37.3],"jp":{"s":41.1,"n":3}},"stu":{"score":81.2,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 最強","SouTier 強い","あちゃぴTier S"],"pv":[89.1,64.5,90.0],"jp":{"s":81.2,"n":3}},"darryl":{"score":17.4,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","SouTier 弱い","あちゃぴTier B"],"pv":[22.7,17.7,11.8],"jp":{"s":17.4,"n":3}},"colt":{"score":75.5,"n":4,"ids":["jene1217","jene1219","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","じぇね初手 82","SouTier 強い","あちゃぴTier A+"],"pv":[79.1,82,64.5,76.4],"jp":{"s":75.5,"n":4}},"mortis":{"score":68.8,"n":4,"ids":["jene1217","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","しずく実戦 78","SouTier 強い","あちゃぴTier A+"],"pv":[62.7,78,64.5,70.0],"jp":{"s":68.8,"n":4}},"nori":{"score":87.4,"n":9,"ids":["jene1217","sitetampo1217","rebi1219","spenlc1219","jene1227","sou1217","sou1218","ash1222","achapi1215"],"tags":["じぇねTier ★","してたんぽ推し 85","れび14選 85","SpenLC 10選 85","じぇね環境例 80","SouTier 破壊的","Sou育成7選 85","Ashキャリー 85","あちゃぴTier S+"],"pv":[91.8,85,85,85,80,95.9,85,85,93.6],"jp":{"s":88.0,"n":7},"ov":{"s":85.0,"n":2}},"trunk":{"score":21.6,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier B+"],"pv":[17.7,25.5],"jp":{"s":21.6,"n":2}},"nita":{"score":40.8,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A"],"pv":[49.1,37.7,35.5],"jp":{"s":40.8,"n":3}},"bea":{"score":16.6,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier B"],"pv":[17.7,15.5],"jp":{"s":16.6,"n":2}},"el_primo":{"score":68.0,"n":4,"ids":["jene1217","sou1217","ash1222","achapi1215"],"tags":["じぇねTier かなり強い","SouTier 強い","Ashキャリー 85","あちゃぴTier A+"],"pv":[71.8,64.5,85,50.9],"jp":{"s":62.4,"n":3},"ov":{"s":85.0,"n":1}},"8bit":{"score":86.2,"n":6,"ids":["jene1217","jene1219","shizuku1222","jene1227","sou1217","achapi1215"],"tags":["じぇねTier 最強","じぇね初手 92","しずく実戦 82","じぇね環境例 80","SouTier 準メタ","あちゃぴTier S+"],"pv":[85.5,92,82,80,86.8,90.9],"jp":{"s":86.2,"n":6}},"rosa":{"score":10.0,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 使うな","あちゃぴTier B"],"pv":[3.6,16.4],"jp":{"s":10.0,"n":2}},"amber":{"score":91.0,"n":4,"ids":["jene1217","jene1219","sou1217","achapi1215"],"tags":["じぇねTier ★","じぇね初手 77","SouTier 破壊的","あちゃぴTier S+"],"pv":[94.5,77,95.9,96.4],"jp":{"s":91.0,"n":4}},"spike":{"score":74.7,"n":4,"ids":["jene1217","jene1222","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","じぇね隠れTOP10 85","SouTier 強い","あちゃぴTier A+"],"pv":[76.4,85,64.5,72.7],"jp":{"s":74.7,"n":4}},"rico":{"score":85.9,"n":4,"ids":["jene1217","spenlc1219","sou1217","achapi1215"],"tags":["じぇねTier 最強","SpenLC 10選 85","SouTier 準メタ","あちゃぴTier S"],"pv":[87.3,85,86.8,84.5],"jp":{"s":86.2,"n":3},"ov":{"s":85.0,"n":1}},"griff":{"score":80.4,"n":7,"ids":["jene1217","rebi1219","spenlc1219","jene1222","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier 最強","れび14選 85","SpenLC 10選 85","じぇね隠れTOP10 85","しずく実戦 80","SouTier 強い","あちゃぴTier A+"],"pv":[84.5,85,85,85,80,64.5,79.1],"jp":{"s":79.7,"n":6},"ov":{"s":85.0,"n":1}},"colette":{"score":78.1,"n":7,"ids":["jene1217","sitetampo1217","jene1219","rebi1219","shizuku1222","jene1227","achapi1215"],"tags":["じぇねTier かなり強い","してたんぽ推し 85","じぇね初手 72","れび14選 82","しずく実戦 88","じぇね環境例 80","あちゃぴTier A+"],"pv":[64.5,85,72,82,88,80,75.5],"jp":{"s":78.1,"n":7}},"tick":{"score":10.5,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 使うな","あちゃぴTier B"],"pv":[3.6,17.3],"jp":{"s":10.5,"n":2}},"najia":{"score":80.1,"n":5,"ids":["jene1217","jene1219","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier 最強","じぇね初手 87","しずく実戦 80","SouTier 強い","あちゃぴTier S"],"pv":[81.8,87,80,64.5,87.3],"jp":{"s":80.1,"n":5}},"sirius":{"score":75.5,"n":4,"ids":["jene1217","rebi1219","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","れび14選 85","SouTier 強い","あちゃぴTier A+"],"pv":[78.2,85,64.5,74.5],"jp":{"s":75.5,"n":4}},"glowy":{"score":47.7,"n":4,"ids":["jene1217","rebi1219","sou1217","achapi1215"],"tags":["じぇねTier 普通","れび14選 85","SouTier 普通","あちゃぴTier A"],"pv":[30.0,85,37.7,38.2],"jp":{"s":47.7,"n":4}},"gigi":{"score":21.1,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier B+"],"pv":[17.7,24.5],"jp":{"s":21.1,"n":2}},"pierce":{"score":46.8,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","SouTier 弱い","あちゃぴTier A+"],"pv":[63.6,17.7,59.1],"jp":{"s":46.8,"n":3}},"ziggy":{"score":26.8,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier B+"],"pv":[33.6,17.7,29.1],"jp":{"s":26.8,"n":3}},"mina":{"score":75.7,"n":5,"ids":["jene1217","spenlc1219","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","SpenLC 10選 85","しずく実戦 80","SouTier 強い","あちゃぴTier A+"],"pv":[75.5,85,80,64.5,73.6],"jp":{"s":73.4,"n":4},"ov":{"s":85.0,"n":1}},"kaze":{"score":66.8,"n":4,"ids":["jene1217","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier 強い","しずく実戦 82","SouTier 強い","あちゃぴTier A+"],"pv":[59.1,82,64.5,61.8],"jp":{"s":66.8,"n":4}},"jae_yong":{"score":29.8,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier B+"],"pv":[29.1,37.7,22.7],"jp":{"s":29.8,"n":3}},"finx":{"score":68.4,"n":4,"ids":["jene1217","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","しずく実戦 80","SouTier 強い","あちゃぴTier A+"],"pv":[65.5,80,64.5,63.6],"jp":{"s":68.4,"n":4}},"lumi":{"score":71.4,"n":5,"ids":["jene1217","sitetampo1217","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","してたんぽ推し 85","しずく実戦 80","SouTier 強い","あちゃぴTier A+"],"pv":[66.4,85,80,64.5,60.9],"jp":{"s":71.4,"n":5}},"meeple":{"score":48.5,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A"],"pv":[44.5,64.5,36.4],"jp":{"s":48.5,"n":3}},"shade":{"score":17.9,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier B"],"pv":[17.7,18.2],"jp":{"s":17.9,"n":2}},"kenji":{"score":38.6,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A"],"pv":[46.4,37.7,31.8],"jp":{"s":38.6,"n":3}},"moe":{"score":83.2,"n":5,"ids":["jene1217","jene1222","sou1217","sou1218","achapi1215"],"tags":["じぇねTier かなり強い","じぇね隠れTOP10 85","SouTier 準メタ","Sou育成7選 85","あちゃぴTier S"],"pv":[72.7,85,86.8,85,86.4],"jp":{"s":83.2,"n":5}},"clancy":{"score":11.6,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier C"],"pv":[17.7,5.5],"jp":{"s":11.6,"n":2}},"berry":{"score":53.6,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+"],"pv":[31.8,64.5,64.5],"jp":{"s":53.6,"n":3}},"draco":{"score":37.4,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A"],"pv":[40.0,37.7,34.5],"jp":{"s":37.4,"n":3}},"larry":{"score":63.2,"n":4,"ids":["jene1217","rebi1219","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","れび14選 85","SouTier 普通","あちゃぴTier A+"],"pv":[61.8,85,37.7,68.2],"jp":{"s":63.2,"n":4}},"kit":{"score":48.5,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A"],"pv":[34.5,64.5,46.4],"jp":{"s":48.5,"n":3}},"charlie":{"score":35.6,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier A"],"pv":[26.4,37.7,42.7],"jp":{"s":35.6,"n":3}},"rt":{"score":55.0,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","SouTier 普通","あちゃぴTier A+"],"pv":[67.3,37.7,60.0],"jp":{"s":55.0,"n":3}},"mandy":{"score":88.7,"n":5,"ids":["jene1217","jene1219","sou1217","ash1222","achapi1215"],"tags":["じぇねTier ★","じぇね初手 77","SouTier 破壊的","Ashキャリー 85","あちゃぴTier S+"],"pv":[93.6,77,95.9,85,91.8],"jp":{"s":89.6,"n":4},"ov":{"s":85.0,"n":1}},"buster":{"score":21.7,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier C"],"pv":[37.3,17.7,10.0],"jp":{"s":21.7,"n":3}},"sam":{"score":1.8,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 使うな","あちゃぴTier D"],"pv":[3.6,0.0],"jp":{"s":1.8,"n":2}},"otis":{"score":73.3,"n":4,"ids":["jene1217","jene1222","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","じぇね隠れTOP10 85","SouTier 強い","あちゃぴTier A+"],"pv":[77.3,85,64.5,66.4],"jp":{"s":73.3,"n":4}},"bonnie":{"score":12.9,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier C"],"pv":[17.7,8.2],"jp":{"s":12.9,"n":2}},"fang":{"score":34.4,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier B+"],"pv":[38.2,37.7,27.3],"jp":{"s":34.4,"n":3}},"lola":{"score":33.8,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier A"],"pv":[24.5,37.7,39.1],"jp":{"s":33.8,"n":3}},"buzz":{"score":58.5,"n":4,"ids":["jene1217","rebi1219","sou1217","achapi1215"],"tags":["じぇねTier 強い","れび14選 85","SouTier 強い","あちゃぴTier A"],"pv":[40.9,85,64.5,43.6],"jp":{"s":58.5,"n":4}},"grom":{"score":3.2,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 使うな","あちゃぴTier C"],"pv":[3.6,2.7],"jp":{"s":3.2,"n":2}},"squeak":{"score":60.9,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+"],"pv":[50.9,64.5,67.3],"jp":{"s":60.9,"n":3}},"belle":{"score":70.3,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","SouTier 強い","あちゃぴTier A+"],"pv":[69.1,64.5,77.3],"jp":{"s":70.3,"n":3}},"ruffs":{"score":52.4,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A"],"pv":[51.8,64.5,40.9],"jp":{"s":52.4,"n":3}},"byron":{"score":77.7,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","SouTier 準メタ","あちゃぴTier A+"],"pv":[68.2,86.8,78.2],"jp":{"s":77.7,"n":3}},"sprout":{"score":63.6,"n":3,"ids":["shizuku1222","sou1217","achapi1215"],"tags":["しずく実戦 78","SouTier 強い","あちゃぴTier A"],"pv":[78,64.5,48.2],"jp":{"s":63.6,"n":3}},"nani":{"score":51.5,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A"],"pv":[45.5,64.5,44.5],"jp":{"s":51.5,"n":3}},"jacky":{"score":9.3,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier C"],"pv":[17.7,0.9],"jp":{"s":9.3,"n":2}},"sandy":{"score":31.7,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier B+"],"pv":[30.9,37.7,26.4],"jp":{"s":31.7,"n":3}},"carl":{"score":66.5,"n":4,"ids":["jene1217","jene1222","sou1217","achapi1215"],"tags":["じぇねTier かなり強い","じぇね隠れTOP10 85","SouTier 強い","あちゃぴTier A"],"pv":[70.9,85,64.5,45.5],"jp":{"s":66.5,"n":4}},"leon":{"score":49.3,"n":4,"ids":["jene1217","jene1222","sou1217","achapi1215"],"tags":["じぇねTier 強い","じぇね隠れTOP10 85","SouTier 普通","あちゃぴTier B"],"pv":[60.0,85,37.7,14.5],"jp":{"s":49.3,"n":4}},"gene":{"score":53.0,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A"],"pv":[52.7,64.5,41.8],"jp":{"s":53.0,"n":3}},"frank":{"score":14.3,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier B"],"pv":[17.7,10.9],"jp":{"s":14.3,"n":2}},"penny":{"score":62.5,"n":4,"ids":["jene1217","shizuku1222","sou1217","achapi1215"],"tags":["じぇねTier 強い","しずく実戦 80","SouTier 強い","あちゃぴTier A+"],"pv":[47.3,80,64.5,58.2],"jp":{"s":62.5,"n":4}},"tara":{"score":36.5,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier B+"],"pv":[41.8,37.7,30.0],"jp":{"s":36.5,"n":3}},"pam":{"score":35.6,"n":3,"ids":["shizuku1222","sou1217","achapi1215"],"tags":["しずく実戦 80","SouTier 弱い","あちゃぴTier C"],"pv":[80,17.7,9.1],"jp":{"s":35.6,"n":3}},"elizabeth":{"score":81.6,"n":4,"ids":["jene1217","sou1217","sou1218","achapi1215"],"tags":["じぇねTier かなり強い","SouTier 準メタ","Sou育成7選 85","あちゃぴTier S"],"pv":[73.6,86.8,85,80.9],"jp":{"s":81.6,"n":4}},"poco":{"score":30.7,"n":3,"ids":["jene1217","sou1217","achapi1215"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier A"],"pv":[23.6,37.7,30.9],"jp":{"s":30.7,"n":3}},"crow":{"score":12.5,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 弱い","あちゃぴTier C"],"pv":[17.7,7.3],"jp":{"s":12.5,"n":2}},"dynamike":{"score":4.0,"n":2,"ids":["sou1217","achapi1215"],"tags":["SouTier 使うな","あちゃぴTier C"],"pv":[3.6,4.5],"jp":{"s":4.0,"n":2}},"barley":{"score":66.2,"n":3,"ids":["rebi1219","sou1217","achapi1215"],"tags":["れび14選 85","SouTier 強い","あちゃぴTier A"],"pv":[85,64.5,49.1],"jp":{"s":66.2,"n":3}}},"soloScores":{"ruby":{"score":100,"n":1,"ids":["naru1226"],"tags":["なるソロ 1位"],"pv":[100]},"thunder_frogs":{"score":95,"n":1,"ids":["naru1226"],"tags":["なるソロ 2位"],"pv":[95]},"edgar":{"score":90,"n":1,"ids":["naru1226"],"tags":["なるソロ 3位"],"pv":[90]},"surge":{"score":82.5,"n":2,"ids":["naru1226","nave1226"],"tags":["なるソロ 4位","Naveソロ 5位"],"pv":[85,80]},"shelly":{"score":90,"n":2,"ids":["naru1226","nave1226"],"tags":["なるソロ 5位","Naveソロ 1位"],"pv":[80,100]},"starr_nova":{"score":75,"n":1,"ids":["naru1226"],"tags":["なるソロ 6位"],"pv":[75]},"chester":{"score":80,"n":2,"ids":["naru1226","nave1226"],"tags":["なるソロ 7位","Naveソロ 3位"],"pv":[70,90]},"cordelius":{"score":75,"n":2,"ids":["naru1226","nave1226"],"tags":["なるソロ 8位","Naveソロ 4位"],"pv":[65,85]},"nori":{"score":60,"n":1,"ids":["naru1226"],"tags":["なるソロ 9位"],"pv":[60]},"rey":{"score":55,"n":1,"ids":["naru1226"],"tags":["なるソロ 10位"],"pv":[55]},"gale":{"score":95,"n":1,"ids":["nave1226"],"tags":["Naveソロ 2位"],"pv":[95]},"stu":{"score":82,"n":1,"ids":["nave1226"],"tags":["Naveソロ EX"],"pv":[82]}},"modeFirstPicks":{"gem_grab":[{"k":"vince","slot":1},{"k":"surge","slot":2},{"k":"chester","slot":3},{"k":"amber","slot":4},{"k":"thunder_frogs","slot":5}],"brawl_ball":[{"k":"surge","slot":1},{"k":"chester","slot":2},{"k":"melodie","slot":3},{"k":"lou","slot":4},{"k":"thunder_frogs","slot":5}],"hot_zone":[{"k":"lou","slot":1},{"k":"vince","slot":2},{"k":"chester","slot":3},{"k":"amber","slot":4},{"k":"emz","slot":5}],"heist":[{"k":"8bit","slot":1},{"k":"melodie","slot":2},{"k":"colt","slot":3},{"k":"amber","slot":4},{"k":"colette","slot":5}],"knockout":[{"k":"vince","slot":1},{"k":"najia","slot":2},{"k":"gray","slot":3},{"k":"mandy","slot":4},{"k":"angelo","slot":5}],"bounty":[{"k":"vince","slot":1},{"k":"najia","slot":2},{"k":"gray","slot":3},{"k":"mandy","slot":4},{"k":"mr_p","slot":5}]}};
+const PRO_YT_LATEST = {"updated_at":"2026-12-30","window":"2026-12-15〜2026-12-30","videos":[{"id":"jene1217","creator":"じぇね【Jene】","date":"2026-12-17","title":"【ブロスタ】新シーズン!!絶対に育てるべき全キャラ最強ティア表！育成ミスしたくなければ絶対見ろ！！！！","url":"https://youtu.be/Xcqpat1Q6_g","kind":"full-tier","scope":"ranked","note":"全111体 7段階Tier表（★11/最強11/かなり強い22/強い32/普通20/弱い10/最弱5・上ほど強い／同じ行は左ほど強い）。★が最上位"},{"id":"sitetampo1217","creator":"してたんぽ","date":"2026-12-17","title":"【ブロスタ】現環境「ガチバトル超おすすめキャラ」をプロが全て教えます！！【してたんぽ】","url":"https://youtu.be/K_GLYKHL70w","kind":"recommend-list","scope":"ranked","note":"ガチバトル超おすすめ11体（ルミ/メイジー/ジュジュ/ノリ/サージ/レイ/スターノヴァ/ガス/ブロック/コレット/メロディー）を実戦解説"},{"id":"jene1219","creator":"じぇね【Jene】","date":"2026-12-19","title":"【ブロスタ】誰でも勝率爆上がりwwwガチバ全モードの最強初手ピックをプロが徹底解説します！！","url":"https://youtu.be/ql2uqzKernc","kind":"mode-first-picks","scope":"ranked","note":"全6モードの最強初手ピック TOP5×6（計30枠）"},{"id":"rebi1219","creator":"れび","date":"2026-12-19","title":"【ブロスタ】ガチバ日本1位が教える!!タイプ別最優先育成キャラ14選を紹介!!","url":"https://youtu.be/aFh4e01DT5g","kind":"recommend-list","scope":"ranked","note":"タイプ別7×2=14体の最優先育成＋BANされやすい最強格5体。ガチバトル全球4位・国内1位"},{"id":"spenlc1219","creator":"SpenLC - Brawl Stars","date":"2026-12-20","title":"The Best 10 Brawlers For This Ranked Season!","url":"https://www.youtube.com/watch?v=oGs-ZJZD6bI","kind":"top10","scope":"ranked","note":"元世界王者による今シーズンのRankedおすすめ10体（順位なしの10選・BANされやすいTF/ヴィンスは除く）"},{"id":"sitetampo1220","creator":"してたんぽ","date":"2026-12-20","title":"【ブロスタ】後攻ピック最強です！！ランク上げガチってる人は絶対見て！【してたんぽ】","url":"https://youtu.be/hvu-vQGW05E","kind":"gameplay","scope":"ranked","note":"後攻ピック実戦（コレット/8ビット/メロディー/ゲイル/カール等をピック）。個別スコア化はせず参考扱い"},{"id":"jene1222","creator":"じぇね【Jene】","date":"2026-12-22","title":"【ブロスタ】プロが決める!!新シーズン絶対に育てるべき最強キャラTOP10【最新】","url":"https://youtu.be/1m_MsBVrMO0","kind":"top10","scope":"ranked","note":"定番を除く「隠れ強キャラ」TOP10（1 グレイ/2 MAX/3 グリフ/4 スターノヴァ/5 オーティス/6 モー/7 カール/8 ジャネット/9 スパイク/10 レオン）"},{"id":"shizuku1222","creator":"しずく (ZETA DIVISION)","date":"2026-12-22","title":"【ブロスタ】レジェ帯で困っている人向け！これを見ればピックに迷いません！","url":"https://youtu.be/VEpELr6vR-c","kind":"gameplay-picks","scope":"ranked","note":"レジェ帯5試合のBAN/PICK実戦（使用:カゼ/8ビット/MAX/ジャネット/メロディー、BAN:ルー/コレット、警戒:モーティス/ガス/スプラウト、推奨:ジュジュ/ルミ/グリフ/フィンクス/サージ/ペニー/パム/ミナ/ナジア）"},{"id":"naru1226","creator":"なる","date":"2026-12-26","title":"忖度なし『ガチ猛者』が決める現環境最強キャラランキング【ブロスタ】","url":"https://youtu.be/5fLPKMaVoWw","kind":"solo-top10","scope":"solo","note":"ソロバトロワ＆使いやすさ重視の現環境TOP10"},{"id":"nave1226","creator":"Nave【ブロスタソロバトロワガチ勢】","date":"2026-12-26","title":"【ブロスタ】ソロバトロワで🏆3000達成しやすい最強キャラTOP5🔥 ※大切なお知らせがあります※","url":"https://youtu.be/KtyyiJiAsqI","kind":"solo-top5","scope":"solo","note":"ソロ3000達成しやすい最強TOP5＋EX（上級者向けストゥー）"},{"id":"jene1227","creator":"じぇね【Jene】","date":"2026-12-27","title":"【ブロスタ】沼る人は見て！！勝てる人だけがやっている上手くなるための7選を全て教えちゃいます！！","url":"https://youtu.be/E2inrGWSc3U","kind":"tips","scope":"ranked","note":"上手くなる7選。強奪の環境キャラ例としてメロディー/ノリ/コレット/8ビット/チャックを明言"},{"id":"sou1227","creator":"Sou*【そう】","date":"2026-12-27","title":"【緊急】最新バランス調整と新バフィー情報が公式映像に映りこんだ！？まとめて徹底紹介します！【ブロスタ】【アプデ情報】","url":"https://youtu.be/dgP7TKxVjrc","kind":"balance-leak","scope":"context","note":"12/27映りこみの未確定バランス調整・新バフィー速報（数値はスコアに使わず patch_watch 専用）"},{"id":"sou1217","creator":"Sou*【そう】","date":"2026-12-17","title":"【ブロスタ】新キャラ\"レイ＆ルビー\"実装後の最新環境！ガチバトル＆33最強キャラTier表！【初心者必見】【トロ上げ】【育成】","url":"https://www.youtube.com/watch?v=FP8kOJWTmEQ","kind":"full-tier","scope":"ranked","note":"6段階Tier（破壊的10/準メタ10/強い39/普通20/弱い24/使うな7＋コレットは字幕でTier発言を確認できず未評価の110体）。字幕で各キャラのTierを確認。同Tier内の左右の並びは字幕のみでは確定できないため、同Tierはブロック中央の順位パーセンタイル（100×(111−順位)/110）で採点"},{"id":"sou1218","creator":"Sou*【そう】","date":"2026-12-18","title":"【ブロスタ】最新環境はこいつらを今すぐ育てて！育成必須の最強キャラ7選を大紹介！【初心者必見】【育成】【ガチバトル】【トロ上げ】","url":"https://www.youtube.com/watch?v=LkuoAnDChvw","kind":"recommend-list","scope":"ranked","note":"育成必須7選（汎用性・育成コスト・弱体化耐性の基準）: サージ/アンジェロ/ノリ/グレイ/エリザベス/モー/エドガー＝順位なしのため均一85点。その他候補（エムズ/アンバー/コレット/ブロック等）は選出7体に含めない"},{"id":"ash1222","creator":"Ash Brawl Stars","date":"2026-12-23","title":"The 6 Best Carry Brawlers RIGHT NOW! #brawlstars","url":"https://www.youtube.com/watch?v=PAJRZfVtbwQ","kind":"mode-picks","scope":"ranked","note":"モード別キャリー: エメハン=サージ、強奪=ノリ、賞金/ノックアウト=マンディ・ヴィンス、ブロスト=エル・プリモ、ホットゾーン=チャック＝順位なしのため均一85点。対タンク初手の言及（サージ/ルー/チェスター）は80点"},{"id":"achapi1215","creator":"Achapi【あちゃぴ】","date":"2026-12-15","title":"【ブロスタ】全111体レイ&ルビー登場後のマルチ&ガチバトル対応最新Tier表を紹介！【最強キャラランキング】","url":"https://www.youtube.com/watch?v=QaBag_1q5xc","kind":"full-tier","scope":"ranked","note":"完成版スクリーンショット（ユーザー提供・12/30 12:22）の全111体を1体ずつ照合。S+/S/A+/A/B+/B/C/Dの8段階・各行左→右が強→弱。12/15公開のため14日を1日超過するが、11/11以降バランス調整・新キャラ実装がなく同環境の為、ユーザー指示の「同環境なら継続採用」ルールで採用。","adopted":"same-meta-continued"},{"id":"ash1209","creator":"Ash Brawl Stars","date":"2026-12-09","title":"Top 109 Brawlers Tier List (December 2026)","url":"https://www.youtube.com/watch?v=09DfXemM7Bg","kind":"full-tier","scope":"ranked","note":"海外トップ勢 6 Stars〜1 Star 6段階・109/111体。枠サイズ [10,29,24,16,21,9] をBlomミッドランクProbitで正規化（独立性重み0.90・12/9ウェンディ小バフ前は自動減衰）"},{"id":"vlakx1216","creator":"Vlakx","date":"2026-12-16","title":"Every Brawler Ranked #1 to #111 (December 2026)","url":"https://www.youtube.com/watch?v=i3eDvVx8lC4","kind":"full-tier","scope":"ranked","note":"連続1〜111位ランキング・111/111体。Ashと相関0.957と非常に近いため独立性重み0.45で調整"},{"id":"bren1217","creator":"Bren","date":"2026-12-17","title":"December 2026 Brawl Stars Tier List","url":"https://www.youtube.com/watch?v=9olWwYcX39o","kind":"full-tier","scope":"ranked","note":"海外勢 S〜D 5段階＋連続順位・108/111体。枠サイズ [6,22,30,24,26] をBlomミッドランクProbitで正規化（独立性重み0.70）"},{"id":"je1221","creator":"je","date":"2026-12-21","title":"Brawl Stars Tier List December 2026","url":"https://www.youtube.com/watch?v=lJ1ue1j6T4Y","kind":"full-tier","scope":"ranked","note":"Best〜Rework 7段階・100/111体。枠サイズ [11,26,13,10,20,12,8]。Ashと類似(r=0.890)のため独立性重み0.45"},{"id":"gaebe1224","creator":"Gaebe BS","date":"2026-12-24","title":"Updated Brawl Stars Tier List (Late December 2026)","url":"https://www.youtube.com/watch?v=IInD2C6EMPU","kind":"full-tier","scope":"ranked","note":"最新12/24・S〜F 9段階＋連続順位・111/111体。枠サイズ [8,22,14,13,8,16,13,8,9] をBlomミッドランクProbitで正規化（独立性重み0.85）"}],"scores":{"thunder_frogs":{"score":89.3,"n":9,"ids":["jene1217","jene1219","rebi1219","sou1217","achapi1215","ash1209","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","じぇね初手 72","れび14選 82","SouTier 破壊的","あちゃぴTier S+","Ash 6 Stars","Vlakx #1","Gaebe S","je Best"],"pv":[99.1,72,82,95.9,97.3,100.0,100.0,94.5,91.8],"jp":{"s":89.3,"n":5}},"ruby":{"score":58.5,"n":7,"ids":["jene1217","sou1217","achapi1215","ash1209","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Vlakx #38","Gaebe A","je Balanced"],"pv":[57.3,64.5,53.6,65.5,66.4,83.6,56.4],"jp":{"s":58.5,"n":3}},"rey":{"score":65.5,"n":8,"ids":["jene1217","sitetampo1217","sou1217","achapi1215","ash1209","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","してたんぽ推し 85","SouTier 強い","あちゃぴTier A+","Ash 6 Stars","Vlakx #13","Gaebe A","je Good"],"pv":[58.2,85,64.5,54.5,91.8,89.1,90.0,67.3],"jp":{"s":65.5,"n":4}},"vince":{"score":92.3,"n":11,"ids":["jene1217","jene1219","rebi1219","sou1217","ash1222","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","じぇね初手 91","れび14選 82","SouTier 破壊的","Ashキャリー 85","あちゃぴTier S+","Ash 6 Stars","Bren S","Vlakx #5","Gaebe S","je Best"],"pv":[100.0,90.8,82,95.9,85,100.0,94.5,96.4,96.4,100.0,92.7],"jp":{"s":93.7,"n":5},"ov":{"s":85.0,"n":1}},"mr_p":{"score":85.6,"n":9,"ids":["jene1217","jene1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","じぇね初手 72","SouTier 破壊的","あちゃぴTier S","Ash 6 Stars","Bren S","Vlakx #7","Gaebe S","je Best"],"pv":[92.7,72,95.9,81.8,96.4,98.2,94.5,99.1,99.1],"jp":{"s":85.6,"n":4}},"chuck":{"score":74.5,"n":11,"ids":["jene1217","spenlc1219","jene1227","sou1217","ash1222","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","SpenLC 10選 85","じぇね環境例 80","SouTier 強い","Ashキャリー 85","あちゃぴTier A+","Ash 5 Stars","Bren C","Vlakx #32","Gaebe D","je Good"],"pv":[70.0,85,80,64.5,85,62.7,69.1,27.3,71.8,26.4,76.4],"jp":{"s":69.3,"n":4},"ov":{"s":85.0,"n":2}},"bolt":{"score":25.6,"n":6,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["SouTier 弱い","あちゃぴTier A","Ash 2 Stars","Bren D","Vlakx #75","Gaebe E"],"pv":[17.7,33.6,20.9,20.9,32.7,11.8],"jp":{"s":25.6,"n":2}},"hank":{"score":65.3,"n":9,"ids":["jene1217","spenlc1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SpenLC 10選 85","SouTier 強い","あちゃぴTier A+","Ash 4 Stars","Bren C","Vlakx #48","Gaebe C","je Very bad"],"pv":[55.5,85,64.5,56.4,56.4,47.3,57.3,30.0,18.2],"jp":{"s":58.8,"n":3},"ov":{"s":85.0,"n":1}},"bo":{"score":20.6,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier B+","Ash 3 Stars","Bren D","Vlakx #79","Gaebe D","je Bad"],"pv":[17.7,23.6,30.0,12.7,29.1,23.6,43.6],"jp":{"s":20.6,"n":2}},"bibi":{"score":33.5,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier A","Ash 3 Stars","Bren C","Vlakx #69","Gaebe D","je Bad"],"pv":[50.0,17.7,32.7,40.9,29.1,38.2,19.1,40.0],"jp":{"s":33.5,"n":3}},"starr_nova":{"score":68.6,"n":10,"ids":["jene1217","sitetampo1217","jene1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","してたんぽ推し 85","じぇね隠れTOP10 85","SouTier 普通","あちゃぴTier A+","Ash 4 Stars","Bren C","Vlakx #41","Gaebe B","je Bad"],"pv":[80.0,85,85,37.7,55.5,61.8,33.6,63.6,53.6,29.1],"jp":{"s":68.6,"n":5}},"juju":{"score":62.7,"n":10,"ids":["jene1217","sitetampo1217","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","してたんぽ推し 85","しずく実戦 80","SouTier 普通","あちゃぴTier A","Ash 4 Stars","Bren C","Vlakx #42","Gaebe C","je Good"],"pv":[60.9,85,80,37.7,50.0,60.9,35.5,62.7,29.1,70.0],"jp":{"s":62.7,"n":5}},"edgar":{"score":82.2,"n":9,"ids":["jene1217","sou1217","sou1218","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","SouTier 準メタ","Sou育成7選 85","あちゃぴTier S","Ash 5 Stars","Bren A","Vlakx #14","Gaebe A","je Balanced"],"pv":[74.5,86.8,85,82.7,86.4,89.1,88.2,76.4,61.8],"jp":{"s":82.2,"n":4}},"surge":{"score":88.3,"n":15,"ids":["jene1217","sitetampo1217","jene1219","rebi1219","spenlc1219","shizuku1222","sou1217","sou1218","ash1222","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","してたんぽ推し 85","じぇね初手 90","れび14選 85","SpenLC 10選 85","しずく実戦 80","SouTier 破壊的","Sou育成7選 85","Ashキャリー 85","あちゃぴTier S+","Ash 6 Stars","Bren B","Vlakx #8","Gaebe S","je Best"],"pv":[97.3,85,89.5,85,85,80,95.9,85,85,95.5,92.7,61.8,93.6,96.4,97.3],"jp":{"s":89.2,"n":8},"ov":{"s":85.0,"n":2}},"jessie":{"score":3.6,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 使うな","あちゃぴTier C","Ash 1 Star","Bren D","Vlakx #111","Gaebe F","je Very bad"],"pv":[3.6,3.6,4.5,14.5,0.0,5.5,22.7],"jp":{"s":3.6,"n":2}},"melodie":{"score":88.3,"n":13,"ids":["jene1217","sitetampo1217","jene1219","rebi1219","shizuku1222","jene1227","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","してたんぽ推し 85","じぇね初手 84","れび14選 85","しずく実戦 82","じぇね環境例 80","SouTier 破壊的","あちゃぴTier S+","Ash 6 Stars","Bren A","Vlakx #9","Gaebe S","je Best"],"pv":[95.5,85,84.5,85,82,80,95.9,98.2,95.5,87.3,92.7,93.6,93.6],"jp":{"s":88.3,"n":8}},"angelo":{"score":81.0,"n":12,"ids":["jene1217","jene1219","rebi1219","spenlc1219","sou1217","sou1218","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","じぇね初手 72","れび14選 85","SpenLC 10選 85","SouTier 強い","Sou育成7選 85","あちゃぴTier S+","Ash 5 Stars","Bren A","Vlakx #28","Gaebe B+","je Good"],"pv":[82.7,72,85,85,64.5,85,92.7,72.7,94.5,75.5,71.8,77.3],"jp":{"s":80.3,"n":6},"ov":{"s":85.0,"n":1}},"cosmo":{"score":48.3,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A+","Ash 4 Stars","Bren B","Vlakx #54","Gaebe B","je Last pick"],"pv":[54.5,37.7,52.7,55.5,69.1,51.8,54.5,47.3],"jp":{"s":48.3,"n":3}},"damian":{"score":19.3,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier B+","Ash 2 Stars","Bren B","Vlakx #97","Gaebe C","je Rework"],"pv":[17.7,20.9,12.7,72.7,12.7,34.5,10.9],"jp":{"s":19.3,"n":2}},"ash":{"score":62.6,"n":9,"ids":["jene1217","rebi1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","れび14選 85","SouTier 強い","あちゃぴTier A+","Ash 4 Stars","Bren A","Vlakx #63","Gaebe A","je Last pick"],"pv":[43.6,85,64.5,57.3,43.6,82.7,43.6,73.6,49.1],"jp":{"s":62.6,"n":4}},"gus":{"score":73.3,"n":11,"ids":["jene1217","sitetampo1217","spenlc1219","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","してたんぽ推し 85","SpenLC 10選 85","しずく実戦 78","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren B","Vlakx #35","Gaebe A","je Good"],"pv":[56.4,85,85,78,64.5,70.9,70.9,54.5,69.1,80.9,73.6],"jp":{"s":71.0,"n":5},"ov":{"s":85.0,"n":1}},"emz":{"score":81.5,"n":9,"ids":["jene1217","jene1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","じぇね初手 72","SouTier 準メタ","あちゃぴTier S","Ash 5 Stars","Bren A","Vlakx #29","Gaebe B+","je Good"],"pv":[83.6,72,86.8,83.6,77.3,79.1,74.5,66.4,85.5],"jp":{"s":81.5,"n":4}},"lou":{"score":89.7,"n":12,"ids":["jene1217","jene1219","rebi1219","shizuku1222","sou1217","ash1222","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","じぇね初手 84","れび14選 82","しずく実戦 88","SouTier 破壊的","Ash対タンク初手 80","あちゃぴTier S+","Ash 6 Stars","Bren S","Vlakx #2","Gaebe S","je Best"],"pv":[98.2,84.5,82,88,95.9,80,99.1,98.2,97.3,99.1,97.3,98.2],"jp":{"s":91.3,"n":6},"ov":{"s":80.0,"n":1}},"lily":{"score":35.0,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier B+","Ash 2 Stars","Bren D","Vlakx #84","Gaebe C","je Rework"],"pv":[39.1,37.7,28.2,24.5,11.8,24.5,35.5,12.7],"jp":{"s":35.0,"n":3}},"brock":{"score":87.3,"n":9,"ids":["jene1217","sitetampo1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","してたんぽ推し 85","SouTier 準メタ","あちゃぴTier S","Ash 5 Stars","Bren A","Vlakx #15","Gaebe A","je Good"],"pv":[88.2,85,86.8,89.1,89.1,77.3,87.3,92.7,89.1],"jp":{"s":87.3,"n":4}},"gray":{"score":83.2,"n":13,"ids":["jene1217","jene1219","rebi1219","spenlc1219","jene1222","sou1217","sou1218","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","じぇね初手 82","れび14選 85","SpenLC 10選 85","じぇね隠れTOP10 85","SouTier 強い","Sou育成7選 85","あちゃぴTier S","Ash 5 Stars","Bren A","Vlakx #18","Gaebe A","je Balanced"],"pv":[90.9,82,85,85,85,64.5,85,88.2,84.5,84.5,84.5,81.8,60.9],"jp":{"s":82.9,"n":7},"ov":{"s":85.0,"n":1}},"willow":{"score":54.2,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren C","Vlakx #23","Gaebe D","je Balanced"],"pv":[32.7,64.5,65.5,78.2,31.8,80.0,15.5,58.2],"jp":{"s":54.2,"n":3}},"alli":{"score":49.1,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A","Ash 5 Stars","Bren C","Vlakx #39","Gaebe B","je Good"],"pv":[35.5,64.5,47.3,67.3,42.7,65.5,56.4,70.9],"jp":{"s":49.1,"n":3}},"eve":{"score":35.0,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier A","Ash 3 Stars","Bren C","Vlakx #68","Gaebe C+","je Bad"],"pv":[27.3,37.7,40.0,42.7,30.9,39.1,42.7,35.5],"jp":{"s":35.0,"n":3}},"bull":{"score":15.0,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 普通","SouTier 弱い","あちゃぴTier C","Ash 3 Stars","Bren D","Vlakx #71","Gaebe D","je Bad"],"pv":[25.5,17.7,1.8,39.1,25.5,36.4,20.0,45.5],"jp":{"s":15.0,"n":3}},"maisie":{"score":60.1,"n":9,"ids":["jene1217","sitetampo1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 普通","してたんぽ推し 85","SouTier 強い","あちゃぴTier A+","Ash 3 Stars","Bren C","Vlakx #80","Gaebe B+","je Bad"],"pv":[21.8,85,64.5,69.1,32.7,40.0,28.2,63.6,33.6],"jp":{"s":60.1,"n":4}},"max":{"score":85.1,"n":10,"ids":["jene1217","jene1222","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","じぇね隠れTOP10 85","しずく実戦 82","SouTier 準メタ","あちゃぴTier S","Ash 4 Stars","Bren A","Vlakx #60","Gaebe B+","je Balanced"],"pv":[86.4,85,82,86.8,85.5,48.2,83.6,46.4,68.2,63.6],"jp":{"s":85.1,"n":5}},"mico":{"score":18.9,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier B","Ash 1 Star","Bren D","Vlakx #106","Gaebe E","je Rework"],"pv":[17.7,20.0,3.6,5.5,4.5,14.5,13.6],"jp":{"s":18.9,"n":2}},"janet":{"score":78.2,"n":11,"ids":["jene1217","rebi1219","jene1222","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","れび14選 85","じぇね隠れTOP10 85","しずく実戦 82","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren D","Vlakx #34","Gaebe B","je Best"],"pv":[80.9,85,85,82,64.5,71.8,68.2,20.0,70.0,49.1,94.5],"jp":{"s":78.2,"n":6}},"meg":{"score":15.2,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier B","Ash 2 Stars","Bren D","Vlakx #92","Gaebe C","je Very bad"],"pv":[17.7,12.7,17.3,22.7,17.3,33.6,17.3],"jp":{"s":15.2,"n":2}},"shelly":{"score":19.8,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 普通","SouTier 弱い","あちゃぴTier B","Ash 2 Stars","Bren C","Vlakx #103","Gaebe D","je Very bad"],"pv":[28.2,17.7,13.6,10.0,40.9,7.3,20.9,27.3],"jp":{"s":19.8,"n":3}},"gale":{"score":84.7,"n":9,"ids":["jene1217","rebi1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","れび14選 82","SouTier 準メタ","あちゃぴTier A+","Ash 5 Stars","Bren S","Vlakx #24","Gaebe A","je Good"],"pv":[90.0,82,86.8,80.0,80.9,99.1,79.1,86.4,80.0],"jp":{"s":84.7,"n":4}},"chester":{"score":89.2,"n":11,"ids":["jene1217","jene1219","rebi1219","sou1217","ash1222","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","じぇね初手 84","れび14選 85","SouTier 破壊的","Ash対タンク初手 80","あちゃぴTier S+","Ash 6 Stars","Bren S","Vlakx #4","Gaebe S","je Best"],"pv":[96.4,83.7,85,95.9,80,94.5,99.1,100.0,97.3,95.5,95.5],"jp":{"s":91.1,"n":5},"ov":{"s":80.0,"n":1}},"wendy":{"score":5.0,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 使うな","あちゃぴTier C","Ash 1 Star","Bren B","Vlakx #110","Gaebe C+","je Rework"],"pv":[3.6,6.4,1.8,70.0,0.9,44.5,10.0],"jp":{"s":5.0,"n":2}},"pearl":{"score":56.6,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren B","Vlakx #30","Gaebe B+","je Good"],"pv":[53.6,64.5,51.8,74.5,71.8,73.6,65.5,75.5],"jp":{"s":56.6,"n":3}},"doug":{"score":26.5,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier B","Ash 2 Stars","Bren D","Vlakx #81","Gaebe E","je Very bad"],"pv":[42.7,17.7,19.1,26.4,15.5,27.3,8.2,19.1],"jp":{"s":26.5,"n":3}},"ollie":{"score":25.3,"n":7,"ids":["jene1217","sou1217","achapi1215","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier B+","Bren C","Vlakx #27","Gaebe C","je Last pick"],"pv":[36.4,17.7,21.8,38.2,76.4,30.9,46.4],"jp":{"s":25.3,"n":3}},"cordelius":{"score":41.1,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A","Ash 3 Stars","Bren B","Vlakx #74","Gaebe C","je Bad"],"pv":[48.2,37.7,37.3,38.2,50.9,33.6,36.4,32.7],"jp":{"s":41.1,"n":3}},"stu":{"score":81.2,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","SouTier 強い","あちゃぴTier S","Ash 5 Stars","Bren A","Vlakx #17","Gaebe A","je Good"],"pv":[89.1,64.5,90.0,87.3,86.4,85.5,77.3,83.6],"jp":{"s":81.2,"n":3}},"darryl":{"score":17.4,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 普通","SouTier 弱い","あちゃぴTier B","Ash 3 Stars","Bren C","Vlakx #70","Gaebe F","je Last pick"],"pv":[22.7,17.7,11.8,37.3,46.4,37.3,3.6,52.7],"jp":{"s":17.4,"n":3}},"colt":{"score":75.5,"n":9,"ids":["jene1217","jene1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","じぇね初手 82","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren B","Vlakx #40","Gaebe B+","je Good"],"pv":[79.1,82,64.5,76.4,66.4,60.0,64.5,62.7,90.0],"jp":{"s":75.5,"n":4}},"mortis":{"score":68.8,"n":9,"ids":["jene1217","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","しずく実戦 78","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren B","Vlakx #25","Gaebe B","je Good"],"pv":[62.7,78,64.5,70.0,80.0,66.4,78.2,59.1,88.2],"jp":{"s":68.8,"n":4}},"nori":{"score":87.4,"n":14,"ids":["jene1217","sitetampo1217","rebi1219","spenlc1219","jene1227","sou1217","sou1218","ash1222","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","してたんぽ推し 85","れび14選 85","SpenLC 10選 85","じぇね環境例 80","SouTier 破壊的","Sou育成7選 85","Ashキャリー 85","あちゃぴTier S+","Ash 6 Stars","Bren A","Vlakx #6","Gaebe A","je Best"],"pv":[91.8,85,85,85,80,95.9,85,85,93.6,93.6,90.0,95.5,75.5,90.9],"jp":{"s":88.0,"n":7},"ov":{"s":85.0,"n":2}},"trunk":{"score":21.6,"n":6,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["SouTier 弱い","あちゃぴTier B+","Ash 2 Stars","Bren D","Vlakx #89","Gaebe C"],"pv":[17.7,25.5,22.7,23.6,20.0,32.7],"jp":{"s":21.6,"n":2}},"nita":{"score":40.8,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A","Ash 3 Stars","Bren C","Vlakx #72","Gaebe C","je Bad"],"pv":[49.1,37.7,35.5,35.5,34.5,35.5,40.0,44.5],"jp":{"s":40.8,"n":3}},"bea":{"score":16.6,"n":6,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["SouTier 弱い","あちゃぴTier B","Ash 2 Stars","Bren D","Vlakx #96","Gaebe C"],"pv":[17.7,15.5,18.2,9.1,13.6,40.9],"jp":{"s":16.6,"n":2}},"el_primo":{"score":68.0,"n":9,"ids":["jene1217","sou1217","ash1222","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","SouTier 強い","Ashキャリー 85","あちゃぴTier A+","Ash 4 Stars","Bren C","Vlakx #37","Gaebe B+","je Last pick"],"pv":[71.8,64.5,85,50.9,64.5,39.1,67.3,60.9,54.5],"jp":{"s":62.4,"n":3},"ov":{"s":85.0,"n":1}},"8bit":{"score":86.2,"n":11,"ids":["jene1217","jene1219","shizuku1222","jene1227","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","じぇね初手 92","しずく実戦 82","じぇね環境例 80","SouTier 準メタ","あちゃぴTier S+","Ash 5 Stars","Bren A","Vlakx #33","Gaebe A","je Good"],"pv":[85.5,92,82,80,86.8,90.9,73.6,81.8,70.9,80.0,86.4],"jp":{"s":86.2,"n":6}},"rosa":{"score":10.0,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 使うな","あちゃぴTier B","Ash 2 Stars","Bren D","Vlakx #91","Gaebe F","je Very bad"],"pv":[3.6,16.4,19.1,24.5,18.2,2.7,23.6],"jp":{"s":10.0,"n":2}},"amber":{"score":91.0,"n":9,"ids":["jene1217","jene1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","じぇね初手 77","SouTier 破壊的","あちゃぴTier S+","Ash 5 Stars","Bren S","Vlakx #11","Gaebe S","je Best"],"pv":[94.5,77,95.9,96.4,76.4,95.5,90.9,98.2,96.4],"jp":{"s":91.0,"n":4}},"spike":{"score":74.7,"n":9,"ids":["jene1217","jene1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","じぇね隠れTOP10 85","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren A","Vlakx #21","Gaebe D","je Good"],"pv":[76.4,85,64.5,72.7,81.8,80.9,81.8,24.5,87.3],"jp":{"s":74.7,"n":4}},"rico":{"score":85.9,"n":9,"ids":["jene1217","spenlc1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","SpenLC 10選 85","SouTier 準メタ","あちゃぴTier S","Ash 6 Stars","Bren A","Vlakx #3","Gaebe A","je Best"],"pv":[87.3,85,86.8,84.5,97.3,78.2,98.2,87.3,100.0],"jp":{"s":86.2,"n":3},"ov":{"s":85.0,"n":1}},"griff":{"score":80.4,"n":12,"ids":["jene1217","rebi1219","spenlc1219","jene1222","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","れび14選 85","SpenLC 10選 85","じぇね隠れTOP10 85","しずく実戦 80","SouTier 強い","あちゃぴTier A+","Ash 4 Stars","Bren B","Vlakx #58","Gaebe A","je Good"],"pv":[84.5,85,85,85,80,64.5,79.1,46.4,55.5,48.2,82.7,81.8],"jp":{"s":79.7,"n":6},"ov":{"s":85.0,"n":1}},"colette":{"score":78.1,"n":12,"ids":["jene1217","sitetampo1217","jene1219","rebi1219","shizuku1222","jene1227","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","してたんぽ推し 85","じぇね初手 72","れび14選 82","しずく実戦 88","じぇね環境例 80","あちゃぴTier A+","Ash 5 Stars","Bren A","Vlakx #16","Gaebe A","je Good"],"pv":[64.5,85,72,82,88,80,75.5,88.2,88.2,86.4,88.2,79.1],"jp":{"s":78.1,"n":7}},"tick":{"score":10.5,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 使うな","あちゃぴTier B","Ash 2 Stars","Bren D","Vlakx #93","Gaebe C","je Bad"],"pv":[3.6,17.3,20.0,10.0,16.4,27.3,39.1],"jp":{"s":10.5,"n":2}},"najia":{"score":80.1,"n":10,"ids":["jene1217","jene1219","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 最強","じぇね初手 87","しずく実戦 80","SouTier 強い","あちゃぴTier S","Ash 5 Stars","Bren A","Vlakx #65","Gaebe B","je Balanced"],"pv":[81.8,87,80,64.5,87.3,75.5,75.5,41.8,52.7,55.5],"jp":{"s":80.1,"n":5}},"sirius":{"score":75.5,"n":8,"ids":["jene1217","rebi1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["じぇねTier かなり強い","れび14選 85","SouTier 強い","あちゃぴTier A+","Ash 4 Stars","Bren A","Vlakx #62","Gaebe A"],"pv":[78.2,85,64.5,74.5,47.3,93.6,44.5,78.2],"jp":{"s":75.5,"n":4}},"glowy":{"score":47.7,"n":8,"ids":["jene1217","rebi1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["じぇねTier 普通","れび14選 85","SouTier 普通","あちゃぴTier A","Ash 4 Stars","Bren B","Vlakx #53","Gaebe C+"],"pv":[30.0,85,37.7,38.2,52.7,53.6,52.7,47.3],"jp":{"s":47.7,"n":4}},"gigi":{"score":21.1,"n":6,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["SouTier 弱い","あちゃぴTier B+","Ash 2 Stars","Bren C","Vlakx #101","Gaebe F"],"pv":[17.7,24.5,11.8,36.4,9.1,7.3],"jp":{"s":21.1,"n":2}},"pierce":{"score":46.8,"n":7,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["じぇねTier かなり強い","SouTier 弱い","あちゃぴTier A+","Ash 4 Stars","Bren B","Vlakx #100","Gaebe A"],"pv":[63.6,17.7,59.1,57.3,60.9,10.0,89.1],"jp":{"s":46.8,"n":3}},"ziggy":{"score":26.8,"n":7,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier B+","Ash 2 Stars","Bren C","Vlakx #87","Gaebe D"],"pv":[33.6,17.7,29.1,14.5,44.5,21.8,17.3],"jp":{"s":26.8,"n":3}},"mina":{"score":75.7,"n":9,"ids":["jene1217","spenlc1219","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["じぇねTier かなり強い","SpenLC 10選 85","しずく実戦 80","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren A","Vlakx #22","Gaebe B+"],"pv":[75.5,85,80,64.5,73.6,82.7,92.7,80.9,61.8],"jp":{"s":73.4,"n":4},"ov":{"s":85.0,"n":1}},"kaze":{"score":66.8,"n":9,"ids":["jene1217","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","しずく実戦 82","SouTier 強い","あちゃぴTier A+","Ash 4 Stars","Bren B","Vlakx #44","Gaebe B","je Bad"],"pv":[59.1,82,64.5,61.8,63.6,73.6,60.9,57.3,28.2],"jp":{"s":66.8,"n":4}},"jae_yong":{"score":29.8,"n":7,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier B+","Ash 2 Stars","Bren C","Vlakx #99","Gaebe C+"],"pv":[29.1,37.7,22.7,13.6,26.4,10.9,46.4],"jp":{"s":29.8,"n":3}},"finx":{"score":68.4,"n":9,"ids":["jene1217","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","しずく実戦 80","SouTier 強い","あちゃぴTier A+","Ash 4 Stars","Bren B","Vlakx #45","Gaebe B","je Good"],"pv":[65.5,80,64.5,63.6,62.7,64.5,60.0,51.8,72.7],"jp":{"s":68.4,"n":4}},"lumi":{"score":71.4,"n":10,"ids":["jene1217","sitetampo1217","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","してたんぽ推し 85","しずく実戦 80","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren A","Vlakx #20","Gaebe A","je Good"],"pv":[66.4,85,80,64.5,60.9,85.5,85.5,82.7,84.5,71.8],"jp":{"s":71.4,"n":5}},"meeple":{"score":48.5,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A","Ash 3 Stars","Bren C","Vlakx #77","Gaebe B","je Bad"],"pv":[44.5,64.5,36.4,33.6,32.7,30.9,50.9,30.0],"jp":{"s":48.5,"n":3}},"shade":{"score":17.9,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier B","Ash 2 Stars","Bren A","Vlakx #98","Gaebe C","je Bad"],"pv":[17.7,18.2,10.9,91.8,11.8,38.2,30.9],"jp":{"s":17.9,"n":2}},"kenji":{"score":38.6,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A","Ash 3 Stars","Bren B","Vlakx #49","Gaebe B","je Good"],"pv":[46.4,37.7,31.8,31.8,51.8,56.4,58.2,68.2],"jp":{"s":38.6,"n":3}},"moe":{"score":83.2,"n":10,"ids":["jene1217","jene1222","sou1217","sou1218","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","じぇね隠れTOP10 85","SouTier 準メタ","Sou育成7選 85","あちゃぴTier S","Ash 4 Stars","Bren B","Vlakx #59","Gaebe B+","je Good"],"pv":[72.7,85,86.8,85,86.4,50.9,56.4,47.3,64.5,69.1],"jp":{"s":83.2,"n":5}},"clancy":{"score":11.6,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier C","Ash 1 Star","Bren D","Vlakx #108","Gaebe E","je Rework"],"pv":[17.7,5.5,5.5,6.4,2.7,10.0,11.8],"jp":{"s":11.6,"n":2}},"berry":{"score":53.6,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren A","Vlakx #12","Gaebe C+","je Balanced"],"pv":[31.8,64.5,64.5,90.0,80.0,90.0,48.2,57.3],"jp":{"s":53.6,"n":3}},"draco":{"score":37.4,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier A","Ash 3 Stars","Bren B","Vlakx #78","Gaebe A","je Last pick"],"pv":[40.0,37.7,34.5,29.1,58.2,30.0,74.5,48.2],"jp":{"s":37.4,"n":3}},"larry":{"score":63.2,"n":9,"ids":["jene1217","rebi1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","れび14選 85","SouTier 普通","あちゃぴTier A+","Ash 4 Stars","Bren B","Vlakx #43","Gaebe D","je Good"],"pv":[61.8,85,37.7,68.2,60.0,57.3,61.8,16.4,78.2],"jp":{"s":63.2,"n":4}},"kit":{"score":48.5,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A","Ash 3 Stars","Bren B","Vlakx #82","Gaebe C+","je Good"],"pv":[34.5,64.5,46.4,30.9,65.5,26.4,45.5,74.5],"jp":{"s":48.5,"n":3}},"charlie":{"score":35.6,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier A","Ash 3 Stars","Bren C","Vlakx #76","Gaebe D","je Bad"],"pv":[26.4,37.7,42.7,36.4,28.2,31.8,22.7,31.8],"jp":{"s":35.6,"n":3}},"rt":{"score":55.0,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","SouTier 普通","あちゃぴTier A+","Ash 4 Stars","Bren B","Vlakx #47","Gaebe C+","je Balanced"],"pv":[67.3,37.7,60.0,59.1,48.2,58.2,43.6,59.1],"jp":{"s":55.0,"n":3}},"mandy":{"score":88.7,"n":10,"ids":["jene1217","jene1219","sou1217","ash1222","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier ★","じぇね初手 77","SouTier 破壊的","Ashキャリー 85","あちゃぴTier S+","Ash 5 Stars","Bren A","Vlakx #10","Gaebe A","je Balanced"],"pv":[93.6,77,95.9,85,91.8,90.9,76.4,91.8,91.8,60.0],"jp":{"s":89.6,"n":4},"ov":{"s":85.0,"n":1}},"buster":{"score":21.7,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 弱い","あちゃぴTier C","Ash 2 Stars","Bren D","Vlakx #83","Gaebe C","je Bad"],"pv":[37.3,17.7,10.0,28.2,18.2,25.5,31.8,34.5],"jp":{"s":21.7,"n":3}},"sam":{"score":1.8,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 使うな","あちゃぴTier D","Ash 1 Star","Bren D","Vlakx #104","Gaebe F","je Rework"],"pv":[3.6,0.0,7.3,4.5,6.4,0.0,14.5],"jp":{"s":1.8,"n":2}},"otis":{"score":73.3,"n":9,"ids":["jene1217","jene1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","じぇね隠れTOP10 85","SouTier 強い","あちゃぴTier A+","Ash 5 Stars","Bren B","Vlakx #36","Gaebe A","je Good"],"pv":[77.3,85,64.5,66.4,70.0,52.7,68.2,85.5,80.9],"jp":{"s":73.3,"n":4}},"bonnie":{"score":12.9,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier C","Ash 2 Stars","Bren D","Vlakx #86","Gaebe F","je Very bad"],"pv":[17.7,8.2,25.5,7.3,22.7,6.4,20.0],"jp":{"s":12.9,"n":2}},"fang":{"score":34.4,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier B+","Ash 2 Stars","Bren D","Vlakx #88","Gaebe C","je Bad"],"pv":[38.2,37.7,27.3,23.6,21.8,20.9,37.3,36.4],"jp":{"s":34.4,"n":3}},"lola":{"score":33.8,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier A","Ash 2 Stars","Bren C","Vlakx #94","Gaebe E","je Bad"],"pv":[24.5,37.7,39.1,16.4,41.8,15.5,10.9,37.3],"jp":{"s":33.8,"n":3}},"buzz":{"score":58.5,"n":8,"ids":["jene1217","rebi1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224"],"tags":["じぇねTier 強い","れび14選 85","SouTier 強い","あちゃぴTier A","Ash 4 Stars","Bren B","Vlakx #51","Gaebe D"],"pv":[40.9,85,64.5,43.6,54.5,49.1,54.5,18.2],"jp":{"s":58.5,"n":4}},"grom":{"score":3.2,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 使うな","あちゃぴTier C","Ash 1 Star","Bren D","Vlakx #102","Gaebe F","je Rework"],"pv":[3.6,2.7,8.2,8.2,8.2,0.9,15.5],"jp":{"s":3.2,"n":2}},"squeak":{"score":60.9,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A+","Ash 4 Stars","Bren A","Vlakx #64","Gaebe B+","je Last pick"],"pv":[50.9,64.5,67.3,44.5,90.9,42.7,69.1,50.0],"jp":{"s":60.9,"n":3}},"belle":{"score":70.3,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","SouTier 強い","あちゃぴTier A+","Ash 4 Stars","Bren B","Vlakx #46","Gaebe A","je Good"],"pv":[69.1,64.5,77.3,58.2,63.6,59.1,90.9,82.7],"jp":{"s":70.3,"n":3}},"ruffs":{"score":52.4,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A","Ash 5 Stars","Bren B","Vlakx #31","Gaebe B+","je Good"],"pv":[51.8,64.5,40.9,71.8,74.5,72.7,67.3,84.5],"jp":{"s":52.4,"n":3}},"byron":{"score":77.7,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","SouTier 準メタ","あちゃぴTier A+","Ash 5 Stars","Bren B","Vlakx #26","Gaebe B+","je Balanced"],"pv":[68.2,86.8,78.2,79.1,62.7,77.3,70.9,62.7],"jp":{"s":77.7,"n":3}},"sprout":{"score":63.6,"n":7,"ids":["shizuku1222","sou1217","achapi1215","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["しずく実戦 78","SouTier 強い","あちゃぴTier A","Bren C","Vlakx #52","Gaebe C+","je Last pick"],"pv":[78,64.5,48.2,45.5,53.6,41.8,50.9],"jp":{"s":63.6,"n":3}},"nani":{"score":51.5,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A","Ash 3 Stars","Bren D","Vlakx #67","Gaebe B","je Very bad"],"pv":[45.5,64.5,44.5,41.8,17.3,40.0,60.0,20.9],"jp":{"s":51.5,"n":3}},"jacky":{"score":9.3,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier C","Ash 1 Star","Bren D","Vlakx #109","Gaebe F","je Very bad"],"pv":[17.7,0.9,6.4,2.7,1.8,1.8,21.8],"jp":{"s":9.3,"n":2}},"sandy":{"score":31.7,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier B+","Ash 2 Stars","Bren D","Vlakx #85","Gaebe C","je Bad"],"pv":[30.9,37.7,26.4,27.3,13.6,23.6,39.1,38.2],"jp":{"s":31.7,"n":3}},"carl":{"score":66.5,"n":9,"ids":["jene1217","jene1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","じぇね隠れTOP10 85","SouTier 強い","あちゃぴTier A","Ash 4 Stars","Bren B","Vlakx #56","Gaebe D","je Last pick"],"pv":[70.9,85,64.5,45.5,49.1,50.0,50.0,25.5,51.8],"jp":{"s":66.5,"n":4}},"leon":{"score":49.3,"n":9,"ids":["jene1217","jene1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","じぇね隠れTOP10 85","SouTier 普通","あちゃぴTier B","Ash 4 Stars","Bren C","Vlakx #50","Gaebe B","je Balanced"],"pv":[60.0,85,37.7,14.5,53.6,43.6,55.5,55.5,64.5],"jp":{"s":49.3,"n":4}},"gene":{"score":53.0,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 強い","あちゃぴTier A","Ash 4 Stars","Bren B","Vlakx #55","Gaebe B+","je Bad"],"pv":[52.7,64.5,41.8,50.0,68.2,50.9,72.7,40.9],"jp":{"s":53.0,"n":3}},"frank":{"score":14.3,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier B","Ash 2 Stars","Bren D","Vlakx #90","Gaebe E","je Bad"],"pv":[17.7,10.9,21.8,10.9,19.1,12.7,41.8],"jp":{"s":14.3,"n":2}},"penny":{"score":62.5,"n":9,"ids":["jene1217","shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","しずく実戦 80","SouTier 強い","あちゃぴTier A+","Ash 4 Stars","Bren C","Vlakx #61","Gaebe B","je Last pick"],"pv":[47.3,80,64.5,58.2,45.5,30.0,45.5,50.0,53.6],"jp":{"s":62.5,"n":4}},"tara":{"score":36.5,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 強い","SouTier 普通","あちゃぴTier B+","Ash 3 Stars","Bren D","Vlakx #66","Gaebe D","je Bad"],"pv":[41.8,37.7,30.0,40.0,19.1,40.9,21.8,42.7],"jp":{"s":36.5,"n":3}},"pam":{"score":35.6,"n":8,"ids":["shizuku1222","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["しずく実戦 80","SouTier 弱い","あちゃぴTier C","Ash 1 Star","Bren D","Vlakx #107","Gaebe E","je Rework"],"pv":[80,17.7,9.1,2.7,16.4,3.6,9.1,16.4],"jp":{"s":35.6,"n":3}},"elizabeth":{"score":81.6,"n":9,"ids":["jene1217","sou1217","sou1218","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier かなり強い","SouTier 準メタ","Sou育成7選 85","あちゃぴTier S","Ash 5 Stars","Bren B","Vlakx #19","Gaebe B+","je Balanced"],"pv":[73.6,86.8,85,80.9,83.6,70.9,83.6,70.0,65.5],"jp":{"s":81.6,"n":4}},"poco":{"score":30.7,"n":8,"ids":["jene1217","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["じぇねTier 普通","SouTier 普通","あちゃぴTier A","Ash 3 Stars","Bren B","Vlakx #73","Gaebe A","je Very bad"],"pv":[23.6,37.7,30.9,34.5,59.1,34.5,79.1,25.5],"jp":{"s":30.7,"n":3}},"crow":{"score":12.5,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 弱い","あちゃぴTier C","Ash 2 Stars","Bren C","Vlakx #95","Gaebe E","je Very bad"],"pv":[17.7,7.3,15.5,37.3,14.5,13.6,24.5],"jp":{"s":12.5,"n":2}},"dynamike":{"score":4.0,"n":7,"ids":["sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["SouTier 使うな","あちゃぴTier C","Ash 1 Star","Bren D","Vlakx #105","Gaebe F","je Very bad"],"pv":[3.6,4.5,9.1,3.6,5.5,4.5,26.4],"jp":{"s":4.0,"n":2}},"barley":{"score":66.2,"n":8,"ids":["rebi1219","sou1217","achapi1215","ash1209","bren1217","vlakx1216","gaebe1224","je1221"],"tags":["れび14選 85","SouTier 強い","あちゃぴTier A","Ash 4 Stars","Bren B","Vlakx #57","Gaebe C","je Balanced"],"pv":[85,64.5,49.1,51.8,67.3,49.1,28.2,66.4],"jp":{"s":66.2,"n":3}}},"soloScores":{"ruby":{"score":100,"n":1,"ids":["naru1226"],"tags":["なるソロ 1位"],"pv":[100]},"thunder_frogs":{"score":95,"n":1,"ids":["naru1226"],"tags":["なるソロ 2位"],"pv":[95]},"edgar":{"score":90,"n":1,"ids":["naru1226"],"tags":["なるソロ 3位"],"pv":[90]},"surge":{"score":82.5,"n":2,"ids":["naru1226","nave1226"],"tags":["なるソロ 4位","Naveソロ 5位"],"pv":[85,80]},"shelly":{"score":90,"n":2,"ids":["naru1226","nave1226"],"tags":["なるソロ 5位","Naveソロ 1位"],"pv":[80,100]},"starr_nova":{"score":75,"n":1,"ids":["naru1226"],"tags":["なるソロ 6位"],"pv":[75]},"chester":{"score":80,"n":2,"ids":["naru1226","nave1226"],"tags":["なるソロ 7位","Naveソロ 3位"],"pv":[70,90]},"cordelius":{"score":75,"n":2,"ids":["naru1226","nave1226"],"tags":["なるソロ 8位","Naveソロ 4位"],"pv":[65,85]},"nori":{"score":60,"n":1,"ids":["naru1226"],"tags":["なるソロ 9位"],"pv":[60]},"rey":{"score":55,"n":1,"ids":["naru1226"],"tags":["なるソロ 10位"],"pv":[55]},"gale":{"score":95,"n":1,"ids":["nave1226"],"tags":["Naveソロ 2位"],"pv":[95]},"stu":{"score":82,"n":1,"ids":["nave1226"],"tags":["Naveソロ EX"],"pv":[82]}},"modeFirstPicks":{"gem_grab":[{"k":"vince","slot":1},{"k":"surge","slot":2},{"k":"chester","slot":3},{"k":"amber","slot":4},{"k":"thunder_frogs","slot":5}],"brawl_ball":[{"k":"surge","slot":1},{"k":"chester","slot":2},{"k":"melodie","slot":3},{"k":"lou","slot":4},{"k":"thunder_frogs","slot":5}],"hot_zone":[{"k":"lou","slot":1},{"k":"vince","slot":2},{"k":"chester","slot":3},{"k":"amber","slot":4},{"k":"emz","slot":5}],"heist":[{"k":"8bit","slot":1},{"k":"melodie","slot":2},{"k":"colt","slot":3},{"k":"amber","slot":4},{"k":"colette","slot":5}],"knockout":[{"k":"vince","slot":1},{"k":"najia","slot":2},{"k":"gray","slot":3},{"k":"mandy","slot":4},{"k":"angelo","slot":5}],"bounty":[{"k":"vince","slot":1},{"k":"najia","slot":2},{"k":"gray","slot":3},{"k":"mandy","slot":4},{"k":"mr_p","slot":5}]}};
 /* 2026-12-28 20:50: じぇね★修正とセットで過大評価防止のバランス重みへ。
    評価動画 4本以上=30%／2〜3本=22%／1本のみ=10%／言及なし=0%、YTキャップは合意(BI+GW)から 4本以上±20点／2〜3本±18点／1本±14点 */
 function ytWeight(n) { return n >= 5 ? 50 : (n >= 3 ? 40 : (n === 2 ? 28 : (n === 1 ? 12 : 0))); }  /* 2026-12-30 昼② 改定：n＝ユニーククリエイター人数 uN（同一クリエイターの複数動画は鮮度加重平均で1票にまとめる）。5人以上=50%／3〜4人=40%／2人=28%／1人=12%／0人=0% */
@@ -2637,39 +2786,56 @@ function ytCreatorVotes(entry) {
   var sum = 0; votes.forEach(function (x) { sum += x.score; });
   return { uN: votes.length, votes: votes, score: Math.round(sum / votes.length * 10) / 10 };
 }
-function overallYtVotes(entry) {
-  /* 2026-12-30 夜 改定：総合スコア用プロYT集計。
-     ① 同一クリエイターが full-tier（全キャラ比較Tier表）を持つ場合、別テーマ動画（初手/TOP10/育成/tips/実戦1試合）で平均を引き下げず full-tier の評価を1票に採用。
-     ② full-tier が2人以上揃っているキャラ（現在全111体）は、full-tier 勢の1人1票平均のみを使う（別テーマ動画で1回出ただけの低評価キャラの押し上げ・選ばれると下がる逆転現象を解消）。
-     ③ full-tier が2人未満の場合（新キャラ直後等）のみ、tips / gameplay-picks を除く推薦系動画も使って従来集計する。 */
+function overallYtVotes(entry, slug) {
+  /* 2026-12-30 v2 改定：
+     ① full-tier 8人全員を Blomミッドランク Probit 正規化スコア（ラベル文字列・枠サイズ差完全解消）で評価。
+     ② 独立性調整重み（YT_INDEP_W）× バランス調整日減衰（patchDecayMul）× 鮮度減衰（微調整）で加重平均。
+     ③ 3人以上は中央値 ± YT_WINSOR(25) で外れ値を丸める。 */
   if (!entry) return null;
   var ids = entry.ids || [], pv = entry.pv || [];
+  var probitMap = probitFullMap();
   var by = {}, orderC = [];
   for (var i = 0; i < ids.length; i++) {
-    var v = ytVideoById(ids[i]);
+    var vid = ids[i];
+    var v = ytVideoById(vid);
     if (!v) continue;
     if (v.kind === "tips" || v.kind === "gameplay-picks") continue;
-    var sc = pv[i]; if (sc == null || !isFinite(sc)) continue;
-    var c = v.creator || v.id;
-    if (!by[c]) { by[c] = { creator: c, full: null, hasFull: false, sw: 0, ss: 0, n: 0 }; orderC.push(c); }
-    if (v.kind === "full-tier") { by[c].full = sc; by[c].hasFull = true; }
-    var w = ytFreshW(v.date);
-    by[c].sw += w; by[c].ss += w * sc; by[c].n++;
+    var sc = (v.kind === "full-tier" && probitMap[vid] && probitMap[vid][slug] != null)
+      ? probitMap[vid][slug] : pv[i];
+    if (sc == null || !isFinite(sc)) continue;
+    var c = v.creator || vid;
+    if (!by[c]) { by[c] = { creator: c, full: null, hasFull: false, fullW: 1.0, fullDate: "", sw: 0, ss: 0, n: 0, decayed: false }; orderC.push(c); }
+    var pm = patchDecayMul(v.date, slug);
+    var fw = ytFreshW(v.date);
+    var iw = (YT_INDEP_W[vid] != null ? YT_INDEP_W[vid] : 1.0);
+    if (pm < 1.0) by[c].decayed = true;
+    if (v.kind === "full-tier") {
+      by[c].full = sc;
+      by[c].hasFull = true;
+      by[c].fullW = iw * pm;
+      by[c].fullDate = v.date || "";
+    }
+    by[c].sw += fw * pm;
+    by[c].ss += fw * pm * sc;
+    by[c].n++;
   }
-  var allVotes = orderC.map(function (c) { var o = by[c]; return { creator: c, score: o.hasFull ? o.full : (o.sw > 0 ? o.ss / o.sw : 0), n: o.n, hasFull: o.hasFull }; });
+  var allVotes = orderC.map(function (c) {
+    var o = by[c];
+    return { creator: c, score: o.hasFull ? o.full : (o.sw > 0 ? o.ss / o.sw : 0), w: o.hasFull ? o.fullW : 0.7, n: o.n, hasFull: o.hasFull, decayed: o.decayed };
+  });
   if (!allVotes.length) return null;
   var fullVotes = allVotes.filter(function (x) { return x.hasFull; });
   var used = fullVotes.length >= 2 ? fullVotes : allVotes;
   if (used.length >= 3) {
     var med = ytMedian(used.map(function (x) { return x.score; }));
-    used = used.map(function (x) { return { creator: x.creator, score: clamp(x.score, med - YT_WINSOR, med + YT_WINSOR), n: x.n, hasFull: x.hasFull }; });
+    used = used.map(function (x) { return { creator: x.creator, score: clamp(x.score, med - YT_WINSOR, med + YT_WINSOR), w: x.w, n: x.n, hasFull: x.hasFull, decayed: x.decayed }; });
   }
-  var sum = 0; used.forEach(function (x) { sum += x.score; });
-  return { uN: used.length, fullN: fullVotes.length, totalU: allVotes.length, fullOnly: fullVotes.length >= 2, votes: used, score: Math.round(sum / used.length * 10) / 10 };
+  var sw = 0, ss = 0, anyDecayed = false;
+  used.forEach(function (x) { var ww = x.w > 0 ? x.w : 0.1; sw += ww; ss += ww * x.score; if (x.decayed) anyDecayed = true; });
+  return { uN: used.length, fullN: fullVotes.length, totalU: allVotes.length, fullOnly: fullVotes.length >= 2, votes: used, decayed: anyDecayed, score: sw > 0 ? Math.round(ss / sw * 10) / 10 : null };
 }
 function overallYtWeight(uN, fullN) {
-  /* full-tier（全キャラTier表）が2人以上揃っている全キャラは、欠損人数（例：じぇね画像下端切れ）で重みが半減して弱キャラが実測ノイズで浮上しないよう一律55%で評価。 */
-  return fullN >= 2 ? 55 : (uN >= 1 ? 25 : 0);
+  return fullN >= 2 ? YT_FULL_W : (uN >= 1 ? 25 : 0);
 }
 function ytUniqueCreators(entry) { if (!entry) return 0; var cv = ytCreatorVotes(entry); return cv ? cv.uN : (entry.n || 0); }
 function ytFreshScore(entry) {
@@ -2701,7 +2867,7 @@ function ytVideosHtml(scope) {
   var sc = PRO_YT_LATEST.scores || {}, ss = PRO_YT_LATEST.soloScores || {};
   var cov = Object.keys(sc).length, covSolo = Object.keys(ss).length;
   var head = `<h3>📺 直近14日（${esc(PRO_YT_LATEST.window)}）のプロ・YouTube最新Tier（検証済み ${all.length}本／${scope === "solo" ? "ソロ用 " + covSolo + "/111体カバー" : "ガチ勢用 " + cov + "/111体カバー"}）</h3>`
-    + `<p class="yt-lead">公開日・チャンネル・URL・字幕（またはTier表完成画面）を確認した動画のみ採用（14日より前・公開日未確認・古い環境の動画は不採用）。<strong>総合（2026-12-30 夜 改定）</strong>：全キャラ比較Tier表（<code>full-tier</code>：あちゃぴ12/15・じぇね12/17・Sou12/17）が2人以上揃うキャラ（現在全111体）は、<strong>full-tier勢の1人1票平均のみを一律55%</strong>で反映（別テーマ動画による逆転減点・1試合実戦動画による押し上げ・画像切れによる重み半減を廃止）。<code>full-tier</code>が2人未満の将来キャラのみ推薦系動画（tips/実戦除く）で25%。3人以上は中央値±${YT_WINSOR}点で外れ値を丸めて平均。プロ推薦コンセンサスの別枠加算は廃止（18%→0%）。ソロ・モード別は従来どおりユニーククリエイター1票化＝uNで5人以上=${soloYtWeight(5)}%／3〜4人=${soloYtWeight(3)}%／2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%／0人=0%（ソロはキャップ±${soloYtCap(4)}/±${soloYtCap(3)}/±${soloYtCap(1)}点）。</p>`
+    + `<p class="yt-lead"><strong>総合（2026-12-30 v2 改定）</strong>：国内外の全キャラTier表<strong>${Object.keys(PRO_YT_RAW_FULL).length}人</strong>（あちゃぴ12/15・じぇね12/17・Sou12/17・Ash12/9・Vlakx12/16・Bren12/17・je12/21・Gaebe12/24）を<strong>BlomミッドランクProbit正規化</strong>（ラベル名・枠サイズ差を完全解消・N_eff=111）＋独立性調整重み（Ash類似のVlakx/jeは0.45）＋バランス調整日減衰（大規模11/11前は×0.10・ウェンディ12/9前は×0.35）＋中央値±${YT_WINSOR}点ウィンザライズで統合し、<strong>${YT_FULL_W}%</strong>で反映。残りは<strong>上位帯実測＆クロス22%＋BSC WF2026大会P+B ${BSC_WF_W}%</strong>（92試合・83体／コレット等も補完）。ソロ・モード別はユニーククリエイター1票化＝uNで5人以上=${soloYtWeight(5)}%／3〜4人=${soloYtWeight(3)}%／2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%／0人=0%。</p>`
     + `<p class="yt-lead"><strong>⏳ 鮮度重み</strong>：動画公開日からの経過日数で <code>0.5^(日数/14)</code>（0日=1.00／7日=0.71／14日=0.50）を各動画のスコアに掛けて<strong>加重平均</strong>し直しています（新しい実測ほど強く反映）。<strong>📐 パーセンタイル正規化</strong>：クリエイターのTier表は最上位が SS／SSS／★ と異なり、1枠あたりの人数も違うため、固定ラベル採点はせず<strong>常に全行の人数・並び（上→下・同じ行は左が強い）から順位パーセンタイル</strong>（<code>100×(111−順位)/110</code> 等）で点にします。形式別ルール：①全111体Tier表＝順位パーセンタイル（★等の最上位行を別行として数える）／②順位付きTOP10・TOP5＝<code>100−5×(順位−1)</code>（未言及は0点にしない）／③順位のない推薦リスト＝均一85点／④実戦・初手ピック＝使用82・BAN筆頭88・警戒78・名指し80。新キャラ追加時も同じ規則です。</p>`;
   return head + list.map(ytVideoLine).join("");
 }
@@ -2714,7 +2880,7 @@ function ytChipText(k, s) {
   var tags = tagList.slice(0, 3).join("・");
   var pc = s && s.proCons;
   var uN = (yt.uN != null ? yt.uN : yt.n);
-  return "📺 " + (yt.fullOnly ? "プロTier " : "最新YT ") + Math.round(yt.score) + "点（" + (yt.fullOnly ? "全キャラ表" + yt.fullN + "人" : uN + "人/" + yt.n + "本") + (tags ? ": " + tags : "") + (!yt.fullOnly && yt.n > 3 ? " ほか" + (yt.n - 3) + "本" : "") + "）" + (pc && pc.n > 0 ? "／参考推薦" + pc.n + "人" : "");
+  return "📺 " + (yt.fullOnly ? "プロTier " : "最新YT ") + Math.round(yt.score) + "点（" + (yt.fullOnly ? "全キャラ表" + yt.fullN + "人" : uN + "人/" + yt.n + "本") + (yt.decayed ? "・調整減衰有" : "") + (tags ? ": " + tags : "") + (!yt.fullOnly && yt.n > 3 ? " ほか" + (yt.n - 3) + "本" : "") + "）" + (pc && pc.n > 0 ? "／参考推薦" + pc.n + "人" : "");
 }
 /* ============ 📺 モード別 プロYouTube（2026-12-30 昼④ 追加・6モード別・ユニーククリエイター1票化） ============
    モード別タブのプロYouTubeは「そのモードについての検証済み動画」だけを使う（全体Tier表の評価を各モードに流用しない）。
@@ -2996,7 +3162,7 @@ function legendParts(e, modeId) {
     const mp = (BI_MP_MODE[key] || {})[k];
     parts.biR = br ? biPctOf(br[1], 109) : null;
     parts.biMP = mp ? biPctOf(mp[1], 111) : null;
-    parts.gwStr = gwPts(GW_TIER[k]);
+    parts.gwStr = BAND_W_MODE.legend.gwStr > 0 ? gwPts(GW_TIER[k]) : null;
     raw.biR = br || null; raw.biMP = mp || null;
     const ms = MODE_STATS[modeId] && MODE_STATS[modeId][k];
     /* 2026-12-30 昼④：BZモード実測は対戦数 n ≥ BIAS.mode.minGames(1,000) のときだけクロスに採用する。
@@ -3088,42 +3254,51 @@ function computeBand(e, bandId, modeId) {
      2026-12-30 昼④：モード別は「モード固有の検証済み動画」だけを使う（全体Tier表の評価を各モードに流用しない）。
      modeYtOf(k,mode) ＝ jene1219 全6モード最強初手ピック（slot1〜5→100/95/90/85/80）＋ash1222 モード別キャリー（85）。
      同一クリエイター1票（鮮度加重平均）・3人以上は中央値±YT_WINSOR・重みは総合と同じ ytWeight(uN)。 */
-  let ytE = null, ytSc = null, ytU = 0, ytFullN = 0, ytFullOnly = false, wYt = 0, modeYtObj = null;
+  let ytE = null, ytSc = null, ytU = 0, ytFullN = 0, ytFullOnly = false, ytDecayed = false, wYt = 0, modeYtObj = null;
   if (isModeBand) {
     modeYtObj = modeYtOf(e.k, modeId);
     if (modeYtObj && modeYtObj.score != null) { ytSc = modeYtObj.score; ytU = modeYtObj.uN; wYt = ytWeight(ytU); }
   } else {
     ytE = ytEntryOf(e.k);
-    const ov = (ytE && ytE.score != null) ? overallYtVotes(ytE) : null;
+    const ov = (ytE && ytE.score != null) ? overallYtVotes(ytE, e.k) : null;
     ytSc = ov ? ov.score : ((ytE && ytE.score != null) ? ytE.score : null);
     ytU = ov ? ov.uN : 0;
     ytFullN = ov ? ov.fullN : 0;
     ytFullOnly = ov ? !!ov.fullOnly : false;
+    ytDecayed = ov ? !!ov.decayed : false;
     wYt = (ytE && ytSc != null) ? overallYtWeight(ytU, ytFullN) : 0;
   }
   /* 🤝 プロ推薦コンセンサス（全111体共通・ランク戦の推薦/TOP/初手/実戦系動画での選出本数の順位パーセンタイル）。全モード平均のみ・判定保留は0。 */
   const pcE = (!isModeBand && !holdRanked) ? proConsensusOf(e.k) : null;
   const wCons = (pcE && pcE.pct != null && PRO_CONS_W > 0) ? PRO_CONS_W : 0;
-  const baseScale = (100 - wYt - wCons) / 100;
+  const wWf = (!isModeBand && !holdRanked) ? BSC_WF_W : 0;
+  const wfSc = wWf > 0 ? wf2026ScoreOf(e.k) : null;
+  const baseScale = Math.max(0, (100 - wYt - wCons - wWf) / 100);
   /* 合意＝上位帯実測アンカー（主軸キー：w のうち cross 以外） */
   const mainKeys = Object.keys(w).filter(x => x !== "cross");
   let tw = 0, acc = 0;
   if (!holdRanked) mainKeys.forEach(key => {
     const sc = made.parts[key];
-    if (sc != null && isFinite(sc) && w[key] != null) { tw += w[key]; acc += w[key] * sc; }
+    if (sc != null && isFinite(sc) && w[key] != null && w[key] > 0) { tw += w[key]; acc += w[key] * sc; }
   });
   const consensus = tw > 0 ? acc / tw : null;
   const cross = consensus != null ? robustCross(consensus, made.crosses) : null;
+  /* モード別はクロス信頼度 n/(n+2500) で少数サンプル時のクロス重みを連続減衰 */
+  const modeCrossConf = (isModeBand && made.raw && made.raw.n != null && !made.raw.smallN)
+    ? (made.raw.n / (made.raw.n + MODE_CROSS_CONF_M)) : (isModeBand ? 0 : 1);
   const ytClamped = (!holdRanked && wYt > 0 && ytSc != null) ? ytClamp(ytSc, consensus, ytU) : null;
   const parts = [];
   const add = (key, score, ww) => { parts.push({ key: key, label: labels[key] || key, score: (score != null && isFinite(score)) ? score : null, w: ww, eff: null }); };
   if (isModeBand) {
-    add("biR", holdRanked ? null : made.parts.biR, w.biR * baseScale); add("biMP", holdRanked ? null : made.parts.biMP, w.biMP * baseScale); add("gwStr", holdRanked ? null : made.parts.gwStr, w.gwStr * baseScale);
-    add("cross", holdRanked ? null : cross, w.cross * baseScale);
+    add("biR", holdRanked ? null : made.parts.biR, w.biR * baseScale);
+    add("biMP", holdRanked ? null : made.parts.biMP, w.biMP * baseScale);
+    if (w.gwStr > 0) add("gwStr", holdRanked ? null : made.parts.gwStr, w.gwStr * baseScale);
+    add("cross", holdRanked ? null : cross, w.cross * baseScale * modeCrossConf);
   } else {
     mainKeys.forEach(key => add(key, holdRanked ? null : made.parts[key], holdRanked ? 0 : w[key] * baseScale));
     add("cross", cross, w.cross * baseScale);
   }
+  if (!holdRanked && wfSc != null && wWf > 0) parts.push({ key: "wf2026", label: "BSC WF2026 大会P+B", score: wfSc, w: wWf, eff: null });
   if (!holdRanked && ytClamped != null) add("proYt", ytClamped, wYt);
   if (!holdRanked && pcE && pcE.pct != null && wCons > 0) add("proCons", pcE.pct, wCons);
   let totW = 0;
@@ -3178,7 +3353,7 @@ function computeBand(e, bandId, modeId) {
     wrS: wrS, pickS: pickS, banS: banS,
     yt: isModeBand
       ? (modeYtObj ? { score: ytSc, raw: ytSc, clamped: ytClamped, consensus: consensus, n: modeYtObj.n, uN: ytU, votes: modeYtObj.votes, tags: modeYtObj.tags, modeYt: true, mode: modeId } : null)
-      : (ytE ? { score: ytSc, raw: ytE.score, clamped: ytClamped, consensus: consensus, n: ytE.n, uN: ytU, fullN: ytFullN, fullOnly: ytFullOnly, ids: ytE.ids, tags: ytE.tags, jp: ytE.jp || null, ov: ytE.ov || null } : null), ytW: wYt,
+      : (ytE ? { score: ytSc, raw: ytE.score, clamped: ytClamped, consensus: consensus, n: ytE.n, uN: ytU, fullN: ytFullN, fullOnly: ytFullOnly, decayed: ytDecayed, ids: ytE.ids, tags: ytE.tags, jp: ytE.jp || null, ov: ytE.ov || null } : null), ytW: wYt, wf2026: wfSc, wfRaw: BSC_WF2026[e.k] || null, modeCrossConf: isModeBand ? Math.round(modeCrossConf * 100) / 100 : null,
     modeSmallN: isModeBand ? !!(made.raw && made.raw.smallN) : false, modeBzN: isModeBand ? (made.raw && made.raw.n != null ? made.raw.n : null) : null,
     proCons: (pcE ? { n: pcE.n, pct: pcE.pct } : null), consW: wCons,
     ban: (made.raw.ban != null ? made.raw.ban : (e.ban != null ? e.ban : null)),
@@ -3588,7 +3763,11 @@ function entryBadges(e, bandId, modeId) {
   }
   if (s.holdRanked) out.push("hold");                       // ⏳ 判定保留（ランク戦未計測）
   else if (s.missing && s.missing.length) out.push("partial");
-  if ((!modeId || modeId === "all") && !s.holdRanked) { const ct = counteredOf(e.k); if (ct && ct.elig && ct.hit) out.push("countered"); }  // 🛡️ 対策されやすい（総合のみ）
+  if ((!modeId || modeId === "all") && !s.holdRanked) {
+    const ct = counteredOf(e.k);
+    const isCtr = !!(ct && ct.elig && ct.hit);
+    if (isCtr) out.push("countered");
+  }
   return out;
 }
 function rankedList(bandId, modeId) {
@@ -3604,6 +3783,13 @@ function rankedList(bandId, modeId) {
   }).map((row, i) => {
     /* 過大評価バッジは「上位20位より下」でのみ表示（上位の主軸評価と矛盾する表示を避ける） */
     if (i < 20 && row.badges.indexOf("trap") >= 0) row.badges = row.badges.filter(b => b !== "trap");
+    /* 先手◎/汎用 バッジ（上位30位以内・6モード中4モード以上適正＆弱点1以下、または弱点0＆汎用性65%以上。対策されやすいとは別軸で独立判定） */
+    if ((!modeId || modeId === "all") && !row.s.holdRanked && i < 30) {
+      const vd = row.s.vers;
+      if (vd && !vd.hold && vd.n >= 4 && (((vd.fit != null && vd.fit >= 4) && (vd.weak != null && vd.weak <= 1)) || (vd.weak === 0 && vd.vp != null && vd.vp >= 65))) {
+        row.badges.push("firstpick");
+      }
+    }
     return row;
   });
 }
@@ -3646,7 +3832,74 @@ const MAP_SRC_META = { biUpdated: "12/28", btnFrom: "11/30", btnTo: "12/28", nav
 const MAP_W = { bi: 30, btn: 28, nav: 10, sp: 16, bp: 16, btnR: 22, spR: 18, bpR: 30, bmR: 30,
   cross: 0.22, sub: 30, total: 18, cal: 0.84, mBtn: 1500, mSp: 300, mNav: 1500, mBp: 1500, mBm: 1500,
   ytW1: 6, ytW2: 10, ytCap1: 10, ytCap2: 14, gapTh: 25 };
+const MAP_TERRAIN = {"brawl_ball:center_stage":"bush","brawl_ball:pinball_dreams":"wall","brawl_ball:sneaky_fields":"bush","brawl_ball:triple_dribble":"wall","gem_grab:double_swoosh":"bush","gem_grab:gem_fort":"bush","gem_grab:hard_rock_mine":"mix","gem_grab:undermine":"bush","heist:bridge_too_far":"open","heist:hot_potato":"wall","heist:kaboom_canyon":"mix","heist:safe_zone":"open","bounty:dry_season":"mix","bounty:hideout":"open","bounty:layer_cake":"wall","bounty:shooting_star":"open","knockout:belles_rock":"wall","knockout:flaring_phoenix":"mix","knockout:new_horizons":"mix","knockout:out_in_the_open":"open","hot_zone:dueling_beetles":"wall","hot_zone:open_business":"wall","hot_zone:parallel_plays":"wall","hot_zone:ring_of_fire":"open","brawl_ball:spiraling_out":"mix","gem_grab:local_restaurants":"mix","heist:on_the_lookout":"open","knockout:dry_run":"mix","brawl_ball:human_nature":"mix","bounty:endothermic_shift":"open","hot_zone:sunken_harbor":"wall","gem_grab:deathcap_trap":"bush","knockout:think_ahead":"open"};
+const MAP_TERRAIN_JP = { wall: "壁多め", bush: "ブッシュ", open: "開け", mix: "バランス" };
+/* ROLE_NAMES = [0:アタッカー,1:タンク,2:スナイパー,3:グレネーディア,4:サポート,5:コントローラー,6:アサシン], range=1..4 */
+function terrainRoleAdj(terrain, slug) {
+  const rd = (typeof ROLE_DATA !== "undefined" && ROLE_DATA[slug]) ? ROLE_DATA[slug] : null;
+  if (!rd || !terrain || terrain === "mix") return 0;
+  const role = rd[0], rng = rd[1];
+  let adj = 0;
+  if (terrain === "wall") {
+    if (role === 3) adj += 3.0;          // グレネーディア最強
+    else if (role === 1) adj += 1.5;     // タンク優位
+    else if (role === 6) adj += 1.0;     // アサシン詰めやすい
+    else if (role === 2) adj -= 3.0;     // スナイパー不利
+    else if (role === 5) adj += 0.5;
+    if (rng >= 4 && role !== 3) adj -= 1.0;
+  } else if (terrain === "bush") {
+    if (role === 1) adj += 2.5;          // タンク最強
+    else if (role === 6) adj += 2.0;     // アサシン奇襲◎
+    else if (role === 5) adj += 1.0;     // 索敵コントローラー◎
+    else if (role === 2) adj -= 2.5;     // スナイパー不利
+    else if (role === 3) adj -= 1.5;     // グレネーディア不利
+    if (rng <= 1) adj += 1.0;
+  } else if (terrain === "open") {
+    if (role === 2) adj += 3.0;          // スナイパー最強
+    else if (role === 0 && rng >= 3) adj += 1.5; // 長射程アタッカー◎
+    else if (role === 4 && rng >= 3) adj += 1.0;
+    else if (role === 1) adj -= 3.0;     // タンク不利
+    else if (role === 6 && rng <= 2) adj -= 2.0; // 短射程アサシン不利
+    else if (role === 3) adj -= 1.5;     // グレネーディア不利
+    if (rng >= 4) adj += 1.0;
+    else if (rng <= 1) adj -= 1.0;
+  }
+  return clamp(adj, -4, 4);
+}
+const MAP_LOW_SP = 200000, MAP_LOW_BTN = 500000, MAP_PRIOR_M = 300000;
 let MAP_SCORE_CACHE = {};
+let MAP_TERRAIN_PRIOR_CACHE = null;
+function mapTerrainPrior(terrain, mode) {
+  if (!MAP_TERRAIN_PRIOR_CACHE) {
+    const byTM = {}, byT = {};
+    Object.keys(MAP_DATA.maps).forEach(mk => {
+      const m = MAP_DATA.maps[mk];
+      const sp = m.gamesSp || 0, btn = m.gamesBtn || 0;
+      if (sp < MAP_LOW_SP && btn < MAP_LOW_BTN) return; // use well-sampled maps as prior base
+      const tr = MAP_TERRAIN[mk] || "mix";
+      const tm = tr + "|" + m.mode;
+      const base = mapStatsOf(mk, true);
+      if (!base) return;
+      if (!byTM[tm]) byTM[tm] = { sum: {}, cnt: {} };
+      if (!byT[tr]) byT[tr] = { sum: {}, cnt: {} };
+      Object.keys(base).forEach(s => {
+        if (s === "_meta") return;
+        const sc = base[s] && base[s].score;
+        if (sc == null || !isFinite(sc)) return;
+        byTM[tm].sum[s] = (byTM[tm].sum[s] || 0) + sc; byTM[tm].cnt[s] = (byTM[tm].cnt[s] || 0) + 1;
+        byT[tr].sum[s] = (byT[tr].sum[s] || 0) + sc; byT[tr].cnt[s] = (byT[tr].cnt[s] || 0) + 1;
+      });
+    });
+    const avgOf = g => { const o = {}; Object.keys(g.sum).forEach(s => { o[s] = g.sum[s] / g.cnt[s]; }); return o; };
+    MAP_TERRAIN_PRIOR_CACHE = { byTM: {}, byT: {} };
+    Object.keys(byTM).forEach(k => { MAP_TERRAIN_PRIOR_CACHE.byTM[k] = avgOf(byTM[k]); });
+    Object.keys(byT).forEach(k => { MAP_TERRAIN_PRIOR_CACHE.byT[k] = avgOf(byT[k]); });
+  }
+  const tm = (terrain || "mix") + "|" + (mode || "");
+  if (MAP_TERRAIN_PRIOR_CACHE.byTM[tm]) return { src: "同地形×同モード", map: MAP_TERRAIN_PRIOR_CACHE.byTM[tm] };
+  if (MAP_TERRAIN_PRIOR_CACHE.byT[terrain || "mix"]) return { src: "同地形全体", map: MAP_TERRAIN_PRIOR_CACHE.byT[terrain || "mix"] };
+  return null;
+}
 const MAP_YT = { updated_at: "2026-12-30", window: "2026-12-15〜12-30", videos: [
     {"id":"ruru1225","creator":"Rurustar317","date":"2026-12-25","title":"【ブロスタ】見るだけガチバの勝率爆上がり？！現環境の全マップ初手ピックガチ解説します","url":"https://youtu.be/K7xIw1d2M3A","note":"マスター帯以上向け・マップ別の初手ピック。Brawl Ball 4マップ＋Knockout 4マップ。字幕でマップ名・キャラ名を両方明言（採用：Triple Dribble／Pinball Dreams／Burning Phoenix／Out in the Open。Backyard Bowl・Goldarm Gulchは現プール外、Center Courtはマップ名の対応が曖昧なため不採用）。"}
   ], picks: {
@@ -4511,7 +4764,7 @@ function renderFormula() {
   const wLm = BAND_W_MODE.legend;
   const cwA = CROSS_W.legendAll, cwM = CROSS_W.legendMode;
   const anchorSum = wL.hqW + wL.hqP + wL.bscW + wL.bscP + wL.bscB + wL.gwStr;
-  const eqL = `スコア ＝ <span class="w">プロYT 全キャラTier表平均 × 55%</span>（full-tier 2人以上・1人1票／別テーマ推薦・tips・実戦1試合は混入させない）＋ <span class="w">上位帯実測＆クロス × 45%</span>（アンカー${anchorSum}：Brawl HQ勝率${wL.hqW}・使用${wL.hqP}／Brawl Meta勝率${wL.bscW}・採用${wL.bscP}・BAN${wL.bscB}／GameWith最強${wL.gwStr} ＋ クロス${wL.cross}：BIガチ${cwA.biR}・BIマルチ${cwA.biMP}・BZ勝率${cwA.bzW}・BZ使用${cwA.bzP}・SP勝率${cwA.spW}・DraftMeta BAN${cwA.ban}）。※プロ推薦コンセンサス別枠加算と逆転補正（汎用性/自動3種/直近）は総合で停止`;
+  const eqL = `スコア ＝ <span class="w">プロYT 8人Probit統合 × ${YT_FULL_W}%</span>（Blomミッドランク正規化・枠サイズ/ラベル差解消・独立性重み＆調整日減衰）＋ <span class="w">上位帯実測＆クロス × ${100 - YT_FULL_W - BSC_WF_W}%</span>（アンカー${anchorSum}＋クロス${wL.cross}）＋ <span class="w">BSC WF2026 大会P+B × ${BSC_WF_W}%</span>（92試合・83体／コレット等補完）。※大規模調整(11/11)前は×0.10・小調整(12/9ウェンディ)前は×0.35へ自動減衰`;
   const consDist = (() => { const ix = proConsensusIndex(); const c = {}; Object.keys(ix.n).forEach(k => { c[ix.n[k]] = (c[ix.n[k]] || 0) + 1; }); return Object.keys(c).map(Number).sort((a, b) => a - b).map(n => `${n}本${c[n]}体→${smoothConsScore(n)}点`).join("／"); })();
   const vlist = versListText();
   const vcnt = versIndex(); const vN = Object.keys(vcnt).filter(k => !vcnt[k].hold).length, vHold = Object.keys(vcnt).filter(k => vcnt[k].hold).length;
@@ -4521,7 +4774,7 @@ function renderFormula() {
   const vidCons = vidRanked.filter(v => v.kind !== "full-tier");
   document.getElementById("formulaBody").innerHTML = `
     <div class="formula-eq">
-      ${isMode ? `モード別（${esc((MODES[currentMode] || {}).label || currentMode)}・2026-12-30 昼④ 統一）＝ <span class="w">BIガチ・同モード × ${wLm.biR}%</span> ＋ <span class="w">BIマルチ・同モード × ${wLm.biMP}%</span> ＋ <span class="w">GameWith最強 × ${wLm.gwStr}%</span>（アンカー合計 ${wLm.biR + wLm.biMP + wLm.gwStr}）＋ <span class="w">BZモード実測クロス × ${wLm.cross}%</span>（勝率${cwM.bzW}・採用率${cwM.bzP}・BAN率${cwM.ban}／合意±${OUTLIER.sub}・合成±${OUTLIER.total}）＋ <span class="w">モード別プロYouTube 0〜${ytWeight(5)}%</span>（uN=ユニーククリエイター人数：5人以上${ytWeight(5)}%／3〜4人${ytWeight(3)}%／2人${ytWeight(2)}%／1人${ytWeight(1)}%／0人0%・現在の検証済みモード動画は2人分のため実際の上限は${ytWeight(2)}%）。プロYouTubeを入れる分だけ残りの重みを比例縮小。🌐汎用性・直近補正・プロ推薦コンセンサスは総合専用のためモード別は対象外` : eqL}
+      ${isMode ? `モード別（${esc((MODES[currentMode] || {}).label || currentMode)}・v2完全モード内完結）＝ <span class="w">BIガチ・同モード × ${wLm.biR}%</span> ＋ <span class="w">BIマルチ・同モード × ${wLm.biMP}%</span>（GW最強=0%）＋ <span class="w">BZモード実測クロス × ${wLm.cross}%</span>（採用率${cwM.bzP}・BAN率${cwM.ban}重視・勝率${cwM.bzW}／n/(n+2500)連続信頼度＆m=${SHRINK.bzMode}シュリンク強化）＋ <span class="w">モード別プロYouTube</span>（モード固有動画のみ）` : eqL}
     </div>
     <p>・<strong>いまの方式（2026-12-30 夜 改定・ガチ勢＝上位帯3v3一本／全111体共通・キャラ名ハードコードなし）</strong>：①<strong>プロYT統合の抜本修正</strong>：同一クリエイターが全キャラ比較Tier表（<code>full-tier</code>）を持つ場合はその評価だけを採用し、別テーマ動画（初手/TOP10/育成/tips/実戦1試合）による「選ばれると下がる／1試合出ただけの中低評価が上がる」歪みを解消。さらに<code>full-tier</code>が2人以上揃うキャラ（現在全111体）は、じぇね下端欠落24体だけが重み半減で浮上しないよう一律<strong>55%</strong>で合成。②<strong>プロ推薦コンセンサス別枠加算を廃止（18%→0%）</strong>：未選出の強キャラに20〜42点を掛け続ける欠損罰と二重計上を解消。③<strong>実測アンカーの重みを適正化（45%分）</strong>：上位帯でプロ評価と相関が極めて高い採用率・BAN率・BIガチ順位（<code>bscP</code> ${wL.bscP}・<code>bscB</code> ${wL.bscB}・<code>hqP</code> ${wL.hqP}・<code>ban</code> ${cwA.ban}・<code>biR</code> ${cwA.biR}・<code>biMP</code> ${cwA.biMP}）を中心にし、ノイズの大きい勝率（<code>hqW</code> ${wL.hqW}・<code>bscW</code> ${wL.bscW}・<code>bzW</code> ${cwA.bzW}・<code>spW</code> ${cwA.spW}）と環境遅れがあるGW最強（${wL.gwStr}）を適正配分へ。④<strong>総合の逆転補正3種（汎用性/常時自動/直近）を停止（0点）</strong>：人気強キャラを一律−6点・弱キャラを+2〜+5点押し上げていた平均への回帰を除去（参考診断値としては保持）。${isMode ? "※モード別＝BIガチ" + wLm.biR + "%＋BIマルチ" + wLm.biMP + "%＋GW最強" + wLm.gwStr + "%＋BZモード/BAN " + wLm.cross + "%（＋モード別プロYT）。" : ""}</p>
     <p>・<strong>2026-12-30 昼② 改定（昼夜からの変更）</strong>：①<b>プロYouTubeを総合の主役級へ</b>：ユニーククリエイター人数 uN で 5人以上=${ytWeight(5)}%／3〜4人=${ytWeight(3)}%／2人=${ytWeight(2)}%／1人=${ytWeight(1)}%／0人0%。<b>同一クリエイターの複数動画は鮮度加重平均で1票</b>（本数の重複カウント廃止＝例：じぇね4本→1票／Sou2本→1票）。1人だけは控えめ、複数プロが一致する評価を強く反映。②<b>プロ推薦コンセンサスはユニーク推薦クリエイター人数 recU の滑らかなカーブ（${PRO_CONS_W}%固定）へ</b>：<code>20＋80×(1−0.72^recU)</code>（同一クリエイターは1票。1人で跳ねず、複数人の合意でしっかり上がる。下の分布参照）。③<b>1人の外れ評価対策</b>：ユニーククリエイター3人以上のキャラは各クリエイター票を中央値±${YT_WINSOR}点で丸めてから平均（極端な1人の影響を抑制）。動画間の幅・標準偏差・日系↔海外の温度差は注記表示。④<b>強キャラ保護</b>は複数プロ合意（recU≥${BIAS.ban.protRecU} または uN≥${BIAS.ban.protYtU}かつプロYT平均≥${BIAS.ban.protYtScore}）のときだけ感情BAN補正を半減。⑤<b>🌐汎用性ルール</b>を総合（全モード平均）に追加。⑥<b>完成版スクショで全数修正</b>：Achapi 12/15 全111体8段階Tier表を追加、じぇね12/17を完成版の可視80体で再配置。⑦<b>検証済み${vidRanked.length + vidSolo.length + vidCtx.length}本</b>＝ガチ勢${vidRanked.length}・ソロ${vidSolo.length}・速報${vidCtx.length}（${esc(PRO_YT_LATEST.window)}）。⑧<b>モード別は2026-12-30 昼④で最新ルールへ統一</b>（モード固有の実測・モード別プロYouTube uN1票・BZ nゲート。詳細は下のモード別ルール）。</p>
@@ -4684,7 +4937,9 @@ function soloModel() {
       bz: normRange(r.bz.adj, POOL.bzs.lo, POOL.bzs.hi),
       gc: normRange(r.gc.adj, POOL.gc.lo, POOL.gc.hi)
     };
-    const LABEL = { bm: "BrawlMetrics top4率", bz: "BrawlZone ソロ勝率", gc: "Gamercraft ソロ勝率" };
+    const LABEL = { bm: "BrawlMetrics top4率", bz: "BrawlZone ソロ勝率", gc: "Gamercraft ソロ勝率", ax: "ソロ4軸(1on1/ブッシュ/生存/キャリー)" };
+    r.axes = soloAxesOf(r);
+    r.s.ax = r.axes.composite;
     r.parts = {}; r.scores = {};
     const ytE = ytSoloEntryOf(k);
     const ytSc = (ytE && ytE.score != null) ? ytFreshScore(ytE) : null;
@@ -4697,7 +4952,7 @@ function soloModel() {
       [["bi", w.bi], ["gw", w.gw]].forEach(pr => { const sc = r.s[pr[0]]; if (sc != null) { tw += pr[1]; acc += pr[1] * sc; } });
       const consensus = tw > 0 ? acc / tw : null;
       const crosses = [];
-      ["bm", "bz", "gc"].forEach(key => { if (w[key] > 0) crosses.push({ key: key, label: LABEL[key], score: r.s[key], w: w[key] * baseScale }); });
+      ["bm", "bz", "gc", "ax"].forEach(key => { if (w[key] > 0) crosses.push({ key: key, label: LABEL[key], score: r.s[key], w: w[key] * baseScale }); });
       const cross = consensus != null ? robustCross(consensus, crosses) : null;
       const ytClamped = (wYt > 0 && ytE) ? soloYtClamp(ytSc, consensus, ytU) : null;
       const cw = crosses.reduce((a, c) => a + (c.score != null ? c.w : 0), 0);
@@ -4756,8 +5011,9 @@ function soloChipTag(r, mode) {
   if (mode === "top4") return `BM top4 ${r.bm.adj.toFixed(1)}%／${bi}／${gw}`;
   const ytv = r.scores[mode].yt;
   const ytS = ytv ? `／最新YT ${Math.round(ytv.score)}点(${ytv.uN}人)` : "";
-  if (mode === "win") return `BZ ${r.bz.adj.toFixed(1)}%・GC ${r.gc.adj.toFixed(1)}%／${bi}／${gw}${ytS}`;
-  return `BIソロ ${r.bi ? r.bi.raw.toFixed(1) : "—"}（${r.bi ? r.bi.rank + "位" : "—"}）／${gw}／BM ${r.bm.adj.toFixed(1)}%${ytS}`;
+  const ax = r.axes ? `｜4軸 1on1:${r.axes.duel}/草:${r.axes.bush}/生存:${r.axes.surv}/自立:${r.axes.carry}` : "";
+  if (mode === "win") return `BZ ${r.bz.adj.toFixed(1)}%・GC ${r.gc.adj.toFixed(1)}%／${bi}／${gw}${ytS}${ax}`;
+  return `BIソロ ${r.bi ? r.bi.raw.toFixed(1) : "—"}（${r.bi ? r.bi.rank + "位" : "—"}）／${gw}／BM ${r.bm.adj.toFixed(1)}%${ytS}${ax}`;
 }
 function buildSoloTiers(mode) {
   const M = soloModel();
@@ -4872,7 +5128,7 @@ function renderSoloBuilds() {
         <div class="build-row"><span class="lbl">ギア</span><div class="gears-inline">${b.gears.map(gr => `<span class="gear-chip"><img src="${esc(gr.icon)}" alt="">${esc(gr.name)}</span>`).join("")}</div></div>
       </div>
       <div class="chips">${roleChipHtml(b.k)}${b.maps.map(m => `<span class="chip">🗺️ ${esc(m)}</span>`).join("")}</div>
-      ${bzLineHtml(b.k)}
+      ${r.axes ? `<div class="solo-axes" title="ソロ専用4軸（チーム戦指標ゼロ）"><div class="solo-ax"><b><span>1on1</span><span>${r.axes.duel}</span></b><i><u style="width:${r.axes.duel}%"></u></i></div><div class="solo-ax"><b><span>ブッシュ</span><span>${r.axes.bush}</span></b><i><u style="width:${r.axes.bush}%"></u></i></div><div class="solo-ax"><b><span>生存力</span><span>${r.axes.surv}</span></b><i><u style="width:${r.axes.surv}%"></u></i></div><div class="solo-ax"><b><span>キャリー</span><span>${r.axes.carry}</span></b><i><u style="width:${r.axes.carry}%"></u></i></div></div>` : ""}
       ${soloXrefHtml(r)}
       ${(counteredOf(b.k) || {}).hit ? `<div class="counter-line ctr-line"><b>🛡️ 対策されやすい（上位帯実測）</b> ${esc(counteredText(b.k))}</div>` : ""}
       ${x.take ? `<div class="take-line"><span class="take-tag">ピクルの見解</span>${esc(x.take)}</div>` : ""}
@@ -4913,9 +5169,10 @@ function soloMethodHtml() {
   const M = SOLO_META, W = SOLO_W, c = soloCoverage(), P = SRC_POOL.solo;
   return `    <h3>🧮 ソロバトロワ 自動計算の仕組み（2026-12-29 取得・全111体・BI＋GameWith中心／2026-12-30 昼③ YT統一）</h3>
     <p><strong>大方針：Brawl Insights ソロ（80M+・トロ帯重み）＋GameWith バトロイを主軸に、実測クロスは外れ値キャップ付き。</strong>使用率は直接の強さ加点として使わず（0%）、サンプル数 n としてベイズ補正のみに使います。</p>
-    <div class="formula-eq">総合 ＝ <span class="w">BIソロ × ${W.all.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.all.gw}%</span> ＋ <span class="w">BM top4率 × ${W.all.bm}%</span> ＋ <span class="w">BZ勝率 × ${W.all.bz}%</span> ＋ <span class="w">GC勝率 × ${W.all.gc}%</span></div>
-    <div class="formula-eq">top4安定 ＝ <span class="w">BIソロ × ${W.top4.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.top4.gw}%</span> ＋ <span class="w">BM top4率 × ${W.top4.bm}%</span> ＋ <span class="w">BZ勝率 × ${W.top4.bz}%</span> ＋ <span class="w">GC勝率 × ${W.top4.gc}%</span></div>
-    <div class="formula-eq">1位狙い ＝ <span class="w">BIソロ × ${W.win.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.win.gw}%</span> ＋ <span class="w">BZ勝率 × ${W.win.bz}%</span> ＋ <span class="w">GC勝率 × ${W.win.gc}%</span></div>
+    <div class="formula-eq">総合 ＝ <span class="w">BIソロ × ${W.all.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.all.gw}%</span> ＋ <span class="w">BM top4率 × ${W.all.bm}%</span> ＋ <span class="w">BZ勝率 × ${W.all.bz}%</span> ＋ <span class="w">GC勝率 × ${W.all.gc}%</span> ＋ <span class="w">ソロ4軸 × ${W.all.ax}%</span></div>
+    <div class="formula-eq">top4安定 ＝ <span class="w">BIソロ × ${W.top4.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.top4.gw}%</span> ＋ <span class="w">BM top4率 × ${W.top4.bm}%</span> ＋ <span class="w">BZ勝率 × ${W.top4.bz}%</span> ＋ <span class="w">GC勝率 × ${W.top4.gc}%</span> ＋ <span class="w">ソロ4軸 × ${W.top4.ax}%</span></div>
+    <div class="formula-eq">1位狙い ＝ <span class="w">BIソロ × ${W.win.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.win.gw}%</span> ＋ <span class="w">BZ勝率 × ${W.win.bz}%</span> ＋ <span class="w">GC勝率 × ${W.win.gc}%</span> ＋ <span class="w">BM top4 × ${W.win.bm}%</span> ＋ <span class="w">ソロ4軸 × ${W.win.ax}%</span></div>
+    <p>・<strong>ソロ専用4軸（チーム戦指標ゼロ）</strong>：<code>1on1性能</code>（BZ/GCソロ勝率）／<code>ブッシュ耐性</code>（役割・射程×生存力）／<code>生存力</code>（BM top4率・APT平均順位）／<code>キャリー力・味方依存の低さ</code>（自己完結役割×1on1×生存）。3v3のカウンター指標やチーム勝率は一切混入しません。</p>
     <p>・<strong>最新プロYouTube（直近14日：${esc(PRO_YT_LATEST.window)}・2026-12-30 昼③ メインと統一）</strong>：ソロは検証済み動画 <strong>${(PRO_YT_LATEST.videos || []).filter(v => v.scope === "solo").length}本</strong>（なる 12/26 TOP10・Nave 12/26 TOP5＋EX）の合意を、<strong>ユニーククリエイター人数 uN</strong>（同一クリエイターの複数動画は鮮度加重平均で1票にまとめ、本数の水増しなし）で<strong>5人以上=${soloYtWeight(5)}%／3〜4人=${soloYtWeight(3)}%／2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%／言及なし=0%</strong>で合成します（メインの ytWeight と同一。現在のソロ検証動画は2人＝2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%。言及なしは残りの重みを再正規化・ペナルティなし）。全ソロモード（総合/top4安定/1位狙い）とも同じ重みで、ソロ独自の外れ値キャップはBIソロ＋GWの合意から<strong>4人以上=±${soloYtCap(4)}点／2〜3人=±${soloYtCap(3)}点／1人=±${soloYtCap(1)}点</strong>（<code>soloYtCap(uN)</code>）を超える部分を切り捨て。カバーは <strong>${Object.keys(PRO_YT_LATEST.soloScores || {}).length}/111体</strong>。</p>
     <p>・<strong>外れ値キャップ</strong>：各クロス項目（BM/BZ/GC）は「BIソロ＋GWの合意」から<strong>±${OUTLIER.sub}点</strong>、合成クロスは<strong>±${OUTLIER.total}点</strong>を上限に丸めます（単一ソースの極端なズレを信頼しすぎない）。</p>
     <p>・<strong>🎯 ソロ 人気偏重・常時職人補正（2026-12-29 夜⑤・全111体共通の汎用統計式）</strong>：<code>pickS</code>＝ソロ使用率スコア（BrawlMetrics使用率%・BrawlZoneソロ使用率%・Gamercraft使用率% の順位パーセンタイル平均）、<code>wrS</code>＝ソロ実測勝率スコア（BrawlZoneソロ補正勝率・Gamercraftソロ勝率の正規化0–100の平均）、<code>cons</code>＝ソロ主軸（BIソロ順位パーセンタイル×45＋GWバトロイ点×25）÷70。<strong>📈 人気偏重</strong>＝<code>pickS ≥ ${BIAS.pop.pickSMin}・wrS ≤ ${BIAS.pop.measMax}・cons − wrS ≥ ${BIAS.pop.gapMin}・主軸の高い方 ≥ ${BIAS.pop.biHighMin}</code> → −${BIAS.pop.min}〜−${BIAS.pop.max}点／<strong>🎯 常時職人</strong>＝<code>pickS ≤ ${BIAS.art.pickSMax}・wrS ≥ ${BIAS.art.wrSMin}</code> → −${BIAS.art.min}〜−${BIAS.art.max}点（ソロYT n≥${BIAS.art.protectYtN}＋GWソロ ${BIAS.art.protectGw.join("/")}＋上位帯実測ありは半減・上限−${BIAS.art.protMax}点）。ゲート：BIソロ・GWバトロイあり＋BZソロ ${SOLO_BIAS.gate.minBzN}戦以上＋GC ${SOLO_BIAS.gate.minGcN}戦以上＋BM使用率あり（不足は判定保留=0）。ソロ3モード（総合・top4安定・1位狙い）の合算に同じ値を加算。該当：${soloBiasListText()}。各ソロビルドカードの「照合」下と詳細シートに表示。</p>
@@ -4953,8 +5210,8 @@ function mapYtList(key, slug) {
   const a = slug ? pk[slug] : null;
   return Array.isArray(a) ? a : [];
 }
-function mapStatsOf(key) {
-  if (MAP_SCORE_CACHE[key]) return MAP_SCORE_CACHE[key];
+function mapStatsOf(key, skipPrior) {
+  if (!skipPrior && MAP_SCORE_CACHE[key]) return MAP_SCORE_CACHE[key];
   const M = MAP_DATA.maps[key];
   if (!M || !M.rows) return null;
   const rows = M.rows, isR = M.scope === "ranked";
@@ -5042,32 +5299,72 @@ function mapStatsOf(key) {
     score = Math.max(anchor2 - MAP_W.total, Math.min(anchor2 + MAP_W.total, score));
     const biCal = calS.bi && calS.bi[s] != null ? calS.bi[s] : null;
     const gap = (biCal != null && statCon != null) ? biCal - statCon : null;
+    const terrain = MAP_TERRAIN[key] || "mix";
+    const tAdj = skipPrior ? 0 : terrainRoleAdj(terrain, s);
     const ms = { k: s, score: Math.round(score * 10) / 10, anchor: Math.round(anchor2 * 10) / 10,
       bi: r[0] != null && r[0] > 0 ? r[0] : null, biCal: biCal != null ? Math.round(biCal * 10) / 10 : null,
       statCon: statCon != null ? Math.round(statCon * 10) / 10 : null, gap: gap != null ? Math.round(gap * 10) / 10 : null,
       src: {}, raw: { btnEff: r[1], btnBattles: r[2], navWin: r[3], navUse: r[4], spAdj: r[5], spGames: r[6], bzAdj: r[7], bzBattles: r[8], bzDelta: r[9], bzRank: r[10], bpWin: r[11], bpPick: r[12], bmWin: r[13], bmUse: r[14] },
-      missing: missing, tw: wsum, yt: ytList, ytUsed: ytUsed, role: "", gapWhy: "" };
+      missing: missing, tw: wsum, yt: ytList, ytUsed: ytUsed, role: "", gapWhy: "", terrain: terrain, tAdj: tAdj, priorBlend: 0, priorSrc: "" };
     ["bi", "btn", "nav", "sp", "bp", "bm"].forEach(k => { if (calS[k] && calS[k][s] != null) ms.src[k] = Math.round(calS[k][s] * 10) / 10; });
     byK[s] = ms;
   }
-  // rank + role (先手安心 / 後出し特化) + divergence reason
+  // 2026-12-30 v2: 少数サンプルマップは地形タイプ平均へベイズ統合 + 役割×地形の相性補正(±4点)
+  const terrain = MAP_TERRAIN[key] || "mix";
+  const isLowSample = ((M.gamesSp || 0) < MAP_LOW_SP) || ((M.gamesBtn || 0) < MAP_LOW_BTN);
+  let priorUsed = false, priorSrcLabel = "";
+  if (!skipPrior) {
+    let priorObj = null;
+    if (isLowSample) {
+      priorObj = mapTerrainPrior(terrain, M.mode);
+      if (priorObj) { priorUsed = true; priorSrcLabel = priorObj.src; }
+    }
+    const nEff = Math.max(0, Math.min(M.gamesSp || 0, M.gamesBtn || 0));
+    const keepW = priorUsed ? (nEff / (nEff + MAP_PRIOR_M)) : 1.0;
+    Object.keys(byK).forEach(s => {
+      const m = byK[s]; if (!m || m.score == null) return;
+      let sc = m.score;
+      if (priorObj && priorObj.map[s] != null) {
+        sc = sc * keepW + priorObj.map[s] * (1 - keepW);
+        m.priorBlend = Math.round((1 - keepW) * 100);
+        m.priorSrc = priorObj.src;
+      }
+      sc = clamp(sc + (m.tAdj || 0), 2, 99);
+      m.score = Math.round(sc * 10) / 10;
+    });
+  }
+  // rank + role (先手ピック向き / 後出し専用) across ALL 33 maps (incl. rotation)
   const order = Object.keys(byK).filter(s => byK[s].score != null).sort((a, b) => byK[b].score - byK[a].score || (a < b ? -1 : 1));
   order.forEach((s, i) => { byK[s].rank = i + 1; });
+  // Build pick/win proxies for rotation maps when nav is absent
+  const bpPickRaw = {}, bpWinRaw = {};
+  let bpWinSum = 0, bpWinN = 0;
+  order.forEach(s => {
+    const rw = byK[s].raw;
+    if (rw.bpPick != null) bpPickRaw[s] = rw.bpPick;
+    if (rw.bpWin != null) { bpWinRaw[s] = rw.bpWin; bpWinSum += rw.bpWin; bpWinN++; }
+  });
+  const bpPickPct = mPct(bpPickRaw), bpWinMean = bpWinN ? bpWinSum / bpWinN : null;
+  let cFirst = 0, cLast = 0;
   try {
     order.forEach(s => {
       const m = byK[s];
       if (navMean != null && m.raw.navWin != null && m.raw.navUse != null && navPickPct[s] != null) {
         const dWin = m.raw.navWin - navMean, pp = navPickPct[s];
-        if (pp >= 92 && m.rank <= 12 && dWin >= 1.5) m.role = "先手安心";
-        else if (pp <= 40 && m.rank <= 25 && (dWin >= 2.0 || (m.raw.bzRank != null && m.raw.bzRank <= 5 && m.raw.bzDelta != null && m.raw.bzDelta >= 1.5))) m.role = "後出し特化";
+        if (pp >= 80 && m.rank <= 18 && dWin >= 0.8) { m.role = "先手ピック向き"; cFirst++; }
+        else if (pp <= 45 && m.rank <= 30 && (dWin >= 1.5 || (m.raw.bzRank != null && m.raw.bzRank <= 5 && m.raw.bzDelta != null && m.raw.bzDelta >= 1.5))) { m.role = "後出し専用"; cLast++; }
+      } else if (bpWinMean != null && m.raw.bpWin != null && bpPickPct[s] != null) {
+        const dWin = m.raw.bpWin - bpWinMean, pp = bpPickPct[s];
+        if (pp >= 80 && m.rank <= 18 && dWin >= 0.8) { m.role = "先手ピック向き"; cFirst++; }
+        else if (pp <= 45 && m.rank <= 30 && dWin >= 1.5) { m.role = "後出し専用"; cLast++; }
       }
       if (m.gap != null && Math.abs(m.gap) >= MAP_W.gapTh) {
         m.gapWhy = m.gap < 0 ? ("BIは低め（" + m.biCal + "）だが実測・直近統計は上位（" + m.statCon + "）") : ("BIは人気・MVP込みで高め（" + m.biCal + "）だが実測勝率は平均並み（" + m.statCon + "）");
       }
     });
   } catch (e) {}
-  byK._meta = { navMean: navMean, navPickPct: navPickPct, isRanked: isR };
-  MAP_SCORE_CACHE[key] = byK;
+  byK._meta = { navMean: navMean, navPickPct: navPickPct, isRanked: isR, terrain: terrain, isLowSample: isLowSample, priorUsed: priorUsed, priorSrc: priorSrcLabel, firstCount: cFirst, lastCount: cLast };
+  if (!skipPrior) MAP_SCORE_CACHE[key] = byK;
   return byK;
 }
 function mapRankedList(key) {
@@ -5275,7 +5572,7 @@ function mapFormulaHtml() {
     + (isR ? `④ <code>BrawlZone 14d</code>（TOP10のみ）を合意から±${MAP_W.sub}点にキャップして<strong>${Math.round(MAP_W.cross * 100)}%</strong>で合成 → 最終値は合意から<strong>±${MAP_W.total}点</strong>上限。<br>` : `④ BI（ランク戦プールのみ）・BZ（サンプル不足）は対象外のため欠けとして重み再正規化。最終値は合意から<strong>±${MAP_W.total}点</strong>上限。<br>`)
     + `⑤ <strong>プロYouTubeマップ別</strong>（直近14日・検証済みのみ・現在0件）：1本=6%／2本以上=10%で上乗せ・キャップ±10/±14点。0件の日は不発。<br>`
     + `⑥ <strong>使用率は加点に使わず参考表示のみ</strong>。ルビー・レイ等の未掲載は null（未取得）として重みを再正規化。<br>`
-    + `<strong>🏷 バッジの意味</strong>：<code>先手安心</code>＝このマップで pick上位8%以内・勝率がマップ平均+1.5%以上・上位12位以内（初手で取りやすい安定枠）／<code>後出し特化</code>＝pick下位40%以下なのに勝率+2.0%以上またはBZ14d TOP5（vs usual +1.5以上）・上位25位以内（刺さり枠）／<code>⚠ 乖離</code>＝BI校正値と実測系合意（BTN・ブロナビ・BS PICK・Brawl Planet）の差が±${MAP_W.gapTh}点以上。<br>`
+    + `<strong>🏷 マップv3機能</strong>：全33マップに<code>地形タイプ</code>（壁多め/ブッシュ/開け/バランス）を設定。少数サンプルマップ（SP&lt;20万戦 または BTN&lt;50万戦）は同地形タイプ（優先:同地形×同モード）の平均スコアへ <code>n/(n+300,000)</code> でベイズ統合。さらに<code>役割×射程×地形</code>の相性補正（最大±4.0点）を反映。全33マップ（ローテ含む）で<code>先手ピック向き</code>（採用上位20%・勝率+0.8%・上位18位）と<code>後出し専用</code>（採用下位45%・勝率+1.5%・上位30位）を分離表示します。<br>`
     + `※ データ：Brawl Insights（12/28更新・30日）／Brawl Time Ninja（" + MAP_SRC_META.btnTo + "生成・" + MAP_SRC_META.btnFrom + "〜" + MAP_SRC_META.btnTo + "）／ブロナビ（" + MAP_SRC_META.navUpdated + "・エリートI+ " + MAP_SRC_META.navPeriod + "）／BS PICK（${esc(M.spDate || MAP_SRC_META.spFallback)}更新・24h）／Brawl Planet（" + MAP_SRC_META.bpFetched + "・毎時更新）${isR ? "／BrawlZone（12/28・14日・TOP10）" : "／BrawlMetrics（" + MAP_SRC_META.bmUpdated + "）"}。</div>`;
 }
 function mapSourcesHtml() {
@@ -5339,8 +5636,9 @@ function mapCrossHtml(r) {
 function mapBadgesHtml(m, ctx) {
   const cls = ctx === "t" ? "tag" : "chip";
   const out = [];
-  if (m.role === "先手安心") out.push('<span class="' + cls + ' role1" title="pick上位8%以内・勝率がマップ平均+1.5%以上・上位12位以内">先手安心</span>');
-  if (m.role === "後出し特化") out.push('<span class="' + cls + ' role2" title="pick下位40%以下・勝率+2.0%以上 or BZ14d TOP5(+1.5以上)・上位25位以内">後出し特化</span>');
+  if (m.role === "先手ピック向き") out.push('<span class="' + cls + ' role1" title="採用上位20%・勝率+0.8%以上・上位18位以内（初手でも崩れにくい安定枠）">先手ピック向き</span>');
+  if (m.role === "後出し専用") out.push('<span class="' + cls + ' role2" title="採用下位45%以下なのに勝率+1.5%以上（またはBZ14d TOP5）・上位30位以内（刺さり特化）">後出し専用</span>');
+  if (m.tAdj) out.push('<span class="' + cls + ' terrain" title="役割×地形相性補正（' + esc(MAP_TERRAIN_JP[m.terrain] || "バランス") + '）">' + (m.tAdj > 0 ? "地形+" : "地形") + m.tAdj + '</span>');
   if (m.gapWhy) out.push('<span class="' + cls + ' divg" title="' + esc(m.gapWhy) + '">⚠ 乖離</span>');
   return out.join("");
 }
@@ -5369,7 +5667,7 @@ function renderMapView() {
     + `<div class="mv-games">📊 実測: ${esc(mapSourcesShort(M))}</div>`
     + `<div class="mv-games">${mapPeriodsHtml(M)}</div>`
     + mapYtHeaderHtml(currentMap)
-    + `<div class="mv-src">🧮 マップ別スコア v2 = ${M.scope === "ranked" ? "合意(BI30%＋BTN28%＋ブロナビ10%＋SP16%＋BP16%・各±" + MAP_W.sub + "上限)＋BZ14dクロス" + Math.round(MAP_W.cross * 100) + "%" : "合意(BTN22%＋SP18%＋BP30%＋BM30%・各±" + MAP_W.sub + "上限)"} → ±${MAP_W.total}上限｜${M.scope === "ranked" ? "ガチバトル(ランク戦)基準" : "トロフィー戦基準"}・帯スイッチは「すべて」表示のみ</div>`
+    + (() => { const mm = (mapStatsOf(currentMap) || {})._meta || {}; const tjp = MAP_TERRAIN_JP[mm.terrain || MAP_TERRAIN[currentMap] || "mix"]; return `<div class="mv-src">🧱 地形：<b>${esc(tjp)}</b>｜先手ピック向き <b>${mm.firstCount || 0}体</b>・後出し専用 <b>${mm.lastCount || 0}体</b>${mm.priorUsed ? `｜📉 少数サンプル補完中（${esc(mm.priorSrc)}平均ベース統合）` : ""}<br>🧮 マップ別スコア v3 = ${M.scope === "ranked" ? "合意(BI30%＋BTN28%＋ブロナビ10%＋SP16%＋BP16%・各±" + MAP_W.sub + "上限)＋BZ14dクロス" + Math.round(MAP_W.cross * 100) + "%" : "合意(BTN22%＋SP18%＋BP30%＋BM30%・各±" + MAP_W.sub + "上限)"} ＋ 役割×地形相性補正(±4点)</div>`; })()
     + `</div></div>`
     + mapBanHtml(currentMap)
     + `<div class="mv-top3">${top3}</div>`;
