@@ -5973,7 +5973,7 @@ function renderSoloToday() {
   const upSolo = S.upcoming && S.upcoming.jp ? S.upcoming : null;
   if (body && upSolo) {
     const upImg = upSolo.img || ("assets/maps/" + (upSolo.id || "") + ".webp");
-    body.innerHTML += `<div class="mv-sub" style="margin-top:8px;display:flex;align-items:center;gap:8px"><img src="${esc(upImg)}" alt="${esc(upSolo.jp)}のマップ画像" width="38" height="38" style="border-radius:6px;object-fit:cover" loading="lazy"><span>次のソロ予定${upSolo.predicted ? "（予測）" : ""}: <b>${esc(upSolo.jp)}</b>（${esc(upSolo.en || "")}） ${esc(upSolo.startJst || fmtTimeJst(upSolo.startUtc))}〜${esc(upSolo.endJst || fmtTimeJst(upSolo.endUtc))} JST（マップ別ソロ統計は取得後に反映）</span></div>`;
+    body.innerHTML += `<div class="mv-sub" style="margin-top:8px;display:flex;align-items:center;gap:8px"><img src="${esc(upImg)}" alt="${esc(upSolo.jp)}のマップ画像" width="38" height="38" style="border-radius:6px;object-fit:cover" loading="lazy"><span>次のソロ予定${upSolo.predicted ? "（予測）" : ""}: <b>${esc(upSolo.jp)}</b>（${esc(upSolo.en || "")}） ${esc(upSolo.startJst || fmtTimeJst(upSolo.startUtc))}〜${esc(upSolo.endJst || fmtTimeJst(upSolo.endUtc))} JST（切替後もBrawl Planetの参考111体表を閲覧可・集計窓不明）</span></div>`;
   }
   const note = document.getElementById("soloTodayNote");
   if (note) note.innerHTML = "現在のマップは「" + esc(S.jp || "") + "」です。順位はマップ固有の実測ではなく、ソロ全体の過去データ（BTN 12/1〜12/29・Brawl Planet 12/30 04:5x・BrawlMetrics 12/16）による参考です。終了時刻（JST）を越えると更新待ち表示に切り替わり、自動での次マップ統計切替には未対応です（次予定は予測表記）。";
