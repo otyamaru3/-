@@ -5883,7 +5883,7 @@ function renderSoloToday() {
       + `<div class="st-info"><div class="mv-title">${ttl} ${live ? '<span class="mv-badge today">今日</span>' : '<span class="mv-badge">終了</span>'}</div>`
       + `<div class="mv-sub">ソロ バトルロイヤル・トロフィー通常ローテ</div>`
       + `<div class="st-big">⏳ ${esc(leftTxt)}</div>`
-      + `<div class="mv-games">📊 今日のソロマップ実測 上位${rows.length}体（勝率%・TOP4%・平均順位・合成点）</div>`
+      + `<div class="mv-games">📊 ソロ全体の参考 上位${rows.length}体（マップ固有の統計は未取得）</div>`
       + `<div class="mv-games">出典: ${esc(S.source || "")}</div></div></div>`;
     const list = rows.map((r, i) => {
       const nm = jpOf(r.k);
@@ -5901,7 +5901,7 @@ function renderSoloToday() {
     body.innerHTML += `<div class="mv-sub" style="margin-top:8px;display:flex;align-items:center;gap:8px"><img src="${esc(upImg)}" alt="${esc(upSolo.jp)}のマップ画像" width="38" height="38" style="border-radius:6px;object-fit:cover" loading="lazy"><span>次のソロ予定${upSolo.predicted ? "（予測）" : ""}: <b>${esc(upSolo.jp)}</b>（${esc(upSolo.en || "")}） ${esc(upSolo.startJst || fmtTimeJst(upSolo.startUtc))}〜${esc(upSolo.endJst || fmtTimeJst(upSolo.endUtc))} JST（マップ別ソロ統計は取得後に反映）</span></div>`;
   }
   const note = document.getElementById("soloTodayNote");
-  if (note) note.innerHTML = "今日のソロマップ「" + esc(S.jp || "") + "」を3ソース（BTNソロ 12/1〜12/29・Brawl Planet 12/30 04:5x・BrawlMetrics Dec 16）でクロス照合した参考カードです。終了時刻（JST）を越えると更新待ち表示に切り替わり、自動での次マップ統計切替には未対応です（次予定は予測表記）。";
+  if (note) note.innerHTML = "現在のマップは「" + esc(S.jp || "") + "」です。順位はマップ固有の実測ではなく、ソロ全体の過去データ（BTN 12/1〜12/29・Brawl Planet 12/30 04:5x・BrawlMetrics 12/16）による参考です。終了時刻（JST）を越えると更新待ち表示に切り替わり、自動での次マップ統計切替には未対応です（次予定は予測表記）。";
 }
 function renderMapBar() {
   const wrap = document.getElementById("mapWrap");
@@ -5967,7 +5967,7 @@ function mapSourcesHtml() {
     + `<p><strong>急上昇ジャンプ自動検知・検証</strong>：総合→モード別（+18位以上または+12点以上）およびモード別→マップ別（+15位以上または+8.5点以上）の急上昇を毎回自動スキャンし、標本数・採用/BAN突出・複数ソース一致・24h勝率整合を満たすものは検証済として残し、根拠不足はノイズ抑制します。</p>`
     + `<p><strong>📺 YouTubeマップ解説（任意の上乗せ枠）</strong>：全マップ必須にはせず、最新検証動画があるマップ（${Object.keys(MAP_YT.picks || {}).length}マップ）だけ上乗せ（+3.0/+4.5点）します。調整前リセットと高速鮮度減衰は継続適用。</p>`
     + `<p><strong>🗓 今日のマップ（トロフィー通常ローテ）</strong>：開催中 ${esc(slotsTxt || "—")}（ローテ/予定${nt}マップも固定プールと同じv4方式。旧30日トロフィー統計不使用、HQマップ未計測時はモード土台＋地形のみの暫定推定）。</p>`
-    + `<p><strong>🗓 今日のソロマップ（${esc((S && S.jp) || "—")}）</strong>：BTNソロ30d（12/1〜12/29）＋Brawl Planet ソロ（12/30 04:5x）＋BrawlMetrics ソロ（Dec 16, 2026）の3ソース照合。</p>` + extraSourcesHtml();
+    + `<p><strong>🗓 今日のソロマップ（${esc((S && S.jp) || "—")}）</strong>：マップ固有のソロ統計は未取得。順位はソロ全体の過去データ：BTN 12/1〜12/29・Brawl Planet 12/30 04:5x・BrawlMetrics 12/16による参考。</p>` + extraSourcesHtml();
 }
 function mapStatLine(r) {
   const m = r.ms || {}, raw = m.raw || {};
@@ -7037,7 +7037,7 @@ function extraSourcesHtml() {
   + `<p><strong>⏳ 高速鮮度減衰・調整後リセット・📐 パーセンタイル正規化（2026-12-30 v3）</strong>：プロYouTubeは平常時 <code>0.5^(日数/7)</code>（28日超除外）、大規模調整後21日間は <code>0.5^(日数/3.5)</code>（21日超除外）を full-tier 票含む全経路で適用。大規模調整前は0%リセット（大会WF2026含む）・個別小調整前(同日含)は×0.10。調整直後は30d/14d/7d統計も経過比率で自動縮小し直近データへ素早く切り替えます。動画Tier表は固定ラベルをやめ、全行の人数・並びから順位パーセンタイルで採点（新キャラ追加時も同じ）。統計クロスは直近ウィンドウ（BS PICK 24h・BZ 7日）をやや厚く（SP 3→5・BZ 5→6・HQ 4→3）。</p>`
   + `<p><strong>🧪 調整後の実力寄り補正（2026-12-29 夜②）</strong>：直近指数（BZ7日35%＋BS PICK 24h35%＋最新YT鮮度減衰30%・順位パーセンタイル）− 30日アンカー（BIガチ70%＋BIマルチ30%）の差 |Δ|≥${RECENT_ADJ.th} で ±${RECENT_ADJ.min}〜${RECENT_ADJ.max}点の補正（ガチ勢のみ）＋根拠1行。全111体を毎回スキャンし、12/26 #BPAssemble 予告（未実装）は本体スコアに混ぜません。</p>`
   + `<p><strong>⚖️ 常時自動補正・⚖️ 2キャラVS比較・🎲 今日のおすすめピック（2026-12-29 夜③）</strong>：🎯 常時職人補正（使用率スコア≤${BIAS.art.pickSMax}×勝率スコア≥${BIAS.art.wrSMin}の上振れを−${BIAS.art.min}〜−${BIAS.art.max}点・プロ公認は緩和）／📈 人気偏重補正（高使用率×実測勝率中位以下×BI主軸が実力以上 → −${BIAS.pop.min}〜−${BIAS.pop.max}点）／🚫 感情BAN補正（BAN順位が実力より+${BIAS.ban.gapMin}以上高い過剰BAN → −${BIAS.ban.min}〜−${BIAS.ban.max}点）を全111体共通の統計式で常時適用します。データ不足のキャラは判定保留（0点）。該当キャラと点数は🧮スコア式・各キャラ詳細シートに表示。VS比較は総合・ガチ勢・ソロ・6モード別・BAN率・実測の直接対面（上位帯 Brawl Meta／全ランク BrawlZone）・苦手・ビルド・調整リスク・自動補正を2カラム表示。今日のおすすめは開催中マップ×Lv11（0体なら全111体）から上位8体の重み付き抽選で1〜3体。いずれも実測値そのまで創作なし。</p>`
-  + `<p><strong>🏆 ソロ「今日のマップ」画像・勝率（2026-12-29 夜②）</strong>：今日のソロマップ（${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.jp) || "—")}）の公式マップ画像（assets/maps/${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.id) || "")}.webp）と、実測勝率上位10体（BTNソロ トロフィー30d 勝率%・BrawlMetrics TOP4%・Brawl Planet 平均順位・合成点・JST終了時刻）を大きく表示します。データキーは <code>MAP_DATA.active.solo</code>（毎朝の自動更新・🗺️今日のマップ1時間更新と同一構造）。</p>`
+  + `<p><strong>🏆 ソロ「今日のマップ」画像・勝率（2026-12-29 夜②）</strong>：今日のソロマップ（${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.jp) || "—")}）の公式マップ画像（assets/maps/${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.id) || "")}.webp）と、ソロ全体の参考上位10体（BTNソロ トロフィー30d 勝率%・BrawlMetrics TOP4%・Brawl Planet 平均順位・合成点・JST終了時刻。マップ固有の実測は未取得）を大きく表示します。データキーは <code>MAP_DATA.active.solo</code>（毎朝の自動更新・🗺️今日のマップ1時間更新と同一構造）。</p>`
 }
 
 
