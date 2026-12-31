@@ -5088,18 +5088,17 @@ const MAP_DATA = {"updated_at":"2026-12-31","season":52,"slugs":["thunder_frogs"
 (function applyVerifiedRotationRefresh(){
   const A = MAP_DATA.active;
   A.dateJst = "2026-12-31";
-  A.fetchedJst = "2026-12-31 09:15";
-  A.source = "Brawlify（/ja/events・/ja/maps・v70.892.1地形）／BrawlSignal／Brawl HQ／Brawl Time Ninja／BrawlHub GG／DraftMeta／BrawlZone の7ソース照合（2026-12-31 09:10〜09:15 JST）";
-  A.othersNote = "賞金稼ぎ枠（Slot #15）は「吸熱反応」が12/31 01:00 JST終了→現在デュエル「ビックリ洞窟」（Jumpscare Lair / 15001212・12/31 01:00〜1/1 01:00 JST）開催中。ホットゾーン枠（Slot #4）は「アンダーハーバー」が12/31 03:00 JST終了→現在強奪「プリントストリーム」（15001384・12/31 03:00〜1/1 03:00 JST）開催中。次回候補は賞金稼ぎ「錬金術」（1/1 01:00頃予定）・ホットゾーン「フレームワーク」（1/1 03:00頃予定・BrawlifyはUp next未掲載）。";
+  A.fetchedJst = "2026-12-31 11:06";
+  A.source = "2026-12-31 11:06 JST再照合：BrawlSignal（02:06 UTC・Jungle Topライブ）＋BrawlHub GG（Knockout Slot #6 Current: Jungle Top）一致。Brawl Time Ninja／BrawlZoneはThink Ahead、Brawl HQはThink Ahead・残り0分のまま（11時切替反映待ち）。Brawlify EventsはActive/Coming Up空欄で照合不能。";
+  A.othersNote = "賞金稼ぎSlot #15は現在デュエル「ビックリ洞窟」（Jumpscare Lair / 15001212・12/31 01:00〜1/1 01:00 JST）。次の賞金稼ぎ「錬金術」（15001336・1/1 01:00）はBrawlSignal／BrawlHub／BTN一致の予測。Hot Zone Slot #4は現在強奪「プリントストリーム」（15001384・12/31 03:00〜1/1 03:00 JST）。次の「フレームワーク」（15001381・1/1 03:00）も同3ソース一致の予測。ソロは「スターフルーツ超新星」開催中・次の「真実」は予測のまま。Brawlify Eventsはローテ欄が空欄、BrawlZoneのLive nowはこれらの特殊枠を掲載せず。";
   A.slots = [
     {mode:"brawl_ball",key:"brawl_ball:pinball_dreams",jp:"ピンボールドリーム",en:"Pinball Dreams",id:"15000118",img:"assets/maps/15000118.webp",startUtc:"2026-12-30T08:00:00.000Z",endUtc:"2026-12-31T08:00:00.000Z",startJst:"12/30 17:00",endJst:"12/31 17:00"},
     {mode:"gem_grab",key:"gem_grab:dungeon_train",jp:"ダンジョン列車",en:"Dungeon Train",id:"15001332",img:"assets/maps/15001332.webp",startUtc:"2026-12-31T00:00:00.000Z",endUtc:"2027-01-01T00:00:00.000Z",startJst:"12/31 09:00",endJst:"1/1 09:00"},
     {mode:"heist",key:"heist:printstream",jp:"プリントストリーム",en:"Printstream",id:"15001384",img:"assets/maps/15001384.webp",startUtc:"2026-12-30T18:00:00.000Z",endUtc:"2026-12-31T18:00:00.000Z",startJst:"12/31 03:00",endJst:"1/1 03:00"},
-    {mode:"knockout",key:"knockout:think_ahead",jp:"先読み街道",en:"Think Ahead",id:"15001058",img:"assets/maps/15001058.webp",startUtc:"2026-12-30T02:00:00.000Z",endUtc:"2026-12-31T02:00:00.000Z",startJst:"12/30 11:00",endJst:"12/31 11:00"}
+    {mode:"knockout",key:"knockout:jungle_top",jp:"ジャングルトップ",en:"Jungle Top",id:"15001276",img:"assets/maps/15001276.webp",startUtc:"2026-12-31T02:00:00.000Z",endUtc:"2027-01-01T02:00:00.000Z",startJst:"12/31 11:00",endJst:"1/1 11:00"}
   ];
   A.upcoming = [
-    {mode:"knockout",key:"knockout:jungle_top",jp:"ジャングルトップ",en:"Jungle Top",id:"15001276",img:"assets/maps/15001276.webp",startUtc:"2026-12-31T02:00:00.000Z",endUtc:"2027-01-01T02:00:00.000Z",startJst:"12/31 11:00",endJst:"1/1 11:00",predicted:true,sourceNote:"Brawlify Up next#1・BTN・DraftMeta Next・BrawlHub Very likely（BrawlSignalは未発表）"},
-    {mode:"brawl_ball",key:"brawl_ball:pinhole_punt",jp:"狭き門",en:"Pinhole Punt",id:"15000026",img:"assets/maps/15000026.webp",startUtc:"2026-12-31T08:00:00.000Z",endUtc:"2027-01-01T08:00:00.000Z",startJst:"12/31 17:00",endJst:"1/1 17:00",predicted:true,sourceNote:"Brawlify 予想3・BrawlSignal Predicted・BrawlHub Very likely"},
+      {mode:"brawl_ball",key:"brawl_ball:pinhole_punt",jp:"狭き門",en:"Pinhole Punt",id:"15000026",img:"assets/maps/15000026.webp",startUtc:"2026-12-31T08:00:00.000Z",endUtc:"2027-01-01T08:00:00.000Z",startJst:"12/31 17:00",endJst:"1/1 17:00",predicted:true,sourceNote:"Brawlify 予想3・BrawlSignal Predicted・BrawlHub Very likely"},
     {mode:"bounty",key:"bounty:alchemy",jp:"錬金術",en:"Alchemy",id:"15001336",img:"assets/maps/15001336.webp",startUtc:"2026-12-31T16:00:00.000Z",endUtc:"2027-01-01T16:00:00.000Z",startJst:"1/1 01:00",endJst:"1/2 01:00",predicted:true,sourceNote:"Brawlify デュエル枠Up next#1・BrawlSignal Predicted・BrawlHub Very likely・BTN/DraftMeta Next"},
     {mode:"hot_zone",key:"hot_zone:framework",jp:"フレームワーク",en:"Framework",id:"15001381",img:"assets/maps/15001381.webp",startUtc:"2026-12-31T18:00:00.000Z",endUtc:"2027-01-01T18:00:00.000Z",startJst:"1/1 03:00",endJst:"1/2 03:00",predicted:true,sourceNote:"BrawlSignal Predicted・BrawlHub Very likely・BTN/DraftMeta Next（BrawlifyはUp next未掲載）"},
     {mode:"gem_grab",key:"gem_grab:gem_fort",jp:"エメラルドの要塞",en:"Gem Fort",id:"15000010",img:"assets/maps/15000010.webp",startUtc:"2027-01-01T00:00:00.000Z",endUtc:"2027-01-02T00:00:00.000Z",startJst:"1/1 09:00",endJst:"1/2 09:00",predicted:true,sourceNote:"Brawlify Up next#1・BrawlSignal Predicted・BTN Next"}
@@ -5107,7 +5106,7 @@ const MAP_DATA = {"updated_at":"2026-12-31","season":52,"slugs":["thunder_frogs"
   A.solo = {...A.solo,
     jp:"スターフルーツ超新星",en:"Starfruit Supernova",id:"15001216",img:"assets/maps/15001216.webp",
     startUtc:"2026-12-30T20:00:00.000Z",endUtc:"2026-12-31T20:00:00.000Z",startJst:"12/31 05:00",endJst:"1/1 05:00",
-    rotationSource:"Brawlify・BrawlSignal・Brawl HQ・BrawlHub GG・BTN・DraftMeta・BrawlZone の7ソース一致確定（12/31 09:15 JST照合）",
+    rotationSource:"BrawlSignal・Brawl HQ・BrawlHub GG・BTN・BrawlZone の5ソース一致（12/31 11:06 JST照合。Brawlify Eventsはローテ欄空欄）",
     upcoming:{jp:"真実",en:"Truth",id:"15001087",img:"assets/maps/15001087.webp",startUtc:"2026-12-31T20:00:00.000Z",endUtc:"2027-01-01T20:00:00.000Z",startJst:"1/1 05:00",endJst:"1/2 05:00",startApproximate:true,endApproximate:true,predicted:true,rotationSourceUrl:"https://brawlify.com/ja/events",terrainSourceUrl:"https://brawlify.com/maps/15001087",terrainNote:"公式v70.892.1 地形分類を solo:15001087 へ登録済（開地67.3%・草11.6%・破壊壁17.0%・水4.2% → バランス/mix）。公式JP名は「真実」（複数日本語ソース一致、旧表記「トゥルース」から修正）。終了時刻は24時間目安推定。"}
   };
 })();
