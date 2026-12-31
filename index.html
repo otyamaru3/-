@@ -826,7 +826,7 @@ table.solo-ms td:nth-child(2) { font-weight: 800; }
 
 /* ④ 1段クイックツールバー（5ピル均等割り・折り返しなし・高さ44px以上・active明確） */
 .qt-wrap { margin: 0 0 10px; min-width: 0; scroll-margin-top: 8px; }
-.qt-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px; background: var(--surface); border: 2px solid var(--line); border-radius: 15px; box-shadow: var(--shadow-card); }
+.qt-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 4px; background: var(--surface); border: 2px solid var(--line); border-radius: 15px; box-shadow: var(--shadow-card); }
 .qt-pill { min-height: 50px; min-width: 0; padding: 4px 1px 3px; border-radius: 11px; border: 2px solid transparent; background: transparent; color: var(--muted); font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; white-space: nowrap; transition: transform .08s ease, background .15s ease, color .15s ease, border-color .15s ease; }
 .qt-pill .qt-i { font-size: 15px; line-height: 1; }
 .qt-pill .qt-t { font-size: 10.5px; font-weight: 900; letter-spacing: 0.01em; }
@@ -835,7 +835,8 @@ table.solo-ms td:nth-child(2) { font-weight: 800; }
 .qt-pill.qt-dice { color: #FFE2A0; }
 .qt-pill.qt-dice.active { background: linear-gradient(180deg, #FFD859, #FF9E2C); border-color: var(--gold); color: #1A140A; box-shadow: 0 3px 10px rgba(255, 158, 44, 0.28); }
 @media (max-width: 380px) { .qt-pill .qt-t { font-size: 10px; } .qt-pill .qt-i { font-size: 14px; } }
-@media (max-width: 360px) { .qt-pill .qt-t { font-size: 9px; letter-spacing: 0; } .qt-pill .qt-i { font-size: 13px; } }
+@media (max-width: 380px) { .qt-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qt-pill { min-height: 44px; } }
+@media (max-width: 360px) { .qt-pill .qt-t { font-size: 9.5px; letter-spacing: 0; } .qt-pill .qt-i { font-size: 13px; } }
 .qt-panel { margin-top: 7px; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-card); }
 .qt-panel[hidden] { display: none; }
 .qt-panel > summary.qt-ph { list-style: none; cursor: pointer; min-height: 46px; padding: 7px 10px; display: flex; align-items: center; gap: 7px; background: var(--surface2); }
@@ -1115,6 +1116,32 @@ body[data-tab="solo"] .only-meta { display: none; }
 .sa-st.excluded { background: rgba(220,38,38,.28); color: #fca5a5; }
 .bz-rk-meta { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
 .sm-bp-trap { background: rgba(154,52,18,.32); border: 1px solid rgba(251,146,60,.42); border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 11px; color: #fed7aa; line-height: 1.45; }
+.jmark.prov { background: rgba(14,165,233,.28); color: #7dd3fc; border: 1px solid rgba(56,189,248,.42); font-size: 9px; font-weight: 900; padding: 0 4px; border-radius: 4px; margin-left: 2px; }
+.tm-badge.hc { background: rgba(168,85,247,.26); color: #e9d5ff; border: 1px solid rgba(192,132,252,.45); }
+.hc-strip { margin: 8px 0 10px; padding: 9px 11px; border-radius: 12px; background: rgba(88,28,135,.22); border: 1px solid rgba(192,132,252,.36); font-size: 11.5px; color: #f3e8ff; line-height: 1.5; }
+.hc-strip strong { color: #e9d5ff; }
+.hc-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.hc-item { display: inline-flex; flex-direction: column; gap: 2px; border: 1px solid rgba(192,132,252,.34); background: rgba(15,23,42,.66); color: #f1f5f9; border-radius: 10px; padding: 6px 8px; cursor: pointer; font-family: inherit; text-align: left; }
+.hc-item:hover { border-color: #c084fc; background: rgba(59,7,100,.42); }
+.hc-item .hc-top { display: flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; }
+.hc-item .hc-sub { font-size: 10px; color: #d8b4fe; line-height: 1.35; }
+.split-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.split-card { border: 1px solid rgba(148,163,184,.24); background: rgba(15,23,42,.62); border-radius: 11px; padding: 8px 10px; margin-bottom: 7px; }
+.split-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; font-weight: 800; color: #f8fafc; cursor: pointer; }
+.split-diff { margin-left: auto; font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 999px; }
+.split-diff.jp { background: rgba(244,63,94,.24); color: #fda4af; border: 1px solid rgba(251,113,133,.38); }
+.split-diff.ov { background: rgba(14,165,233,.24); color: #7dd3fc; border: 1px solid rgba(56,189,248,.38); }
+.split-diff.stat { background: rgba(245,158,11,.24); color: #fcd34d; border: 1px solid rgba(251,191,36,.38); }
+.split-metrics { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 5px; font-size: 11px; color: #cbd5e1; }
+.split-why { margin-top: 4px; font-size: 10.8px; color: #94a3b8; line-height: 1.42; }
+.outlier-audit { margin-top: 8px; border: 1px solid rgba(56,189,248,.28); border-radius: 10px; padding: 8px 10px; background: rgba(15,23,42,.58); font-size: 11.3px; color: #cbd5e1; }
+.outlier-audit summary { cursor: pointer; font-weight: 800; color: #bae6fd; }
+.outlier-tbl { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 10.6px; color: #cbd5e1; }
+.outlier-tbl th, .outlier-tbl td { border-bottom: 1px solid rgba(148,163,184,.18); padding: 4px 5px; text-align: left; vertical-align: top; }
+.cut-pill { display: inline-block; font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.cut-pill.win { background: rgba(245,158,11,.24); color: #fde68a; }
+.cut-pill.shr { background: rgba(14,165,233,.24); color: #bae6fd; }
+.cut-pill.crs { background: rgba(168,85,247,.24); color: #e9d5ff; }
 @media (max-width: 520px) {
   .rt-btn { padding: 4px 8px; font-size: 11px; }
   .src-audit-tbl { font-size: 10px; }
@@ -1164,6 +1191,7 @@ body[data-tab="solo"] .only-meta { display: none; }
         <button type="button" class="qt-pill" id="qtPill_counter" data-qt="counter" aria-expanded="false" aria-controls="counterSearchBox"><span class="qt-i" aria-hidden="true">🛡️</span><span class="qt-t">カウンター</span></button>
         <button type="button" class="qt-pill" id="qtPill_build" data-qt="build" aria-expanded="false" aria-controls="buildBox"><span class="qt-i" aria-hidden="true">🧩</span><span class="qt-t">ビルド</span></button>
         <button type="button" class="qt-pill" id="qtPill_prio" data-qt="prio" aria-expanded="false" aria-controls="priorityBox"><span class="qt-i" aria-hidden="true">📈</span><span class="qt-t">育成順</span></button>
+        <button type="button" class="qt-pill" id="qtPill_split" data-qt="split" aria-expanded="false" aria-controls="splitBox"><span class="qt-i" aria-hidden="true">🔀</span><span class="qt-t">意見割れ</span></button>
       </div>
       <div class="qt-panels" id="qtPanels">
         <details class="qt-panel" id="counterSearchBox" data-qt-panel="counter" hidden>
@@ -1186,6 +1214,10 @@ body[data-tab="solo"] .only-meta { display: none; }
         <details class="qt-panel" id="buildBox" data-qt-panel="build" hidden>
           <summary class="qt-ph"><span class="qt-pt">🧩 ビルド検索（全111体）</span><span class="qt-ps">キャラ名（日・英・かな）・ロールで検索｜ガジェット・スタパ・ギア2・HC・バフィー有無</span><span class="qt-px" aria-hidden="true">閉じる ▲</span></summary>
           <div class="box-body" id="buildBody"></div>
+        </details>
+        <details class="qt-panel" id="splitBox" data-qt-panel="split" hidden>
+          <summary class="qt-ph"><span class="qt-pt">🔀 日本プロ×海外統計 意見割れ一覧</span><span class="qt-ps">国内YT・海外YT・BZマスター上位帯で評価差が大きいキャラを自動抽出</span><span class="qt-px" aria-hidden="true">閉じる ▲</span></summary>
+          <div class="box-body" id="splitBody"></div>
         </details>
       </div>
     </div>
@@ -1237,7 +1269,7 @@ body[data-tab="solo"] .only-meta { display: none; }
 
     <div class="section-head">
       <h2 id="tierTitle">総合環境 Tier表</h2>
-      <span id="bandNote">12/31 改定（全111体・確度◎○△対応）</span>
+      <span id="bandNote">12/31 改定（全111体・暫定解消・ル2外れ値カット・新3改2対応）</span>
     </div>
     <div class="tier-hint">💡 キャラをタップで詳細（役割・苦手/得意・BAN率・ビルド・Lv11登録）｜🧩＝おすすめビルドあり｜↑↓＝前回比（2026-12-30 昼 版との順位差）</div>
     <div id="metaTraitFilter"></div>
@@ -1430,8 +1462,8 @@ const PLAYER_PROXY_URL = "";
 /* ============ 2026-12-28 実測データ（12/27〜12/28の確認済みソースのみ） ============ */
 const ROSTER_BASE = [
   {"k":"thunder_frogs","jp":"サンダーフロッグ","fid":"m_tf","l":[49.7,9.0,0],"lSrc":"hq","lEff":6855,"ban":75.7,"new":true,"note":"BIガチ 43.5（37位/109）・BIマルチ 64.4（3位/111）・GW最強 SSS。DraftMeta BAN 75.7%。","releaseDate":"2026-11-19","patchDate":"2026-11-11"},
-  {"k":"ruby","jp":"ルビー","fid":"m_ruby","l":[null,null,0],"lSrc":null,"lEff":null,"ban":0.3,"new":true,"note":"BIガチ 未掲載（新キャラ）・BIマルチ 56.8（9位/111）・GW最強 SS。DraftMeta BAN 0.3%。","releaseDate":"2026-12-12","patchDate":"2026-11-11"},
-  {"k":"rey","jp":"レイ","fid":"m_rey","l":[null,null,0],"lSrc":null,"lEff":null,"ban":0.4,"new":true,"note":"BIガチ 未掲載（新キャラ）・BIマルチ 54.7（16位/111）・GW最強 SS。DraftMeta BAN 0.4%。","releaseDate":"2026-12-12","patchDate":"2026-11-11"},
+  {"k":"ruby","jp":"ルビー","fid":"m_ruby","l":[null,null,0],"lSrc":null,"lEff":null,"ban":0.3,"new":true,"note":"ランク戦統計集計待ち（暫定・確度△）。プロYT7本＋GW最強SS(暫定)＋BrawlPlanet S#1(64.9%)＋BrawlUp S#2(強奪#1)＋BZチーム120万戦＋BTN 900万ピック。DraftMeta BAN 0.3%。","releaseDate":"2026-12-12","patchDate":"2026-11-11"},
+  {"k":"rey","jp":"レイ","fid":"m_rey","l":[null,null,0],"lSrc":null,"lEff":null,"ban":0.4,"new":true,"note":"ランク戦統計集計待ち（暫定・確度△）。プロYT8本＋GW最強SS(暫定)＋BrawlPlanet S#3(63.5%)＋BrawlUp S#1＋BZチーム155万戦＋BTN 1,200万ピック。DraftMeta BAN 0.4%。","releaseDate":"2026-12-12","patchDate":"2026-11-11"},
   {"k":"vince","jp":"ヴィンス","fid":"m_vince","l":[48.8,11.8,0],"lSrc":"hq","lEff":9260,"ban":57.2,"new":true,"note":"BIガチ 61.8（17位/109）・BIマルチ 56.7（10位/111）・GW最強 SSS。モード特化: ブロストライカー8位／エメラルドハント9位／賞金稼ぎ6位／ノックアウト4位／ホットゾーン8位。DraftMeta BAN 57.2%。","releaseDate":"2026-10-19","patchDate":"2026-11-11"},
   {"k":"mr_p","jp":"ミスターP","fid":"m_mrp","l":[54.6,8.8,0],"lSrc":"hq","lEff":6805,"ban":9.2,"new":false,"note":"BIガチ 49.5（27位/109）・BIマルチ 44.7（34位/111）・GW最強 SSS。モード特化: ノックアウト8位。DraftMeta BAN 9.2%。","patchDate":"2026-11-11"},
   {"k":"chuck","jp":"チャック","fid":"m_chuck","l":[54.9,4.1,0],"lSrc":"hq","lEff":3270,"ban":12.3,"new":false,"note":"BIガチ 66.2（13位/109）・BIマルチ 61.2（7位/111）・GW最強 A。モード特化: 強奪7位／ホットゾーン2位。DraftMeta BAN 12.3%。","patchDate":"2026-11-11"},
@@ -2671,9 +2703,24 @@ function v4ModeIndex(modeId) {
     const hqA = v4HqBlend("ov", null, k);
     const ovSc = ov.scores[k];
     const ovRk = ov.ranks[k];
+    const provEv = (typeof NEW_PROVISIONAL_EVIDENCE !== "undefined") ? NEW_PROVISIONAL_EVIDENCE[k] : null;
+    const holdKey = modeId + ":" + k;
+    const holdNote = (typeof MODE_HOLD_NOTES !== "undefined") ? (MODE_HOLD_NOTES[holdKey] || null) : null;
+    if (!bzM && !hqM && provEv && !ov.hold[k] && ovSc != null) {
+      const pDelta = (provEv.modeDeltas && provEv.modeDeltas[modeId] != null) ? clamp(provEv.modeDeltas[modeId], -6, 6) : 0;
+      const pScore = clamp(Math.round((ovSc + pDelta) * 10) / 10, 0, 100);
+      info[k] = {
+        k: k, holdRanked: false, provisional: true, provReason: (provEv.modeNotes && provEv.modeNotes[modeId]) || provEv.reason,
+        ov: ovSc, ovRank: ovRk, bzM: null, bzA: null, hqM: null, hqA: null,
+        bzDiff: 0, hqDiff: 0, delta: pDelta, bzPickRatio: 1, bzBanDiff: 0, bzWinDiff: 0,
+        hqUseRatio: 1, hqWinDiff: 0, isSpecialist: false, isDeadInMode: false,
+        ytObj: modeYtOf(k, modeId), ytBonus: 0, presScore: pScore, prov: pScore, final: pScore
+      };
+      return;
+    }
     const holdRanked = !!(ov.hold[k] || (!bzM && !hqM));
     if (holdRanked || ovSc == null) {
-      info[k] = { k: k, holdRanked: true, ov: ovSc, ovRank: ovRk, bzM: bzM, hqM: hqM, final: null, rank: null };
+      info[k] = { k: k, holdRanked: true, holdNote: holdNote, ov: ovSc, ovRank: ovRk, bzM: bzM, hqM: hqM, final: null, rank: null };
       return;
     }
     let bzDiff = 0, bzConf = 0, bzPickRatio = 1, bzBanDiff = 0, bzWinDiff = 0;
@@ -2729,6 +2776,7 @@ function v4ModeIndex(modeId) {
   const liveKeys = keys.filter(k => !info[k].holdRanked);
   liveKeys.forEach(k => {
     const it = info[k];
+    if (it.provisional) return;
     const presScore = 24 + 0.75 * (presPct[k] != null ? presPct[k] : 50);
     let prov;
     if (it.isSpecialist) {
@@ -2900,7 +2948,9 @@ const RECENT_ADJ = { th: 28, base: 20, div: 4, min: 3, max: 6, wBz: 0.35, wSp: 0
 
 /* ==== 2026-12-31 第2パッチ：BrawlZone 4ランク帯・ソース監査・確度◎○△・バイアス抑制 ==== */
 const BZ_RANKS_7D = {"d":"2026-12-30","w":"7d (12/23–12/30)","ranks":{"diamond":{"n":578550,"m":96425,"rows":{"bo":["S",9.3,54.8,3,15.6,17136],"bibi":["S",8.9,56.4,2.4,15.8,14165],"mr_p":["S",8.9,57.5,0.6,2.7,3323],"chuck":["S",8.4,54.6,0.3,8.5,1993],"bolt":["S",8.4,58.7,0.2,2.6,1358],"hank":["S",8.2,58.6,0.2,1.6,973],"mico":["S",8.1,57.8,0.7,13.9,4194],"juju":["S",7.8,57.1,0.2,0.8,1027],"jessie":["S",7.7,53.3,2,11,11741],"damian":["S",7.6,57.4,0.3,2.5,1515],"thunder_frogs":["S",7.6,55.1,1.6,26.2,9014],"edgar":["A",7.3,51.6,6.4,68.3,36894],"bull":["A",7.2,53.6,1.3,11.5,7487],"emz":["A",7.1,50.2,3.8,18.1,21769],"doug":["A",7.1,55.9,0.6,5.1,3756],"surge":["A",7,51.5,2.4,8.3,13825],"nita":["A",6.9,52.4,0.9,2.7,5247],"el_primo":["A",6.6,51.3,0.8,2.8,4749],"rt":["B",6.4,57,0.1,null,659],"tick":["B",6.3,52.8,2.4,31.4,13667],"carl":["B",6.2,53.1,0.6,1.7,3715],"grom":["B",6.2,52.5,0.9,6.4,5293],"brock":["B",6.1,50.9,3.8,15.8,22141],"jacky":["B",6.1,53.4,0.3,2.2,1831],"melodie":["B",6.1,52.4,0.6,3.8,3239],"leon":["B",6,49.9,1.3,4.9,7784],"mortis":["B",5.8,51.9,1.9,13.4,10917],"griff":["B",5.8,51,3.8,16.6,22045],"nori":["B",5.8,49.8,1.5,11.8,8613],"rico":["B",5.5,49.9,3.2,12.4,18513],"frank":["B",5.5,48.9,1.2,9.8,7023],"8bit":["B",5.5,48.4,1.1,4.2,6416],"chester":["B",5.5,51.1,1,2.5,5949],"starr_nova":["B",5.5,51,0.8,2.8,4716],"najia":["C",5.4,53.2,0.4,2.3,2569],"colette":["C",5.3,48,1.5,5.1,8896],"pearl":["C",5.3,50.9,0.3,0.9,1939],"belle":["C",5.2,52.1,0.5,1.8,2786],"mandy":["C",5.2,48.3,2.8,16.8,16040],"vince":["C",5.2,51.6,0.4,1.8,2053],"elizabeth":["C",5.1,50,2.3,13.7,13034],"sprout":["C",5.1,52.6,0.3,1.9,1913],"trunk":["C",5.1,51.7,0.2,1.1,909],"penny":["C",5,51.1,1,4.8,5649],"bea":["C",5,50.6,0.7,2.4,3850],"buster":["C",5,55,0.1,0.9,543],"colt":["C",4.9,48.1,3.2,8.7,18705],"nani":["C",4.9,50.8,0.5,2.2,2895],"ash":["C",4.9,51.1,0.2,1.2,882],"angelo":["C",4.9,51,0.2,1.6,1441],"lou":["C",4.7,47.7,0.7,3.8,3924],"janet":["C",4.7,48.4,1.1,2,6222],"spike":["C",4.6,47,2.2,4.8,12914],"willow":["C",4.6,50.6,0.2,0.9,1414],"tara":["C",4.5,46.5,0.6,1.8,3204],"gale":["C",4.5,49.7,0.8,2.7,4628],"eve":["C",4.5,50.4,0.2,0.6,1066],"clancy":["C",4.5,49.8,1.1,2,6199],"sirius":["C",4.5,48.6,0.7,4,3991],"meeple":["C",4.4,51.7,0.3,1.1,1758],"ollie":["C",4.4,51.2,0.1,0.9,294],"gus":["C",4.3,49.9,0.8,2.6,4710],"lily":["C",4.3,49.4,0.7,4.6,4068],"fang":["C",4.2,48.2,1.2,2.9,6852],"gray":["C",4.1,50.1,0.4,1.6,2056],"kenji":["C",4,48.4,0.6,1.8,3509],"sandy":["D",3.9,46.3,1.2,2.1,6797],"cordelius":["D",3.9,49.2,0.5,2.4,2883],"larry":["D",3.9,47.3,0.2,0.8,1313],"mina":["D",3.8,49.5,0.4,1,2255],"crow":["D",3.7,46.7,1.6,5.4,9061],"squeak":["D",3.7,46.3,2.1,8.1,12111],"sam":["D",3.7,51.1,0,0.9,257],"pam":["D",3.6,44.6,1,1.8,5885],"amber":["D",3.6,47.1,0.6,3.5,3358],"stu":["D",3.6,48.1,0.7,2.6,3977],"poco":["D",3.5,47.2,0.6,1.3,3242],"darryl":["D",3.5,46.4,0.5,1.6,2625],"rosa":["D",3.5,44.3,0.3,1.6,1452],"moe":["D",3.5,50.6,0.1,0.5,486],"buzz":["D",3.4,48.1,0.7,3.2,4289],"ziggy":["D",3.4,48.4,0.2,0.9,880],"alli":["D",3.3,47.6,0.3,2.3,1455],"pierce":["D",3.3,48.4,0.7,3.1,4051],"dynamike":["D",3.1,47,1.9,10.1,11060],"draco":["D",3.1,44.5,0.8,1.8,4882],"shelly":["D",3,42.1,1,0,6013],"otis":["D",3,48.2,0.4,1,2136],"gigi":["E",2.9,48.2,0.3,1.8,1531],"wendy":["E",2.9,50.5,0.1,1.1,467],"barley":["E",2.7,45.4,0.4,1.7,2126],"byron":["E",2.5,46,1,3.4,5808],"lola":["E",2.5,46.8,0.1,0.4,661],"shade":["E",2.5,46.7,0.8,7.6,4421],"jae_yong":["E",2.5,47.7,0,0.4,212],"finx":["E",2.3,46.3,0.1,0.5,546],"ruffs":["E",2.2,47.4,0.1,0.6,573],"lumi":["E",2,47.1,0.1,0.6,799],"glowy":["E",2,44.1,0.1,0.6,687],"max":["F",1.9,43.7,0.3,0.8,1640],"kit":["F",1.9,45.4,0.7,3,3996],"bonnie":["F",1.8,43.7,0.1,0.5,561],"cosmo":["F",1.8,45.1,0.1,0.7,762],"kaze":["F",1.7,43,0.3,1.3,1654],"berry":["F",1.3,37.8,0.5,1.8,2654],"meg":["F",1.2,37.4,0.4,1.6,2211],"gene":["F",0.9,42.4,0.2,0.7,1197],"maisie":["F",0.9,43,0.2,0.8,1265],"charlie":["F",0.6,34.6,0.1,0.5,711]}},"mythic":{"n":1532808,"m":255468,"rows":{"mr_p":["S",9.5,58.1,1.7,10.7,26671],"bo":["S",9.2,54.3,3.5,15.8,53341],"chuck":["S",8.5,54.1,0.6,10,9357],"bolt":["S",8.4,55.2,0.2,2.2,3637],"edgar":["S",8,54.3,3.2,59.9,48348],"emz":["S",7.8,52.6,2.6,11.3,39739],"bibi":["S",7.7,53.7,1.5,8,22810],"juju":["S",7.7,55.9,0.3,1.7,4968],"hank":["S",7.6,55.3,0.2,1.9,3334],"surge":["A",7.4,51.9,4.2,16.4,65060],"melodie":["A",7.2,54.6,1.1,6.9,17005],"nita":["A",7.1,53.7,0.6,1.6,8732],"jessie":["A",6.9,51.9,1.1,5.2,17177],"tara":["A",6.9,53.5,0.5,2.1,8172],"el_primo":["A",6.7,52.1,0.6,2,9774],"8bit":["A",6.7,51.8,1.2,6.6,19131],"pearl":["A",6.7,53.4,1,2.1,15100],"rosa":["A",6.5,53.2,0.2,1.7,3514],"mico":["A",6.5,52.8,1,14.7,15292],"thunder_frogs":["B",6.4,51.1,2,52.5,30291],"carl":["B",6.3,52.2,1.2,2.2,18586],"bull":["B",6.1,50.7,1.1,7.5,16184],"eve":["B",6.1,54.3,0.3,null,4609],"brock":["B",6,50.4,4.9,17.6,74416],"lou":["B",6,50.2,1.6,10.2,23946],"nori":["B",5.9,49.8,1.8,16.9,28104],"leon":["B",5.8,49.6,1,2.8,15283],"colette":["B",5.7,48.7,2.2,6.3,33505],"ash":["B",5.7,53.2,0.2,1.2,2477],"rt":["B",5.6,53.2,0.3,1.3,4042],"angelo":["B",5.6,51.8,0.6,3.2,8571],"ollie":["B",5.5,53.8,0.1,null,1291],"rico":["C",5.4,49.5,3.2,15.9,49562],"jacky":["C",5.4,52.4,0.2,1.5,2452],"mandy":["C",5.4,48.9,2.8,16.4,43596],"griff":["C",5.3,49.5,4.3,15.9,65700],"janet":["C",5.3,50.1,1.1,2.3,17468],"chester":["C",5.3,49.5,1.9,4.8,29475],"vince":["C",5.3,50,1.5,9.6,22249],"starr_nova":["C",5.2,50.3,0.8,2.4,12114],"mortis":["C",5.1,49.8,1.9,8.7,29866],"doug":["C",5.1,50.6,0.5,3.7,7807],"larry":["C",5.1,51,0.2,1,3386],"colt":["C",5,48.3,3.1,6.2,47395],"spike":["C",5,48.3,2.1,3.1,32715],"willow":["C",5,51.1,0.3,1.6,5219],"damian":["C",5,50.6,0.1,1.4,2234],"bonnie":["C",4.9,52.7,0.1,0.6,1514],"shelly":["C",4.8,48.6,0.4,0,6803],"tick":["C",4.8,49.1,1.6,20.3,24144],"kenji":["C",4.8,51.6,0.3,1.2,4711],"trunk":["C",4.8,51.5,0.1,0.9,1575],"frank":["C",4.6,48.6,0.3,2.6,4465],"sandy":["C",4.6,49.3,0.6,1.4,9599],"grom":["C",4.6,48.1,0.7,4.7,10690],"sprout":["C",4.5,50,0.6,3.4,8830],"elizabeth":["C",4.3,47.8,2.1,9.2,31512],"darryl":["C",4.3,49.3,0.3,1.1,5149],"bea":["C",4.3,48.6,0.6,2.6,9544],"gale":["C",4.3,48.4,1.2,4.5,18304],"nani":["C",4.3,48.4,0.8,3,12107],"amber":["C",4.3,48.4,0.9,6.5,14142],"clancy":["C",4.3,49.3,1.1,1.9,16313],"gray":["C",4.2,49.2,0.8,2.1,12312],"belle":["C",4.1,48.2,0.7,2,10647],"gus":["C",4.1,48.5,1.4,2.8,21946],"sirius":["C",4.1,47.8,0.5,2.5,7624],"najia":["C",4.1,48.5,0.9,5.2,13814],"pam":["D",3.9,46.9,0.5,1.3,7484],"alli":["D",3.9,48.4,0.4,3.5,6470],"penny":["D",3.8,47.4,1,3.7,14751],"lily":["D",3.8,48,0.6,3.5,9446],"otis":["D",3.7,49.1,0.9,1.5,13042],"barley":["D",3.6,48,0.3,1.4,5199],"mina":["D",3.6,47.9,0.7,1.6,11073],"poco":["D",3.5,48.1,0.3,0.8,4645],"fang":["D",3.5,46.7,0.7,1.7,11209],"stu":["D",3.4,47,0.9,2.3,13430],"squeak":["D",3.4,45.9,1.5,5.2,23330],"gigi":["D",3.4,48.8,0.5,3,7299],"charlie":["D",3.3,47.8,0.1,0.5,1457],"buster":["D",3.2,49.5,0.1,0.7,1755],"cordelius":["D",3.2,46.8,0.5,1.7,8081],"max":["D",3,46.8,0.3,0.9,4435],"lola":["D",3,49.4,0.1,0.5,904],"draco":["D",3,46.2,0.2,1,3404],"sam":["E",2.9,48.9,0,0.7,416],"kaze":["E",2.7,46.5,0.2,1.2,3021],"moe":["E",2.6,46.8,0.2,0.7,2401],"meeple":["E",2.6,45.8,0.5,1.3,7481],"crow":["E",2.5,44.5,0.6,2.1,9169],"gene":["E",2.5,47.2,0.4,1,5482],"glowy":["E",2.5,45.5,0.1,0.6,1848],"cosmo":["E",2.5,47.2,0.1,0.8,1753],"buzz":["E",2.4,45.9,0.4,1.6,6865],"byron":["E",2.3,45.4,1.1,3.1,16481],"maisie":["E",2.3,47.8,0.2,0.7,2763],"dynamike":["E",2.2,45.3,0.9,4,14231],"ziggy":["E",2.1,44.7,0.1,0.8,2158],"pierce":["E",2.1,44.6,0.9,4.4,14165],"meg":["E",2,43.7,0.1,0.9,1648],"berry":["F",1.9,44.9,0.4,1.6,5643],"finx":["F",1.9,45.3,0.1,0.5,1233],"ruffs":["F",1.8,45.3,0.2,0.7,2633],"jae_yong":["F",1.5,44.7,0,0.4,559],"shade":["F",1.3,42.6,0.5,6.3,7590],"kit":["F",1.1,43.1,0.3,1.5,5112],"lumi":["F",0.7,41,0.2,0.8,2572],"wendy":["F",0.1,40.1,0,0.9,720]}},"legendary":{"n":3038244,"m":506374,"rows":{"chuck":["S",9.2,55.8,1.2,11.5,35684],"bolt":["S",8.4,53.4,0.2,1.3,7491],"mr_p":["S",8.3,53.3,1.9,15.6,57972],"hank":["S",8,55.6,0.4,1.3,10980],"bo":["S",7.8,51.3,1.7,5.5,50833],"emz":["S",7.6,52.6,1.8,4.3,54661],"surge":["S",7.6,52.3,5,24,153156],"el_primo":["S",7.5,54,0.7,1.4,22289],"edgar":["A",7.3,52.2,3.1,49.6,94723],"bibi":["A",7,53,0.6,1.4,17337],"melodie":["A",7,52.6,2.5,14.2,77197],"lou":["A",6.9,52,2.9,22.3,88950],"bea":["A",6.8,56.3,0.5,2.5,16249],"juju":["A",6.8,53.1,0.4,1.9,11394],"8bit":["A",6.7,51.8,1.3,6.8,39282],"colette":["A",6.5,51,2.2,6.6,66359],"rosa":["B",6.3,52.6,0.2,1.1,7503],"nita":["B",6.1,52,0.2,0.7,7308],"nori":["B",6.1,50.5,1.7,21.8,51180],"pearl":["B",6,51.1,1.2,2.1,36878],"angelo":["B",5.9,51.2,1.4,6.5,42162],"thunder_frogs":["B",5.9,50.2,1.5,74.4,44387],"colt":["B",5.8,50.7,3.3,5.6,98801],"brock":["B",5.8,49.7,4.5,17.4,138047],"spike":["B",5.8,50.5,2.2,2.7,68261],"ash":["B",5.8,52.6,0.3,1.1,9703],"shelly":["B",5.7,52.3,0.2,0,6752],"janet":["B",5.7,50.8,1.6,2.9,49670],"chester":["B",5.7,50.2,2.8,5.7,83609],"mandy":["B",5.7,49.8,3,17.9,90389],"ollie":["B",5.7,53.2,0.2,null,5371],"vince":["B",5.7,49.7,3.7,43.8,111981],"bull":["B",5.6,50.1,0.6,2.1,17922],"larry":["B",5.6,52.1,0.2,0.9,7414],"rico":["B",5.5,49.8,3.3,16.3,101148],"mortis":["C",5.4,50.3,2.8,6.8,84511],"tara":["C",5.4,50.2,0.3,1,8815],"charlie":["C",5.3,52.9,0.2,0.6,5113],"starr_nova":["C",5.3,50.2,0.9,1.8,28218],"carl":["C",5.2,49.5,1,1.2,29405],"amber":["C",5.2,49.7,2.3,12.8,68709],"willow":["C",5.2,51.4,0.4,2,12733],"trunk":["C",5.2,52.8,0.1,0.7,3275],"sirius":["C",5,50.4,0.5,2,14843],"leon":["C",4.9,48.2,0.4,1,12903],"doug":["C",4.9,50.2,0.4,1.5,12626],"damian":["C",4.9,51.4,0.1,0.7,2225],"gray":["C",4.8,49.6,2,3.5,59805],"elizabeth":["C",4.7,48.4,2.6,5.5,78090],"sprout":["C",4.7,50.5,0.7,3.6,19838],"mico":["C",4.5,47.9,0.6,4.7,16953],"alli":["C",4.5,49.1,1,8.5,29305],"barley":["C",4.4,50.3,0.4,1,10680],"belle":["C",4.4,48.8,0.8,1.3,25273],"jessie":["C",4.3,47,0.2,0.9,6192],"darryl":["C",4.2,49.5,0.2,0.6,6503],"frank":["C",4.2,48.9,0.1,0.6,3061],"griff":["C",4.2,47,2.5,6.1,75749],"eve":["C",4.2,49,0.2,1,7275],"mina":["C",4.2,48.9,1.2,2.1,37835],"najia":["C",4.2,48.1,1.2,7.9,37501],"stu":["C",4.1,48.2,1.4,1.6,43344],"kenji":["C",4.1,49.9,0.2,0.8,7470],"gale":["C",4,47.5,1.1,3.7,33196],"nani":["C",4,47.5,0.9,2.3,26556],"rt":["C",4,48.2,0.3,1.3,9482],"glowy":["C",4,49.3,0.2,0.6,5524],"gus":["D",3.9,47.7,1.5,1.5,46824],"clancy":["D",3.9,49.2,0.6,0.9,17241],"kaze":["D",3.9,48.8,0.5,1.3,13935],"max":["D",3.8,48.3,0.5,1,15925],"moe":["D",3.7,48.6,0.4,0.8,12833],"sandy":["D",3.6,47.5,0.3,0.6,8396],"pam":["D",3.5,46.8,0.2,0.7,6752],"penny":["D",3.5,47.5,0.6,1.3,17106],"draco":["D",3.5,48.4,0.2,0.6,4678],"pierce":["D",3.4,48,1.2,5.2,37370],"squeak":["D",3.3,46.7,0.7,2,22007],"grom":["D",3.1,46.4,0.1,1,3863],"lily":["D",3.1,47,0.3,1.3,9572],"jacky":["D",3,47.3,0,0.7,1359],"meg":["E",2.7,46.8,0.1,0.6,1687],"otis":["E",2.7,46.2,0.8,1.3,24997],"finx":["E",2.7,47.1,0.1,0.5,3195],"ziggy":["E",2.7,47.1,0.1,0.6,3277],"gene":["E",2.6,46.8,0.6,0.9,16721],"buzz":["E",2.6,46.9,0.4,0.8,10700],"fang":["E",2.6,45.6,0.3,0.7,8834],"buster":["E",2.6,47.8,0.1,0.6,3260],"tick":["E",2.5,44.6,0.3,3.5,10155],"lola":["E",2.5,47.8,0.1,0.5,1888],"bonnie":["E",2.4,46.1,0.1,0.6,1970],"gigi":["E",2.4,45.6,0.6,3.5,18160],"poco":["E",2.3,46,0.1,0.6,3512],"meeple":["E",2.2,44.8,0.4,0.9,11575],"jae_yong":["E",2.2,46.4,0.1,0.5,1576],"cosmo":["E",2.1,45.7,0.2,0.9,4662],"byron":["E",2,45,0.8,1.2,23382],"cordelius":["E",2,44.1,0.3,1,9701],"sam":["F",1.9,46.3,0,0.7,819],"crow":["F",1.5,43.9,0.2,0.8,4725],"ruffs":["F",1.5,43.7,0.3,0.6,9384],"maisie":["F",1.3,45.6,0.1,0.6,3279],"dynamike":["F",1.2,44.2,0.3,0.9,7862],"berry":["F",1.2,43.5,0.3,1,8004],"lumi":["F",1.1,43.5,0.3,0.7,7786],"shade":["F",0.9,41.7,0.2,2.1,6803],"kit":["F",0.8,43.9,0.2,0.8,5878],"wendy":["F",0,38.6,0,0.7,540]}},"masters":{"n":1114056,"m":185676,"rows":{"chuck":["S",9.2,54.8,1.4,12.7,15903],"charlie":["S",8.7,61.8,0.4,0.9,4424],"bolt":["S",8.7,52.9,0.5,1.5,5252],"hank":["S",8.4,55.9,0.6,1.3,6947],"bea":["S",8.1,60.5,0.4,1.9,4577],"surge":["A",7.4,51.5,5.5,27.5,61444],"emz":["A",7.2,51.9,1.3,2.1,14945],"mr_p":["A",7,50.4,1.1,9.1,12038],"colette":["A",7,52.3,2.2,6.8,24708],"el_primo":["A",6.9,52.2,0.9,1.5,10142],"lou":["A",6.9,51.6,3.7,27.2,40748],"melodie":["A",6.9,51.8,3.8,20.8,41922],"shelly":["A",6.5,54.7,0.2,0,2526],"edgar":["A",6.5,50.2,2.8,44.3,30685],"rosa":["B",6.4,53.1,0.2,null,2530],"bibi":["B",6.3,52.3,0.2,0.7,2677],"8bit":["B",6.3,50.4,1.3,6.8,14510],"juju":["B",6.3,51.8,0.3,1.4,3847],"nita":["B",6.1,53,0.1,null,1618],"starr_nova":["B",6.1,52.1,1.3,2,14622],"nori":["B",6.1,50.4,1.7,22.6,18913],"chester":["B",5.9,50.2,3.7,5.7,41236],"colt":["B",5.8,50.5,3.1,5.3,34866],"ash":["B",5.8,52.1,0.4,0.8,4593],"janet":["B",5.8,50.7,2.1,3.6,23335],"vince":["B",5.8,49.6,4.1,57.1,46202],"thunder_frogs":["B",5.7,49.8,1.3,76.1,14774],"bull":["B",5.6,51.2,0.3,1.1,3340],"tara":["B",5.6,51.6,0.1,0.6,1607],"belle":["B",5.6,52.1,1,1,10832],"angelo":["B",5.6,49.9,1.9,8.1,21663],"bo":["B",5.5,46.7,0.4,1.2,4452],"sandy":["B",5.5,53.6,0.2,null,2739],"amber":["B",5.5,50.2,3.2,16.8,35557],"rico":["C",5.4,49.3,3.7,13,41358],"mandy":["C",5.4,49,2.7,17.1,29874],"glowy":["C",5.3,52.4,0.3,0.8,2961],"brock":["C",5.2,48,4.1,13.5,45256],"spike":["C",5.2,48.9,1.9,2.4,20804],"mortis":["C",5.2,49.3,3,6.8,33904],"larry":["C",5.2,50.5,0.3,0.8,3213],"leon":["C",5.1,50,0.2,0.7,2443],"carl":["C",5,49.9,0.5,0.7,5658],"bonnie":["C",5,54.2,0,0.6,433],"willow":["C",5,51.1,0.4,1.7,4568],"pearl":["C",5,48.9,0.7,1.3,7801],"clancy":["C",5,52.2,0.6,0.8,6907],"pierce":["C",5,52.4,1.3,5.2,14328],"kaze":["C",4.9,50.4,0.9,1.6,9502],"sirius":["C",4.9,49.7,0.6,2.9,6725],"doug":["C",4.8,49.9,0.4,1.7,4550],"alli":["C",4.8,49.7,1.1,15.8,12463],"jessie":["C",4.7,50.1,0.1,0.7,565],"elizabeth":["C",4.7,48.5,2.4,4.1,26444],"gray":["C",4.7,48.9,2.7,5.9,30374],"sprout":["C",4.6,50.4,0.5,3.6,6064],"draco":["C",4.6,51,0.2,0.6,2256],"mina":["C",4.6,49.5,1.8,2.5,19980],"pam":["C",4.4,49.9,0.2,0.8,1719],"najia":["C",4.4,48.4,1.5,10.1,16703],"damian":["C",4.4,50.4,0.1,0.7,561],"darryl":["C",4.3,50,0.2,0.6,2156],"max":["C",4.3,49.1,0.8,1.2,9075],"ollie":["C",4.3,49.2,0.2,0.7,1990],"frank":["C",4.2,49.3,0.1,0.5,895],"meg":["C",4.2,50.9,0.1,0.6,828],"rt":["C",4.1,48.9,0.3,0.9,3004],"stu":["C",4,47.6,1.9,1.2,21590],"griff":["C",4,47.4,1.3,2,14631],"gus":["C",4,48.1,1.7,1,18551],"barley":["D",3.9,49,0.3,1.1,3792],"gale":["D",3.9,47.7,0.8,2.6,9449],"kenji":["D",3.9,49.5,0.2,0.7,2461],"trunk":["D",3.9,49.5,0.1,0.5,789],"nani":["D",3.8,47.3,0.6,1.4,6221],"moe":["D",3.7,48.1,0.6,0.9,6618],"finx":["D",3.7,49.4,0.2,0.5,1757],"squeak":["D",3.4,48,0.4,1,4186],"lily":["D",3.4,48.1,0.3,0.8,3070],"penny":["D",3.3,47.2,0.4,0.7,4990],"lumi":["D",3.2,49.2,0.4,0.6,4141],"ziggy":["D",3.2,48.2,0.1,0.7,1210],"mico":["E",2.8,44.4,0.2,1.4,1994],"lola":["E",2.7,48.5,0.1,0.5,750],"fang":["E",2.7,46.9,0.2,0.6,1865],"meeple":["E",2.7,47.1,0.2,0.6,2655],"eve":["E",2.6,45.9,0.1,0.7,1204],"byron":["E",2.5,46.8,0.6,0.7,6499],"gene":["E",2.4,46.6,0.5,0.8,5335],"buster":["E",2.4,47.8,0.1,0.5,925],"maisie":["E",2.4,48.6,0.1,0.6,1081],"cordelius":["E",2.4,46.3,0.2,0.8,2036],"cosmo":["E",2.4,46.1,0.2,1.2,2226],"otis":["E",2.3,45.3,0.6,0.8,6951],"jae_yong":["E",2.2,46.3,0.1,0.5,632],"crow":["E",2.1,46.8,0.1,0.7,933],"ruffs":["E",2.1,45.1,0.3,0.6,3522],"gigi":["F",1.9,44.8,0.3,2.3,3749],"berry":["F",1.8,45.5,0.2,0.7,2350],"poco":["F",1.7,45.3,0.1,0.6,603],"shade":["F",1.7,47,0.1,0.8,1347],"buzz":["F",1.4,43.7,0.3,0.6,3256],"tick":["F",0.8,41.6,0.1,0.9,1015],"jacky":["F",0.8,40.9,0,0.7,187],"kit":["F",0.7,43.5,0.2,0.8,1820],"dynamike":["F",0.6,40.1,0.1,0.7,1534],"grom":["F",0.6,40.9,0,0.5,275],"sam":["F",0,39.8,0,0.7,209],"wendy":["F",0,39.1,0,0.6,111]}}},"auditNote":"banPct==adjWr の空欄誤読7件をnull化済。未掲載2体(ruby/rey)は判定保留。"};
-const SOURCE_AUDIT = [{"name":"BrawlZone 7d 4ランク帯","status":"active","upd":"2026-12-30","win":"12/23–12/30 (7d)","n":"6,263,658戦","note":"ダイヤ/ミシック/レジェンド/マスター実測。ban誤読7件をnull化済・ruby/rey未掲載。"},{"name":"BrawlZone 個別ビルド・Buffie","status":"active","upd":"2026-12-30〜31","win":"最新パッチ後","n":"重点13体実ページ検証","note":"Buffie実装済8体・未実装5体(elizabeth/thunder_frogs/vince/ruby/rey)を実本文で確認。"},{"name":"DraftMeta Builds","status":"active","upd":"2026-12-30","win":"現行メタ","n":"全111体","note":"低採用ギア13体の修正根拠。jae_yong(759戦)/pam(943戦)は少標本注記。"},{"name":"DraftMeta ダイヤ/マスター帯","status":"active","upd":"2026-12-30","win":"11/12–12/30 (調整後)","n":"4,273万 / 228万戦","note":"11/11大規模調整後のみを含むフレッシュ集計。参考照合に使用。"},{"name":"BrawlMetrics Solo","status":"active","upd":"2026-12-30","win":"現行ソロ","n":"2,645,409戦","note":"ソロ主軸・人気使用バイアス検知に使用。"},{"name":"Mobalyst Solo Meta","status":"active","upd":"2026-12-24","win":"12/10–12/24 (14d)","n":"84,000戦","note":"調整後＆12/12レイ/ルビー込の独立ソロ参照。"},{"name":"BrawlSignal 真実(Truth)","status":"active","upd":"2026-12-30","win":"直近30日・2ローテ","n":"17,969戦","note":"solo:15001087 高トロ帯参照（12/12以前混在可能性あり）。"},{"name":"YouTube最新プロティア表","status":"active","upd":"2026-12-09〜24","win":"完成版8本＋最新21本","n":"29本（ソロ2本）","note":"ラベル差・枠人数差を順位パーセンタイル正規化。半減期減衰適用。"},{"name":"BrawlPlanet 真実(Truth)","status":"ref","upd":"2026-12-30確認","win":"集計期間非公開","n":"902,405戦","note":"期間非公開のため参考表示のみ・スコア非使用。エドガー等の人気罠照合に活用。"},{"name":"BTN 旧30日マップ別BAN","status":"warn","upd":"旧30日","win":"調整前混在","n":"マップ別参考","note":"スコア計算非使用・参考表示のみ。"},{"name":"DraftMeta lvl=mythic","status":"excluded","upd":"11/4–11/10","win":"11/11大規模調整前","n":"除外","note":"調整前の古いデータのため帯域切替・スコアから完全除外。"},{"name":"DraftMeta lvl=legendary","status":"excluded","upd":"11/4–11/10","win":"11/11大規模調整前","n":"除外","note":"調整前の古いデータのため帯域切替・スコアから完全除外。"},{"name":"brawlzone.app","status":"excluded","upd":"—","win":"DNSエラー","n":"除外","note":"存在しない旧/誤ドメイン（正ドメインは brawlzone.net）。"},{"name":"brawlstars.pick-rate.com","status":"excluded","upd":"—","win":"DNS不可","n":"除外","note":"到達不能のため除外。"},{"name":"brawlify.com/maps/detail/15001087","status":"excluded","upd":"2026-12-31","win":"HTTP 403","n":"取得不可","note":"Bot遮断のため当日取得不可。地形は既存v70.892.1実測を保持。"},{"name":"draftmeta.com/maps/truth","status":"excluded","upd":"2026-12-31","win":"タイムアウト","n":"取得不可","note":"応答タイムアウトのため未収録（BrawlSignal/BrawlPlanetで代替照合）。"}];
+const SOURCE_AUDIT = [{"name": "BrawlZone 7d 4ランク帯", "status": "active", "upd": "2026-12-30", "win": "12/23–12/30 (7d)", "n": "6,263,658戦", "note": "ダイヤ/ミシック/レジェンド/マスター実測。ban誤読7件null化済・ruby/reyはRanked未掲載（チーム戦120万/155万戦を暫定参照）。"}, {"name": "BrawlZone 個別ビルド・Buffie", "status": "active", "upd": "2026-12-30〜31", "win": "最新パッチ後", "n": "重点13体＋新2体検証", "note": "Buffie実装済8体・未実装5体(elizabeth/thunder_frogs/vince/ruby/rey)とollie/gene強奪未掲載を確認。"}, {"name": "YouTube最新プロティア表＋比較", "status": "active", "upd": "2026-12-09〜29", "win": "完成版8本＋比較/年末2本", "n": "31本（ソロ2本）", "note": "Blom Probit正規化・半減期7日・ル2外れ値カット（Winsorize±20・1人上限18%）。12/29 Gaebe2026年順位(60FiMkLm3UQ)・なる新2体比較(4KyxZ025r_8)を検証反映。"}, {"name": "GameWith JP 最強Tier", "status": "active", "upd": "2026-12-22", "win": "レイ・ルビー実装後", "n": "全111体", "note": "レイ/ルビーとも最強SS(暫定)・バトロイS+(暫定)を確認し暫定評価へ反映。"}, {"name": "BrawlPlanet 総合Tier", "status": "active", "upd": "2026-12-30", "win": "直近3か月・調整リセットなし", "n": "2,000万戦超", "note": "Ruby S#1(64.9%, 25.6万戦)・Rey S#3(63.5%)。新キャラ暫定参照に保守適用（調整前混在リスクを考慮し重み抑制）。"}, {"name": "BrawlUp 総合・強奪", "status": "active", "upd": "2026-12-30", "win": "現行ランク+高トロ", "n": "強奪約887戦等", "note": "Rey S#1(100)・Ruby S#2(100・強奪#1 56.6%)。新キャラ暫定のモード差分に保守適用。"}, {"name": "DraftMeta Builds", "status": "active", "upd": "2026-12-30", "win": "現行メタ", "n": "全111体", "note": "低採用ギア13体の修正根拠。jae_yong(759戦)/pam(943戦)は少標本注記。"}, {"name": "DraftMeta ダイヤ/マスター帯", "status": "active", "upd": "2026-12-30", "win": "11/12–12/30 (調整後)", "n": "4,273万 / 228万戦", "note": "11/11大規模調整後のみを含むフレッシュ集計。参考照合に使用。"}, {"name": "BrawlMetrics Solo", "status": "active", "upd": "2026-12-30", "win": "現行ソロ", "n": "2,645,409戦", "note": "ソロ主軸・人気使用バイアス検知に使用。"}, {"name": "Mobalyst Solo Meta", "status": "active", "upd": "2026-12-24", "win": "12/10–12/24 (14d)", "n": "84,000戦", "note": "調整後＆12/12レイ/ルビー込の独立ソロ参照。"}, {"name": "BrawlSignal 真実(Truth)", "status": "active", "upd": "2026-12-30", "win": "直近30日・2ローテ", "n": "17,969戦", "note": "solo:15001087 高トロ帯参照（12/12以前混在可能性あり）。"}, {"name": "BrawlMetrics Heist", "status": "ref", "upd": "2026-12-31確認", "win": "現行強奪", "n": "全111体", "note": "Ruby #4(59.1%, 6.5万戦)・Rey #38(50.1%, 4.2万戦)・Ollie #110(23.5%, 4,097戦)・Gene #111(19.9%, 4,766戦)の根拠。"}, {"name": "BrawlTime Ninja 個別(新2体)", "status": "ref", "upd": "2026-12-31確認", "win": "28d", "n": "Rey 1,200万 / Ruby 900万", "note": "Rey WR 56.6%・Ruby WR 57.7%（2000+トロ使用率1.1%/1.2%）。暫定裏付け参照。"}, {"name": "Power League Prodigy", "status": "ref", "upd": "2026-12-12", "win": "実装日解説", "n": "Rey vs Ruby", "note": "Rey=S下位(汎用スナイパー)・Ruby=A下位(HZでS)の評価参照。"}, {"name": "BrawlPlanet 真実(Truth)", "status": "ref", "upd": "2026-12-30確認", "win": "集計期間非公開", "n": "902,405戦", "note": "期間非公開のため参考表示のみ・スコア非使用。エドガー等の人気罠照合に活用。"}, {"name": "Outputlag Tier", "status": "ref", "upd": "2026-12-17確認", "win": "11/17–12/15", "n": "全帯混在", "note": "Rey/Rubyはデータ不足でprovisional扱い。全帯混在(Bo S 3位等)のためスコア非使用。"}, {"name": "SeeMeta 30d Tier", "status": "warn", "upd": "2026-12-30", "win": "11/30–12/30 (30d)", "n": "全帯混在", "note": "低中帯混在＆調整前影響注意（Bo S 52.8% / Doug A 50.8%）。スコア非使用・警告参考のみ。"}, {"name": "BTN 旧30日マップ別BAN", "status": "warn", "upd": "旧30日", "win": "調整前混在", "n": "マップ別参考", "note": "スコア計算非使用・参考表示のみ。"}, {"name": "DraftMeta lvl=mythic", "status": "excluded", "upd": "11/4–11/10", "win": "11/11大規模調整前", "n": "除外", "note": "調整前の古いデータのため帯域切替・スコアから完全除外。"}, {"name": "DraftMeta lvl=legendary", "status": "excluded", "upd": "11/4–11/10", "win": "11/11大規模調整前", "n": "除外", "note": "調整前の古いデータのため帯域切替・スコアから完全除外。"}, {"name": "brawlzone.app", "status": "excluded", "upd": "—", "win": "DNSエラー", "n": "除外", "note": "存在しない旧/誤ドメイン（正ドメインは brawlzone.net）。"}, {"name": "brawlstars.pick-rate.com", "status": "excluded", "upd": "—", "win": "DNS不可", "n": "除外", "note": "到達不能のため除外。"}, {"name": "brawlify.com/maps/detail/15001087", "status": "excluded", "upd": "2026-12-31", "win": "HTTP 403", "n": "取得不可", "note": "Bot遮断のため当日取得不可。地形は既存v70.892.1実測を保持。"}, {"name": "draftmeta.com/maps/truth", "status": "excluded", "upd": "2026-12-31", "win": "タイムアウト", "n": "取得不可", "note": "応答タイムアウトのため未収録（BrawlSignal/BrawlPlanetで代替照合）。"}];
+const NEW_PROVISIONAL_EVIDENCE = {"rey": {"extRef": 66, "date": "2026-12-31", "reason": "ランク戦集計待ちのため暫定算定（確度△・12%保守縮小）。プロYT完成版7本＋してたんぽ推し＋Gaebe2026年1位(60FiMkLm3UQ)＋GameWith最強SS(暫定,12/22)＋BrawlPlanet S#3(63.5%,12/30)＋BrawlUp S#1(100,12/30)＋BZチーム155万戦＋BTN 28d 1,200万ピック(56.6%)。", "sources": ["プロYT7人+1推し", "GW最強SS(暫定,12/22)", "BrawlPlanet S#3(12/30)", "BrawlUp S#1(12/30)", "BZチーム155万戦", "BTN 1,200万ピック", "Gaebe 2026年#1(12/29)"], "modeDeltas": {"bounty": 3.5, "hot_zone": 2.5, "knockout": 2.0, "gem_grab": 1.0, "brawl_ball": 1.0, "heist": -3.5}, "modeNotes": {"bounty": "BZチーム賞金63.8%(1.7万戦)・PLP S・開けたマップ適性", "hot_zone": "BrawlPlanet #2(67.8%)・BZチーム63.3%", "knockout": "BrawlPlanet #3(64.6%)・BZチーム62.7%(8.7万戦)", "gem_grab": "BrawlPlanet #3(62.3%)・BrawlUp #3(87)", "brawl_ball": "BrawlUp #1(100)・BZチーム61.8%(9.5万戦)", "heist": "BrawlMetrics Heist #38 B(50.1%,4.2万戦)・BrawlUp #7(69)"}}, "ruby": {"extRef": 67, "date": "2026-12-31", "reason": "ランク戦集計待ちのため暫定算定（確度△・12%保守縮小）。プロYT完成版7本＋なる比較『総合推し・強奪壊れ』(4KyxZ025r_8)＋Gaebe2026年5位(60FiMkLm3UQ)＋GameWith最強SS(暫定,12/22)＋BrawlPlanet S#1(64.9%,12/30)＋BrawlUp S#2(100,12/30)＋BZチーム120万戦＋BTN 28d 900万ピック(57.7%)。", "sources": ["プロYT7人", "GW最強SS(暫定,12/22)", "BrawlPlanet S#1(12/30)", "BrawlUp S#2(12/30)", "BrawlMetrics Heist #4", "BZチーム120万戦", "BTN 900万ピック", "なる比較動画"], "modeDeltas": {"heist": 5.5, "hot_zone": 2.5, "knockout": 1.5, "brawl_ball": 1.0, "gem_grab": 0.5, "bounty": -1.5}, "modeNotes": {"heist": "BrawlUp #1(100,56.6%)・BrawlMetrics #4 S(59.1%,6.6万戦)・BZチーム66.5%・なる動画『強奪壊れ』", "hot_zone": "BrawlPlanet #3(67.6%)・BZチーム64.2%・PLP S", "knockout": "BrawlPlanet #4(64.6%)・BZチーム63.0%(3.6万戦)", "brawl_ball": "BrawlPlanet #4(62.7%)・BZチーム62.8%(8.4万戦)", "gem_grab": "BrawlPlanet #2(63.2%)・BZチーム62.2%", "bounty": "BZチーム内最下位モード62.0%(7,196戦)・射程差"}}};
+const MODE_HOLD_NOTES = {"heist:ollie": "ランク戦Heistで採用極少・BrawlZone/BrawlUp未掲載。参考: BrawlMetrics Heist 110位/111体（勝率23.5%・使用0.16%・4,097戦）のため強奪は実測不足のまま保留（非推奨参考）。", "heist:gene": "ランク戦Heistで採用極少・BrawlZone未掲載（トロ197戦のみ）。参考: BrawlMetrics Heist 111位/111体（勝率19.9%・使用0.19%・4,766戦）のため強奪は実測不足のまま保留（非推奨参考）。"};
 const RANK_TIER_DEFS = {
   pro: { label: "上位帯（総合・プロ）", short: "上位帯プロ", desc: "プロYouTube正規化＋BrawlZone 7d＋DraftMeta調整後＋Brawl HQ＋GameWith最強による総合評価（従来基準）。" },
   masters: { label: "マスター〜プロ（BZ 7d）", short: "マスター〜プロ", desc: "BrawlZone 7日窓（12/23–12/30・1,114,056戦・109/111体）。DraftMeta masters（11/12–12/30調整後）とも整合確認済。" },
@@ -3028,7 +3078,7 @@ function confOf(k, scope) {
   const spr = (yt && typeof ytSpread === "function" && ytSpread(yt) != null) ? ytSpread(yt) : 18;
   const isNew = (k === "ruby" || k === "rey");
   let sc = 0;
-  if (isNew) sc = 22;
+  if (isNew) sc = 32;
   else {
     sc += n >= 80000 ? 32 : (n >= 30000 ? 25 : (n >= 10000 ? 18 : (n >= 3000 ? 10 : 3)));
     sc += Math.min(35, srcs * 7);
@@ -3039,7 +3089,7 @@ function confOf(k, scope) {
   sc = clamp(Math.round(sc), 0, 100);
   if (sc >= 72) return { lvl: "◎", cls: "c-hi", score: sc, shrink: 0, battles: n, sources: srcs, ytN: ytN, reason: "高確度（上位帯" + fmtNum(n) + "戦・" + srcs + "ソース・プロYT" + ytN + "人）" };
   if (sc >= 50) return { lvl: "○", cls: "c-mid", score: sc, shrink: 0.04, battles: n, sources: srcs, ytN: ytN, reason: "中確度（上位帯" + fmtNum(n) + "戦・" + srcs + "ソース・保守縮小4%）" };
-  return { lvl: "△", cls: "c-lo", score: sc, shrink: 0.12, battles: n, sources: srcs, ytN: ytN, reason: "低確度（上位帯" + fmtNum(n) + "戦・" + srcs + "ソース・平均側へ12%保守縮小）" };
+  return { lvl: "△", cls: "c-lo", score: sc, shrink: 0.12, battles: n, sources: srcs, ytN: ytN, reason: isNew ? ("新キャラ暫定評価（ランク戦集計待ち・プロYT" + ytN + "人＋GW暫定＋外部指標 → 平均側へ12%保守縮小）") : ("低確度（上位帯" + fmtNum(n) + "戦・" + srcs + "ソース・平均側へ12%保守縮小）") };
 }
 function confMiniHtml(k, scope) {
   const c = confOf(k, scope);
@@ -3049,8 +3099,10 @@ function sourceAuditHtml() {
   const lbl = { active: "採用", ref: "参考", warn: "警告", excluded: "除外" };
   const exclN = SOURCE_AUDIT.filter(x => x.status === "excluded").length;
   const actN = SOURCE_AUDIT.filter(x => x.status === "active").length;
+  const refN = SOURCE_AUDIT.filter(x => x.status === "ref").length;
+  const warnN = SOURCE_AUDIT.filter(x => x.status === "warn").length;
   const rows = SOURCE_AUDIT.map(x => `<tr><td><span class="sa-st ${x.status}">${lbl[x.status]}</span></td><td><b>${esc(x.name)}</b></td><td>${esc(x.upd)}<br><small>${esc(x.win)}</small></td><td>${esc(x.n)}</td><td>${esc(x.note)}</td></tr>`).join("");
-  return `<details class="src-audit"><summary>🔎 全情報元ライブ点検（2026-12-31）：採用${actN}・除外/取得不可${exclN}件（タップで内訳）</summary><table class="src-audit-tbl"><thead><tr><th>判定</th><th>情報元</th><th>更新/期間</th><th>規模</th><th>点検理由</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+  return `<details class="src-audit"><summary>🔎 全情報元ライブ点検（2026-12-31）：採用${actN}・参考${refN}・警告${warnN}・除外/取得不可${exclN}件（タップで内訳）</summary><table class="src-audit-tbl"><thead><tr><th>判定</th><th>情報元</th><th>更新/期間</th><th>規模</th><th>点検理由</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }
 
 /* ==== 2026-12-29 夜③ 追加：常時職人補正・人気偏重補正・感情BAN補正の設計定数（全111体共通・データ駆動・名前指定なし） ====
@@ -3275,7 +3327,33 @@ function ytFreshW(dateStr) {
   var hl = post ? YT_FRESH.postPatchHalfLifeDays : YT_FRESH.halfLifeDays;
   return Math.pow(0.5, d / hl);
 }
-const YT_WINSOR = 25;  /* 2026-12-30 昼：3本以上あるキャラは中央値から±25点を超える動画別スコアを丸めてから鮮度加重平均（1人の極端な評価・外れクリエイターの影響を抑え、複数人の合意を重視） */
+const YT_WINSOR = 20;  /* 2026-12-31 ル2改定：Probit正規化スケール(SD≈19)に合わせ、3人以上は中央値±20点を超える単独外れ値を丸める */
+const YT_MAX_SHARE = 0.18;  /* 2026-12-31 ル2改定：4人以上のフルティア統合時、1クリエイターの実効重みシェア上限を18%に制限（鮮度順は維持しつつ1人集中を防止） */
+function ytCapShares(items, maxShare) {
+  if (!maxShare || items.length < 4) return { items: items, cuts: [] };
+  var n = items.length, ws = items.map(function (x) { return x.w; });
+  var origSum = ws.reduce(function (a, b) { return a + b; }, 0) || 1;
+  var fixed = new Array(n).fill(false), out = new Array(n).fill(0);
+  for (var iter = 0; iter < n; iter++) {
+    var remSum = 0, used = 0;
+    for (var i = 0; i < n; i++) { if (fixed[i]) used += out[i]; else remSum += ws[i]; }
+    if (remSum <= 0) break;
+    var rem = Math.max(0, 1 - used), any = false;
+    for (var j = 0; j < n; j++) {
+      if (fixed[j]) continue;
+      var sh = rem * ws[j] / remSum;
+      if (sh > maxShare) { fixed[j] = true; out[j] = maxShare; any = true; }
+    }
+    if (!any) { for (var m = 0; m < n; m++) if (!fixed[m]) out[m] = rem * ws[m] / remSum; break; }
+  }
+  var cuts = [];
+  var mapped = items.map(function (x, i) {
+    var oldSh = x.w / origSum, newSh = out[i];
+    if (oldSh > maxShare + 0.005) cuts.push({ vid: x.vid || "", creator: x.creator, kind: "share", oldShare: Math.round(oldSh * 1000) / 10, newShare: Math.round(newSh * 1000) / 10 });
+    return { vid: x.vid, creator: x.creator, score: x.score, rawScore: x.rawScore, w: newSh, origW: x.w, n: x.n, hasFull: x.hasFull, decayed: x.decayed, oldShare: oldSh, newShare: newSh };
+  });
+  return { items: mapped, cuts: cuts };
+}
 function ytMedian(arr) { const a = arr.slice().sort((x, y) => x - y); const n = a.length; if (!n) return null; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
 function ytSpread(entry) { /* 動画間の意見の割れ（生スコアの標準偏差・幅） */
   if (!entry || !entry.pv || entry.pv.length < 2) return null;
@@ -3335,6 +3413,7 @@ function overallYtVotes(entry, slug) {
     if (pm < 1.0) by[c].decayed = true;
     if (v.kind === "full-tier") {
       by[c].full = sc;
+      by[c].fullVid = vid;
       by[c].hasFull = true;
       by[c].fullW = effW;
       by[c].fullDate = v.date || "";
@@ -3346,18 +3425,32 @@ function overallYtVotes(entry, slug) {
   var allVotes = orderC.map(function (c) {
     var o = by[c];
     if (o.n <= 0) return null;
-    return { creator: c, score: o.hasFull ? o.full : (o.sw > 0 ? o.ss / o.sw : 0), w: o.hasFull ? o.fullW : (0.7 * Math.min(1, o.sw)), n: o.n, hasFull: o.hasFull, decayed: o.decayed };
+    var rsc = o.hasFull ? o.full : (o.sw > 0 ? o.ss / o.sw : 0);
+    return { vid: o.fullVid || "", creator: c, score: rsc, rawScore: rsc, w: o.hasFull ? o.fullW : (0.7 * Math.min(1, o.sw)), n: o.n, hasFull: o.hasFull, decayed: o.decayed };
   }).filter(function (x) { return !!x && x.w > 0; });
   if (!allVotes.length) return null;
   var fullVotes = allVotes.filter(function (x) { return x.hasFull; });
   var used = fullVotes.length >= 2 ? fullVotes : allVotes;
+  var cuts = [];
+  if (used.length >= 4) {
+    var capRes = ytCapShares(used, YT_MAX_SHARE);
+    used = capRes.items;
+    if (capRes.cuts.length) cuts = cuts.concat(capRes.cuts);
+  }
+  var medVal = null;
   if (used.length >= 3) {
-    var med = ytMedian(used.map(function (x) { return x.score; }));
-    used = used.map(function (x) { return { creator: x.creator, score: clamp(x.score, med - YT_WINSOR, med + YT_WINSOR), w: x.w, n: x.n, hasFull: x.hasFull, decayed: x.decayed }; });
+    medVal = ytMedian(used.map(function (x) { return x.score; }));
+    used = used.map(function (x) {
+      var cl = clamp(x.score, medVal - YT_WINSOR, medVal + YT_WINSOR);
+      if (Math.abs(cl - x.score) >= 0.5) {
+        cuts.push({ vid: x.vid || "", creator: x.creator, kind: "winsor", raw: Math.round(x.score * 10) / 10, clipped: Math.round(cl * 10) / 10, med: Math.round(medVal * 10) / 10 });
+      }
+      return { vid: x.vid, creator: x.creator, score: cl, rawScore: x.rawScore, w: x.w, n: x.n, hasFull: x.hasFull, decayed: x.decayed, oldShare: x.oldShare, newShare: x.newShare };
+    });
   }
   var sw = 0, ss = 0, anyDecayed = false;
   used.forEach(function (x) { sw += x.w; ss += x.w * x.score; if (x.decayed) anyDecayed = true; });
-  return { uN: used.length, fullN: fullVotes.length, totalU: allVotes.length, fullOnly: fullVotes.length >= 2, votes: used, decayed: anyDecayed, score: sw > 0 ? Math.round(ss / sw * 10) / 10 : null };
+  return { uN: used.length, fullN: fullVotes.length, totalU: allVotes.length, fullOnly: fullVotes.length >= 2, votes: used, cuts: cuts, med: medVal != null ? Math.round(medVal * 10) / 10 : null, decayed: anyDecayed, score: sw > 0 ? Math.round(ss / sw * 10) / 10 : null };
 }
 function overallYtWeight(uN, fullN) {
   return fullN >= 2 ? YT_FULL_W : (uN >= 1 ? 25 : 0);
@@ -3645,16 +3738,25 @@ function blendScores(pairs) {
   return tw > 0 ? sum / tw : null;
 }
 /* 外れ値キャップ：各クロス項目を合意(consensus)±OUTLIER.sub、合成を±OUTLIER.totalに制限 */
-function robustCross(consensus, crosses) {
-  if (consensus == null) return null;
+function robustCrossDetail(consensus, crosses) {
+  if (consensus == null) return { score: null, cuts: [], totalClamped: false };
   const list = (crosses || []).filter(c => c.score != null && isFinite(c.score) && c.w > 0);
-  if (!list.length) return null;
+  if (!list.length) return { score: null, cuts: [], totalClamped: false };
   const tw = list.reduce((a, c) => a + c.w, 0);
+  const cuts = [];
   let comp = 0;
-  list.forEach(c => { comp += c.w * clamp(c.score, consensus - OUTLIER.sub, consensus + OUTLIER.sub); });
+  list.forEach(c => {
+    const cl = clamp(c.score, consensus - OUTLIER.sub, consensus + OUTLIER.sub);
+    if (Math.abs(cl - c.score) >= 0.5) {
+      cuts.push({ key: c.key, label: c.label, kind: "cross", raw: Math.round(c.score * 10) / 10, clipped: Math.round(cl * 10) / 10, med: Math.round(consensus * 10) / 10 });
+    }
+    comp += c.w * cl;
+  });
   comp = comp / tw;
-  return clamp(comp, consensus - OUTLIER.total, consensus + OUTLIER.total);
+  const fin = clamp(comp, consensus - OUTLIER.total, consensus + OUTLIER.total);
+  return { score: fin, cuts: cuts, totalClamped: Math.abs(fin - comp) >= 0.5, rawComp: Math.round(comp * 10) / 10 };
 }
+function robustCross(consensus, crosses) { return robustCrossDetail(consensus, crosses).score; }
 
 const MISSING_LABEL = {
   legend: { hqW: "HQレジェ+ 勝率", hqP: "HQレジェ+ 使用率", bscW: "Brawl Metaレジェ+ 勝率", bscP: "Brawl Metaレジェ+ 採用率", bscB: "Brawl Metaレジェ+ BAN率", gwStr: "GameWith最強", cross: "実測クロス(BIガチ/BIマルチ/BZ/SP/BAN)", proYt: "最新プロYT（直近14日）", proCons: "プロ推薦コンセンサス(推薦recU・滑らかカーブ)" },
@@ -3807,6 +3909,7 @@ function computeBand(e, bandId, modeId) {
         w: it.bzM ? it.bzM.w : (it.hqM ? it.hqM.rawW : null),
         wAdj: it.bzM ? it.bzM.w : (it.hqM ? it.hqM.adjW : null),
         jumpFlag: it.jumpFlag, jumpReason: it.jumpReason, v4Mode: true,
+        provisional: !!it.provisional, provReason: it.provReason || null, holdNote: it.holdNote || null,
         isSpecialist: !!it.isSpecialist, ovRank: it.ovRank, jumpRank: it.jump
       };
     }
@@ -3817,12 +3920,13 @@ function computeBand(e, bandId, modeId) {
   const aux = made.aux || {};
   /* ⏳ 判定保留（ランク戦未計測）：全モード平均のときに、ランク戦上位帯アンカー実測（HQ も BSC も両方）が欠損しているキャラ。
      この条件に当たるキャラは総合TOP圏に混ぜず「判定保留（ランク戦未計測）」として一覧末尾の帯へ分離する（固有名の指定なし）。 */
-  const holdRanked = !!made.anchorMissing;   /* 総合＝HQ・BSC両方未計測／モード別＝BIガチ同モード・BZモード両方未計測（2026-12-30 昼④） */
+  const provEvOv = (!isModeBand && made.anchorMissing && typeof NEW_PROVISIONAL_EVIDENCE !== "undefined") ? (NEW_PROVISIONAL_EVIDENCE[e.k] || null) : null;
+  let holdRanked = !!made.anchorMissing;   /* 総合＝HQ・BSC両方未計測／モード別＝BIガチ同モード・BZモード両方未計測（2026-12-30 昼④） */
   /* 最新プロ・YouTube（直近14日の検証済み動画。言及なしは重み0で再正規化。キャップ撤廃（ytCap=100））。
      2026-12-30 昼④：モード別は「モード固有の検証済み動画」だけを使う（全体Tier表の評価を各モードに流用しない）。
      modeYtOf(k,mode) ＝ jene1219 全6モード最強初手ピック（slot1〜5→100/95/90/85/80）＋ash1222 モード別キャリー（85）。
      同一クリエイター1票（鮮度加重平均）・3人以上は中央値±YT_WINSOR・重みは総合と同じ ytWeight(uN)。 */
-  let ytE = null, ytSc = null, ytU = 0, ytFullN = 0, ytFullOnly = false, ytDecayed = false, wYt = 0, modeYtObj = null;
+  let ytE = null, ytSc = null, ytU = 0, ytFullN = 0, ytFullOnly = false, ytDecayed = false, ytCuts = [], ytMed = null, wYt = 0, modeYtObj = null;
   if (isModeBand) {
     modeYtObj = modeYtOf(e.k, modeId);
     if (modeYtObj && modeYtObj.score != null) { ytSc = modeYtObj.score; ytU = modeYtObj.uN; wYt = ytWeight(ytU); }
@@ -3834,8 +3938,12 @@ function computeBand(e, bandId, modeId) {
     ytFullN = ov ? ov.fullN : 0;
     ytFullOnly = ov ? !!ov.fullOnly : false;
     ytDecayed = ov ? !!ov.decayed : false;
+    ytCuts = (ov && ov.cuts) ? ov.cuts : [];
+    ytMed = (ov && ov.med != null) ? ov.med : null;
     wYt = (ytE && ytSc != null) ? overallYtWeight(ytU, ytFullN) : 0;
   }
+  const provisional = !!(provEvOv && ytFullN >= 3 && ytSc != null);
+  if (provisional) holdRanked = false;
   /* 🤝 プロ推薦コンセンサス（全111体共通・ランク戦の推薦/TOP/初手/実戦系動画での選出本数の順位パーセンタイル）。全モード平均のみ・判定保留は0。 */
   const pcE = (!isModeBand && !holdRanked) ? proConsensusOf(e.k) : null;
   const wCons = (pcE && pcE.pct != null && PRO_CONS_W > 0) ? PRO_CONS_W : 0;
@@ -3850,7 +3958,8 @@ function computeBand(e, bandId, modeId) {
     if (sc != null && isFinite(sc) && w[key] != null && w[key] > 0) { tw += w[key]; acc += w[key] * sc; }
   });
   const consensus = tw > 0 ? acc / tw : null;
-  const cross = consensus != null ? robustCross(consensus, made.crosses) : null;
+  const crossDet = consensus != null ? robustCrossDetail(consensus, made.crosses) : { score: null, cuts: [], totalClamped: false };
+  const cross = crossDet.score;
   /* モード別はクロス信頼度 n/(n+2500) で少数サンプル時のクロス重みを連続減衰 */
   const modeCrossConf = (isModeBand && made.raw && made.raw.n != null && !made.raw.smallN)
     ? (made.raw.n / (made.raw.n + MODE_CROSS_CONF_M)) : (isModeBand ? 0 : 1);
@@ -3863,12 +3972,16 @@ function computeBand(e, bandId, modeId) {
     add("biMP", holdRanked ? null : made.parts.biMP, w.biMP * baseScale * m30A);
     if (w.gwStr > 0) add("gwStr", holdRanked ? null : made.parts.gwStr, w.gwStr * baseScale * m30A);
     add("cross", holdRanked ? null : cross, w.cross * baseScale * modeCrossConf);
+  } else if (provisional) {
+    const gwV = (made.parts && made.parts.gwStr != null) ? made.parts.gwStr : gwPts(GW_TIER[e.k]);
+    if (gwV != null) parts.push({ key: "gwStr", label: "GameWith最強(暫定)", score: gwV, w: 15, eff: null });
+    if (provEvOv.extRef != null) parts.push({ key: "extProv", label: "最新外部指標(BP/BU/BZチーム/BTN・保守)", score: provEvOv.extRef, w: 15, eff: null });
   } else {
     mainKeys.forEach(key => add(key, holdRanked ? null : made.parts[key], holdRanked ? 0 : w[key] * baseScale * m30A));
     add("cross", cross, w.cross * baseScale);
   }
-  if (!holdRanked && wfSc != null && wWf > 0) parts.push({ key: "wf2026", label: "BSC WF2026 大会P+B", score: wfSc, w: wWf, eff: null });
-  if (!holdRanked && ytClamped != null) add("proYt", ytClamped, wYt);
+  if (!holdRanked && !provisional && wfSc != null && wWf > 0) parts.push({ key: "wf2026", label: "BSC WF2026 大会P+B", score: wfSc, w: wWf, eff: null });
+  if (!holdRanked && ytClamped != null) add("proYt", ytClamped, provisional ? 70 : wYt);
   if (!holdRanked && pcE && pcE.pct != null && wCons > 0) add("proCons", pcE.pct, wCons);
   let totW = 0;
   parts.forEach(p => { if (p.score != null) totW += p.w; });
@@ -3924,14 +4037,15 @@ function computeBand(e, bandId, modeId) {
   const banS = cs.ban != null ? cs.ban : null;
   const byKey = {}; parts.forEach(p => { byKey[p.key] = p; });
   return {
-    band: bandId, total: total, exact: (totalRaw != null ? totalRaw - penalty + totalAdj : null), totalRaw: totalRaw, baseTotal: baseTotal, vers: versObj, versAdj: versAdj, totalAdj: totalAdj, adjCapped: adjCapped, upperPct: upperPct, safeGuard: safeGuard, penalty: r1(penalty), days: rel.days, newActive: !!rel.active,
+    band: bandId, total: total, exact: (totalRaw != null ? (provisional ? Math.round((50 + ((totalRaw - penalty + totalAdj) - 50) * 0.88) * 10) / 10 : (totalRaw - penalty + totalAdj)) : null), totalRaw: totalRaw, baseTotal: baseTotal, vers: versObj, versAdj: versAdj, totalAdj: totalAdj, adjCapped: adjCapped, upperPct: upperPct, safeGuard: safeGuard, penalty: r1(penalty), days: rel.days, newActive: !!rel.active,
     recent: rec, recAdj: recAdj, rawRecAdj: recRaw, recHold: (!isModeBand && !eligAll && recRaw !== 0), eligAll: eligAll, biasAdj: biasAdj,
     modeBias: (isModeBand ? biasModeOf(modeId, e.k) : null),
-    parts: parts, missing: missing, noMeasured: !hasMeasured, holdRanked: holdRanked, consensus: consensus, cross: cross, crosses: made.crosses, crossScores: cs,
+    parts: parts, missing: missing, noMeasured: !hasMeasured, holdRanked: holdRanked, provisional: provisional, provReason: provisional ? provEvOv.reason : null, provSources: provisional ? provEvOv.sources : null, consensus: consensus, cross: cross, crosses: made.crosses, crossScores: cs,
+    outlierCuts: ytCuts.concat(crossDet.cuts || []), ytCuts: ytCuts, crossCuts: crossDet.cuts || [], crossTotalClamped: !!crossDet.totalClamped,
     wrS: wrS, pickS: pickS, banS: banS,
     yt: isModeBand
       ? (modeYtObj ? { score: ytSc, raw: ytSc, clamped: ytClamped, consensus: consensus, n: modeYtObj.n, uN: ytU, votes: modeYtObj.votes, tags: modeYtObj.tags, modeYt: true, mode: modeId } : null)
-      : (ytE ? { score: ytSc, raw: ytE.score, clamped: ytClamped, consensus: consensus, n: ytE.n, uN: ytU, fullN: ytFullN, fullOnly: ytFullOnly, decayed: ytDecayed, ids: ytE.ids, tags: ytE.tags, jp: ytE.jp || null, ov: ytE.ov || null } : null), ytW: wYt, wf2026: wfSc, wfRaw: BSC_WF2026[e.k] || null, modeCrossConf: isModeBand ? Math.round(modeCrossConf * 100) / 100 : null,
+      : (ytE ? { score: ytSc, raw: ytE.score, clamped: ytClamped, consensus: consensus, n: ytE.n, uN: ytU, fullN: ytFullN, fullOnly: ytFullOnly, decayed: ytDecayed, cuts: ytCuts, med: ytMed, ids: ytE.ids, tags: ytE.tags, jp: ytE.jp || null, ov: ytE.ov || null } : null), ytW: provisional ? 70 : wYt, wf2026: wfSc, wfRaw: BSC_WF2026[e.k] || null, modeCrossConf: isModeBand ? Math.round(modeCrossConf * 100) / 100 : null,
     modeSmallN: isModeBand ? !!(made.raw && made.raw.smallN) : false, modeBzN: isModeBand ? (made.raw && made.raw.n != null ? made.raw.n : null) : null,
     proCons: (pcE ? { n: pcE.n, pct: pcE.pct } : null), consW: wCons,
     ban: (made.raw.ban != null ? made.raw.ban : (e.ban != null ? e.ban : null)),
@@ -4510,6 +4624,166 @@ function charProfileOf(k, modeId, mapKey) {
     countered: !!(ct && ct.elig && ct.hit)
   };
 }
+/* ==== 2026-12-31 改2：複数モード「隠れ職人」検知 / 新3：日本プロ×海外統計 意見割れ / ル2：外れ値カット監査 ==== */
+let HIDDEN_CRAFT_CACHE = null, HIDDEN_CRAFT_KEY = "";
+function hiddenCraftIndex() {
+  const ck = (typeof PRO_YT_LATEST !== "undefined" ? PRO_YT_LATEST.updated_at : "") + "|" + (typeof BZ_RANKS_7D !== "undefined" ? BZ_RANKS_7D.d : "");
+  if (HIDDEN_CRAFT_CACHE && HIDDEN_CRAFT_KEY === ck) return HIDDEN_CRAFT_CACHE;
+  const out = {};
+  try {
+    const ov = rankedList("all", "all").filter(r => !(r.s && r.s.holdRanked) && r.s && r.s.total != null);
+    const ovRank = {}; ov.forEach((r, i) => { ovRank[r.e.k] = i + 1; });
+    const modes = ["gem_grab", "brawl_ball", "heist", "bounty", "hot_zone", "knockout"];
+    const byK = {};
+    modes.forEach(md => {
+      const rl = rankedList("all", md).filter(r => !(r.s && r.s.holdRanked) && !(r.s && r.s.provisional) && r.s && r.s.total != null);
+      rl.forEach((r, i) => {
+        const k = r.e.k, s = r.s;
+        const rk = i + 1;
+        const nLeg = (s.raw && s.raw.bzLegN) || s.modeBzN || 0;
+        const wr = (s.raw && s.raw.bzWin != null) ? s.raw.bzWin : null;
+        const ban = (s.raw && s.raw.bzBan != null) ? s.raw.bzBan : null;
+        const isSpec = !!s.isSpecialist;
+        // 少数サンプルノイズを除外（nLeg >= 2,000）し、TOP20入り＋勝率/BAN/特化保護裏付けあり
+        if (rk <= 20 && nLeg >= 2000 && ((wr != null && wr >= 47.0) || (ban != null && ban >= 5.0) || isSpec)) {
+          if (!byK[k]) byK[k] = [];
+          byK[k].push({ mode: md, label: (MODES[md] && MODES[md].label) || md, rank: rk, score: s.total, nLeg: nLeg, wr: wr, ban: ban, isSpec: isSpec });
+        }
+      });
+    });
+    Object.keys(byK).forEach(k => {
+      const ovR = ovRank[k];
+      if (ovR != null && ovR >= 24 && byK[k].length >= 2) {
+        const list = byK[k].slice().sort((a, b) => a.rank - b.rank);
+        const e = rosterByK()[k];
+        out[k] = { k: k, jp: e ? e.jp : k, ovRank: ovR, count: list.length, modes: list, bestJump: ovR - list[0].rank, hasSpec: list.some(x => x.isSpec) };
+      }
+    });
+  } catch (err) {}
+  HIDDEN_CRAFT_CACHE = out; HIDDEN_CRAFT_KEY = ck;
+  return out;
+}
+function hiddenCraftOf(k) { return hiddenCraftIndex()[k] || null; }
+function hiddenCraftStripHtml() {
+  const idx = hiddenCraftIndex();
+  const list = Object.values(idx).sort((a, b) => b.count - a.count || (b.hasSpec ? 1 : 0) - (a.hasSpec ? 1 : 0) || b.bestJump - a.bestJump);
+  if (!list.length) return "";
+  return `<div class="hc-strip"><strong>🔨 複数モード「隠れ職人」検知（${list.length}体・総合24位以下で2モード以上TOP20・n≥2,000）</strong><div class="hc-list">`
+    + list.map(c => `<button type="button" class="hc-item" data-bk="${esc(c.k)}"><span class="hc-top">${faceHtml(c.k, c.jp, "sm")} ${esc(c.jp)} <small>総合${c.ovRank}位</small>${c.hasSpec ? '<span class="tm-badge hc">特化</span>' : ''}</span><span class="hc-sub">${c.modes.map(m => `${esc(m.label)}${m.rank}位(${m.wr != null ? m.wr.toFixed(1) + "%" : "—"}・BAN${m.ban != null ? m.ban.toFixed(1) + "%" : "—"})`).join(" / ")}</span></button>`).join("")
+    + `</div></div>`;
+}
+let splitFilterDir = "all";
+function splitAnalysisList() {
+  const jpSet = { jene1217: 1, sou1217: 1, achapi1215: 1 };
+  const ovSet = { ash1209: 1, vlakx1216: 1, bren1217: 1, je1221: 1, gaebe1224: 1 };
+  const pm = probitFullMap();
+  const mr = (BZ_RANKS_7D && BZ_RANKS_7D.ranks && BZ_RANKS_7D.ranks.masters && BZ_RANKS_7D.ranks.masters.rows) ? BZ_RANKS_7D.ranks.masters.rows : {};
+  const mKeys = Object.keys(mr).sort((a, b) => mr[b][1] - mr[a][1]);
+  const mRank = {}; mKeys.forEach((k, i) => { mRank[k] = i + 1; });
+  const live = rankedList("all", "all").filter(r => !(r.s && r.s.holdRanked) && r.s && r.s.total != null);
+  const out = [];
+  live.forEach((r, idx) => {
+    const k = r.e.k;
+    const ytE = PRO_YT_LATEST.scores[k];
+    if (!ytE) return;
+    const jpV = [], ovV = [];
+    (ytE.ids || []).forEach((vid, i) => {
+      const v = ytVideoById(vid);
+      if (!v || v.kind !== "full-tier") return;
+      const sc = (pm[vid] && pm[vid][k] != null) ? pm[vid][k] : (ytE.pv ? ytE.pv[i] : null);
+      if (sc == null || !isFinite(sc)) return;
+      if (jpSet[vid]) jpV.push(sc);
+      if (ovSet[vid]) ovV.push(sc);
+    });
+    const jpS = jpV.length ? Math.round(jpV.reduce((a, b) => a + b, 0) / jpV.length * 10) / 10 : null;
+    const ovS = ovV.length ? Math.round(ovV.reduce((a, b) => a + b, 0) / ovV.length * 10) / 10 : null;
+    const mRow = mr[k] || null;
+    const dRow = (BZ_RANKS_7D.ranks.diamond && BZ_RANKS_7D.ranks.diamond.rows) ? BZ_RANKS_7D.ranks.diamond.rows[k] : null;
+    const bzM = mRow ? Math.round(mRow[1] * 10) : null;
+    const dJpOv = (jpS != null && ovS != null) ? Math.round((jpS - ovS) * 10) / 10 : 0;
+    const dJpBz = (jpS != null && bzM != null) ? Math.round((jpS - bzM) * 10) / 10 : 0;
+    const isStatGap = (Math.abs(dJpBz) >= 25);
+    const isYtGap = (Math.abs(dJpOv) >= 9);
+    if (!isStatGap && !isYtGap) return;
+    let dir = isYtGap ? (dJpOv > 0 ? "jp" : "ov") : "stat";
+    let why = [];
+    if (dRow && mRow && dRow[2] - mRow[2] >= 4.0) why.push("ダイヤ以下勝率が高め（低中帯膨張の傾向）");
+    if (mRow && mRow[4] >= 10 && jpS != null && jpS >= 55) why.push("上位帯BAN " + mRow[4].toFixed(1) + "%で対策枠として警戒");
+    if (mRow && mRow[5] < 5000 && bzM != null && jpS != null && bzM - jpS >= 25) why.push("マスター標本少(n=" + fmtNum(mRow[5]) + ")の職人上振れ");
+    if (r.s && r.s.ytCuts && r.s.ytCuts.some(c => c.kind === "winsor")) why.push("単独YT外れ値をル2(±" + YT_WINSOR + ")で抑制済");
+    if (mRow && mRow[2] >= 54 && jpS != null && jpS < 45) why.push("後出し・低人気特化で統計が上振れ");
+    if (mRow && mRow[2] <= 48 && jpS != null && jpS >= 60) why.push("プロ評価/操作難度が高くラダー勝率が低め");
+    if (r.s && r.s.provisional) why.push("新キャラ暫定（ランク戦集計待ち）");
+    if (!why.length) why.push(isYtGap ? "日本プロ環境と海外メタの好み・ピック傾向差" : "プロ評価と直近7日マスター統計の乖離");
+    out.push({
+      k: k, jp: r.e.jp, ovRank: idx + 1, total: r.s.total,
+      jpS: jpS, ovS: ovS, bzM: bzM, bzMRk: mRank[k] || null, bzWr: mRow ? mRow[2] : null, bzBan: mRow ? mRow[4] : null, bzN: mRow ? mRow[5] : 0,
+      dJpOv: dJpOv, dJpBz: dJpBz, dir: dir, isYtGap: isYtGap, isStatGap: isStatGap,
+      maxAbs: Math.max(Math.abs(dJpOv) * 2.2, Math.abs(dJpBz)),
+      why: why.join("・"), conf: confOf(k, "all"), provisional: !!(r.s && r.s.provisional)
+    });
+  });
+  return out.sort((a, b) => b.maxAbs - a.maxAbs);
+}
+function renderSplit() {
+  const el = document.getElementById("splitBody"); if (!el) return;
+  const all = splitAnalysisList();
+  const defs = [
+    ["all", "すべて (" + all.length + ")"],
+    ["jp", "日本高め (" + all.filter(x => x.dJpOv >= 9).length + ")"],
+    ["ov", "海外高め (" + all.filter(x => x.dJpOv <= -9).length + ")"],
+    ["stat", "統計乖離 (" + all.filter(x => x.isStatGap).length + ")"]
+  ];
+  const rows = all.filter(x => {
+    if (splitFilterDir === "jp") return x.dJpOv >= 9;
+    if (splitFilterDir === "ov") return x.dJpOv <= -9;
+    if (splitFilterDir === "stat") return x.isStatGap;
+    return true;
+  }).slice(0, 18);
+  const fHtml = `<div class="split-bar">${defs.map(([id, lbl]) => `<button type="button" class="tf-pill ${splitFilterDir === id ? "active" : ""}" data-splitdir="${id}">${esc(lbl)}</button>`).join("")}</div>`;
+  const cards = rows.map(x => {
+    const badgeCls = x.dJpOv >= 9 ? "jp" : (x.dJpOv <= -9 ? "ov" : "stat");
+    const badgeTxt = Math.abs(x.dJpOv) >= 9
+      ? ("日↔海 " + (x.dJpOv > 0 ? "+" : "") + x.dJpOv.toFixed(1) + "pt")
+      : ("YT↔BZM " + (x.dJpBz > 0 ? "+" : "") + x.dJpBz.toFixed(1) + "pt");
+    return `<div class="split-card">
+      <div class="split-head" data-bk="${esc(x.k)}">${faceHtml(x.k, x.jp, "sm")}<span>${esc(x.jp)}</span><small>総合${x.ovRank}位(${x.total}pt)</small>${confMiniHtml(x.k, "all")}${x.provisional ? '<span class="jmark prov">暫定</span>' : ""}<span class="split-diff ${badgeCls}">${esc(badgeTxt)}</span></div>
+      <div class="split-metrics">
+        <span>🇯🇵日本YT <b>${x.jpS != null ? x.jpS.toFixed(1) : "—"}</b></span>
+        <span>🌍海外YT <b>${x.ovS != null ? x.ovS.toFixed(1) : "—"}</b></span>
+        <span>📊BZマスター <b>${x.bzMRk != null ? x.bzMRk + "位" : "未掲載"}</b>${x.bzWr != null ? "（勝率" + x.bzWr.toFixed(1) + "%・BAN" + (x.bzBan != null ? x.bzBan.toFixed(1) + "%" : "—") + "・n=" + fmtNum(x.bzN) + "）" : ""}</span>
+      </div>
+      <div class="split-why">${esc(x.why)}</div>
+    </div>`;
+  }).join("");
+  el.innerHTML = `<div class="cs-note" style="margin-bottom:8px">国内YT3人（じぇね・Sou・あちゃぴ）と海外YT5人（Ash・Vlakx・Bren・je・Gaebe）・BrawlZone直近7日マスター帯のBlom Probit正規化スコアを比較。単一ソース整合で自動抽出しています。</div>`
+    + fHtml + (cards || `<div class="empty">該当する意見割れキャラはありません</div>`);
+  if (el.querySelectorAll) {
+    el.querySelectorAll("[data-splitdir]").forEach(b => b.addEventListener("click", () => { splitFilterDir = b.dataset.splitdir; renderSplit(); bindBk(); }));
+  }
+}
+function outlierAuditHtml() {
+  const live = rankedList("all", "all").filter(r => !(r.s && r.s.holdRanked) && r.s && r.s.total != null);
+  const ytWin = [], ytShr = [], crsC = [];
+  live.forEach(r => {
+    const k = r.e.k, jp = r.e.jp;
+    (r.s.ytCuts || []).forEach(c => {
+      if (c.kind === "winsor") ytWin.push({ jp, k, ...c, gap: Math.round((c.clipped - c.raw) * 10) / 10 });
+      else if (c.kind === "share") ytShr.push({ jp, k, ...c });
+    });
+    (r.s.crossCuts || []).forEach(c => crsC.push({ jp, k, ...c, gap: Math.round((c.clipped - c.raw) * 10) / 10 }));
+  });
+  ytWin.sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+  const shrUniq = {};
+  ytShr.forEach(x => { shrUniq[x.creator] = (shrUniq[x.creator] || 0) + 1; });
+  const shrTxt = Object.keys(shrUniq).map(c => c + "（" + shrUniq[c] + "体で最大18%へ上限調整）").join("・") || "該当なし";
+  const rows = ytWin.slice(0, 12).map(x => `<tr><td><span class="cut-pill win">YT丸め</span></td><td><b>${esc(x.jp)}</b></td><td>${esc(x.creator)}</td><td>${x.raw}→<b>${x.clipped}</b>（中央値${x.med}）</td><td>${x.gap > 0 ? "+" : ""}${x.gap}pt</td></tr>`).join("");
+  return `<details class="outlier-audit"><summary>🛡️ ル2 単独ソース外れ値カット監査（YT丸め ${ytWin.length}件・重み上限調整 ${ytShr.length}件・統計クロス丸め ${crsC.length}件）</summary>`
+    + `<div class="cs-note" style="margin-top:5px">Blom Probit正規化後に①中央値±<b>${YT_WINSOR}pt</b>超の単独YT外れ値を丸め、②4人以上の統合時に1人の実効重み上限を<b>${Math.round(YT_MAX_SHARE * 100)}%</b>に制限（鮮度順は維持）、③統計クロス項目を合意±${OUTLIER.sub}pt（合成±${OUTLIER.total}pt）に制限しています。</div>`
+    + `<div class="cs-note">重み上限対象: <b>${esc(shrTxt)}</b></div>`
+    + (rows ? `<table class="outlier-tbl"><thead><tr><th>種別</th><th>キャラ</th><th>ソース</th><th>補正内容</th><th>差</th></tr></thead><tbody>${rows}</tbody></table>` : "")
+    + `</details>`;
+}
 function traitPass(k, f, modeId, mapKey) {
   if (!f || f === "all") return true;
   const p = charProfileOf(k, modeId, mapKey);
@@ -4520,6 +4794,7 @@ function traitPass(k, f, modeId, mapKey) {
   if (f === "scout") return p.scout >= 3;
   if (f === "water") return p.water === 1;
   if (f === "mob") return p.mob >= 3;
+  if (f === "hc") return !!hiddenCraftOf(k);
   return true;
 }
 function traitMiniBadges(k, existingBadges, modeId, mapKey) {
@@ -4534,13 +4809,15 @@ function traitMiniBadges(k, existingBadges, modeId, mapKey) {
   }
   if (p.wb >= 2) out.push('<span class="tm-badge wb" title="壁破壊可能（破壊壁多マップで有利）">壁</span>');
   if (p.water) out.push('<span class="tm-badge wt" title="水上移動可（水多マップで有利）">水</span>');
+  const hc = (typeof hiddenCraftOf === "function") ? hiddenCraftOf(k) : null;
+  if (hc && (!mapKey)) out.push('<span class="tm-badge hc" title="' + esc("隠れ職人: 総合" + hc.ovRank + "位だが" + hc.count + "モードでTOP20(" + hc.modes.map(m => m.label + m.rank + "位").join("・") + ")") + '">職</span>');
   return out.join("");
 }
 function traitFilterBarHtml(active, kind) {
   const defs = [
     ["all", "すべて"], ["fp", "初手おすすめ"], ["ca", "初手注意"],
     ["lp", "後手おすすめ"], ["wb", "壁破壊"], ["scout", "草索敵"],
-    ["water", "水上移動"], ["mob", "高機動"]
+    ["water", "水上移動"], ["mob", "高機動"], ["hc", "隠れ職人"]
   ];
   return `<div class="trait-filter-bar" role="group" aria-label="観点フィルター">`
     + defs.map(([id, lbl]) => `<button type="button" class="tf-pill ${active === id ? "active" : ""}" data-tf="${kind}:${id}" aria-pressed="${active === id ? "true" : "false"}">${lbl}</button>`).join("")
@@ -5119,7 +5396,7 @@ let lastMetaHits = 0, lastSoloHits = 0;
    初期状態はすべて閉じ（ページ読み込みごと）。<details> は hidden で閉じておく。
    ・🎲 おすすめ = 既存のダイスモーダル（開閉トグル・active連動）
    ・⚖️ VS比較 / 🛡️ カウンター / 🧩 ビルド / 📈 育成順 = 排他アコーディオン */
-const QT_IDS = { counter: "counterSearchBox", vs: "vsBox", build: "buildBox", prio: "priorityBox" };
+const QT_IDS = { counter: "counterSearchBox", vs: "vsBox", build: "buildBox", prio: "priorityBox", split: "splitBox" };
 let qtOpen = null;
 function qtPillEl(k) { return document.getElementById(k === "dice" ? "diceBtn" : ("qtPill_" + k)); }
 function qtSync() {
@@ -5397,7 +5674,8 @@ function renderMetaTiers(list) {
   const chip = (r) => {
     const tp = [];
     if (r.s.missing && r.s.missing.length) tp.push("未取得: " + r.s.missing.join("・"));
-    if (r.s.holdRanked) tp.push(isModeView ? "⏳ 判定保留（モード実測不足）: モード主軸実測（BIガチ同モード・BZモード実測）が両方未計測" : "⏳ 判定保留（ランク戦未計測）: ランク戦上位帯アンカー実測（Brawl HQ・Brawl Meta レジェンド以上）が未計測");
+    if (r.s.provisional) tp.push("🧪 暫定（ランク戦集計待ち・確度△）: " + (r.s.provReason || "プロYT＋GW暫定＋外部指標で保守算定"));
+    if (r.s.holdRanked) tp.push(r.s.holdNote ? ("⏳ 判定保留: " + r.s.holdNote) : (isModeView ? "⏳ 判定保留（モード実測不足）: モード主軸実測（BIガチ同モード・BZモード実測）が両方未計測" : "⏳ 判定保留（ランク戦未計測）: ランク戦上位帯アンカー実測（Brawl HQ・Brawl Meta レジェンド以上）が未計測"));
     if (isModeView) {
       if (r.s.yt && r.s.yt.n) tp.push("モード別YT " + Math.round(r.s.yt.score) + "点(" + r.s.yt.uN + "人): " + (r.s.yt.tags || []).slice(0, 3).join("・"));
       if (r.s.modeSmallN) tp.push("BZモード実測は標本小(n=" + fmtNum(r.s.modeBzN || 0) + "・2,000未満)");
@@ -5407,8 +5685,9 @@ function renderMetaTiers(list) {
     if (!r.s.holdRanked) { const pr = scopeDelta(dScope, r.e.k); if (pr.d) tp.push("前回比(" + PREV_SNAPSHOT.label + "版): " + (pr.d.rank > 0 ? "↑" + pr.d.rank + "位" : (pr.d.rank < 0 ? "↓" + Math.abs(pr.d.rank) + "位" : "順位変動なし")) + "・" + dltSign(pr.d.score) + "点（前回 " + pr.d.pr + "位・" + pr.d.ps + "点 → 今回 " + pr.cur[0] + "位・" + pr.cur[1] + "点）"); }
     const mt = tp.length ? ` title="${esc(tp.join(" / "))}"` : "";
     const arrow = r.s.holdRanked ? "" : dltArrowHtml(dScope, r.e.k, rankMap[r.e.k], r.s.total);
+    const pMark = r.s.provisional ? `<span class="jmark prov" title="${esc(r.s.provReason || "ランク戦集計待ちの暫定評価")}">暫</span>` : "";
     const jMark = (isModeView && r.s.jumpFlag) ? (r.s.jumpFlag === "verified_specialist" ? `<span class="jmark spec" title="${esc(r.s.jumpReason)}">特</span>` : (r.s.jumpFlag === "verified_fit" ? `<span class="jmark fit" title="${esc(r.s.jumpReason)}">検</span>` : `<span class="jmark damp" title="${esc(r.s.jumpReason)}">抑</span>`)) : "";
-    return `<span class="tchip" data-bk="${esc(r.e.k)}"${mt}>${faceHtml(r.e.k, r.e.jp, "sm")}<span class="tname">${esc(r.e.jp)}</span><span class="sc">${r.s.holdRanked ? "保留" : scoreTxt(r.s)}</span>${jMark}${arrow}${badgeMini(r.badges, r.e.k)}${confMiniHtml(r.e.k, "all")}${currentMode === "all" ? biasV2MiniHtml(r.e.k, false) : ""}${typeof traitMiniBadges === "function" ? traitMiniBadges(r.e.k, r.badges, currentMode, null) : ""}${Object.prototype.hasOwnProperty.call(BUILDS, r.e.k) ? '<span class="bd-dot" title="おすすめビルドあり（タップで詳細）">🧩</span>' : ''}</span>`;
+    return `<span class="tchip" data-bk="${esc(r.e.k)}"${mt}>${faceHtml(r.e.k, r.e.jp, "sm")}<span class="tname">${esc(r.e.jp)}</span><span class="sc">${r.s.holdRanked ? "保留" : scoreTxt(r.s)}</span>${pMark}${jMark}${arrow}${badgeMini(r.badges, r.e.k)}${confMiniHtml(r.e.k, "all")}${currentMode === "all" ? biasV2MiniHtml(r.e.k, false) : ""}${typeof traitMiniBadges === "function" ? traitMiniBadges(r.e.k, r.badges, currentMode, null) : ""}${Object.prototype.hasOwnProperty.call(BUILDS, r.e.k) ? '<span class="bd-dot" title="おすすめビルドあり（タップで詳細）">🧩</span>' : ''}</span>`;
   };
   const tfEl = document.getElementById("metaTraitFilter"); if (tfEl && typeof traitFilterBarHtml === "function") tfEl.innerHTML = traitFilterBarHtml(metaTraitFilter, "meta");
   const html = TIER_DEFS.map(df => {
@@ -5423,6 +5702,8 @@ function renderMetaTiers(list) {
       </div>`;
   }).join("");
   const heldRows = held.filter(r => matchQ(metaSearchBlob(r)) && favPass(r.e.k) && traitPass(r.e.k, metaTraitFilter, currentMode, null));
+  const hcStrip = (!isModeView && (metaTraitFilter === "hc" || metaTraitFilter === "all") && typeof hiddenCraftStripHtml === "function") ? hiddenCraftStripHtml() : "";
+  const heldDetail = heldRows.map(r => r.s.holdNote ? `<br>・<b>${esc(r.e.jp)}</b>：${esc(r.s.holdNote)}` : "").join("");
   const heldHtml = heldRows.length ? `
       <div class="tier-row t-hold">
         <div class="tier-lbl">⏳<small>判定保留</small></div>
@@ -5430,8 +5711,8 @@ function renderMetaTiers(list) {
           ${heldRows.map(chip).join("")}
         </div>
       </div>
-      <div class="brk-note">⏳ <b>判定保留${isModeView ? "（モード実測不足）" : "（ランク戦未計測）"}</b>：${isModeView ? "モード主軸実測（BIガチ同モード・BZモード実測）の両方がまだ無いキャラは、モード別スコアを保留にしてこの帯に分離しています（TOP圏には入れません）。実測が取得でき次第、自動で通常の順位へ入ります。" : "ランク戦上位帯アンカー実測（Brawl HQ・Brawl Meta レジェンド以上）の両方がまだ無いキャラは、総合スコアを保留にしてこの帯に分離しています（TOP圏には入れません）。実測が取得でき次第、自動で通常の順位へ入ります。"}</div>` : "";
-  document.getElementById("metaTierRows").innerHTML = (html + heldHtml) || `<div class="empty">当てはまるキャラが見つかりませんでした</div>`;
+      <div class="brk-note">⏳ <b>判定保留${isModeView ? "（モード実測不足）" : "（ランク戦未計測）"}</b>：${isModeView ? "モード主軸実測（BIガチ同モード・BZモード実測）の両方がまだ無いキャラは、モード別スコアを保留にしてこの帯に分離しています（TOP圏には入れません）。" : "ランク戦上位帯アンカー実測がまだ無いキャラを分離しています。"}${heldDetail}</div>` : "";
+  document.getElementById("metaTierRows").innerHTML = ((metaTraitFilter === "hc" ? hcStrip : "") + html + (metaTraitFilter !== "hc" ? hcStrip : "") + heldHtml) || `<div class="empty">当てはまるキャラが見つかりませんでした</div>`;
   lastMetaHits = TIER_DEFS.reduce((n, df) => n + ((tiers[df.k] || []).filter(r => matchQ(metaSearchBlob(r)) && favPass(r.e.k) && traitPass(r.e.k, metaTraitFilter, currentMode, null)).length), 0) + heldRows.length;
 }
 
@@ -7021,7 +7302,7 @@ function renderAll() {
     ? `${mapObj.jp}（${mapObj.en}）：マップ別スコア v4（${mapObj.scope === "ranked" ? "モードv4土台＋HQ直近7d/半減期3d差分＋24h未満BS PICK＋地形｜ガチバトル固定プール" : "モードv4土台＋地形のみ暫定（HQマップ未計測・旧30dトロフィー不使用）｜通常ローテ"}）${mapIsToday(currentMap) ? "・今日" : ""}`
     : (isMode
       ? `${m.label} v4：総合パワー土台＋BrawlZone直近7日・Brawl HQ直近7日/半減期3日の採用・BAN・勝率差分｜特化保護・急上昇検証｜モード動画は対象がある場合のみ補正`
-      : `ガチ勢（上位帯3v3）：プロYouTube全キャラTier表の正規化統合${YT_FULL_W}%（対象票が2人以上の場合）＋上位帯実測＆クロス${100-YT_FULL_W-BSC_WF_W}%＋BSC WF2026大会P/B ${BSC_WF_W}%。鮮度とバランス調整日を反映。`);
+      : `ガチ勢（上位帯3v3）：プロYouTube全キャラTier表の正規化統合${YT_FULL_W}%（ル2: ±${YT_WINSOR}丸め・1人上限${Math.round(YT_MAX_SHARE*100)}%）＋上位帯実測＆クロス${100-YT_FULL_W-BSC_WF_W}%＋BSC WF2026大会P/B ${BSC_WF_W}%。新キャラは暫定△で反映。`);
   document.getElementById("topTitle").textContent = mapObj ? `${mapObj.jp} TOP8 詳しい根拠` : `${isMode ? m.label + " " : ""}TOP8 詳しい根拠`;
   document.getElementById("topNote").textContent = mapObj ? `${m.label}・${mapObj.jp} 上位8体・マップ別内訳つき` : `${b.label}${isMode ? "・" + m.label : ""} 上位8体・スコア内訳つき`;
 
@@ -7035,8 +7316,9 @@ function renderAll() {
   if (mapObj) { renderRankTierView(overallRank); renderMapTiers(ranked); renderMapCards(ranked); } else if (!renderRankTierView(overallRank)) { renderMetaTiers(ranked); renderMetaCards(ranked, overallRank); }
   renderCounterBox();
   renderPatchWatch();
+  if (typeof renderSplit === "function") renderSplit();
 
-  document.getElementById("metaSources").innerHTML = sourceAuditHtml() + DATA.meta_sources_html + mapSourcesHtml() + ytVideosHtml("ranked") + extraSourcesHtml();
+  document.getElementById("metaSources").innerHTML = sourceAuditHtml() + outlierAuditHtml() + DATA.meta_sources_html + mapSourcesHtml() + ytVideosHtml("ranked") + extraSourcesHtml();
   document.getElementById("updateLogBody").innerHTML = ytVideosHtml("all") + DATA.update_log_html;
 
   renderSolo();
@@ -7468,7 +7750,7 @@ function sheetHtml(k) {
   h += `<div class="sheet-block"><h4>🚫 マップ別BAN率（BTNガチバトル・上位8入り）</h4>`;
   h += bl.length ? `<div class="cs-note">${bl.slice(0, 6).map(x => `${esc(x[0])} <b>${x[1].toFixed(1)}%</b>（${x[2]}位）`).join("・")}${bl.length > 6 ? ` ほか${bl.length - 6}マップ` : ""}</div><div class="cs-note">集計 ${esc(MAP_BAN_META.from)}〜${esc(MAP_BAN_META.to)}・全ランク・保存上位8体のみ。</div>` : `<div class="cs-note">保存している24マップのBAN率上位8体には入っていません（未取得/対象外）。</div>`;
   h += `</div>`;
-  h += `<div class="sheet-block"><h4>📊 データ確度・バイアス点検</h4>${(() => { const cf = confOf(k, "all"); const bv = biasV2Of(k); const scf = confOf(k, "solo"); let out = `<div class="cs-note"><b>3v3確度 ${cf.lvl}（${cf.score}/100）</b>：${esc(cf.reason)}</div><div class="cs-note"><b>ソロ確度 ${scf.lvl}（${scf.score}/100）</b>：${esc(scf.reason)}</div>`; if (bv && bv.hateBan) out += `<div class="bd-swap">🚫 <b>嫌われBAN抑制 ${bv.hateAdj}pt</b>：${esc(bv.hateReason)}</div>`; if (bv && bv.popTrap) out += `<div class="bd-swap">📈 <b>人気使用バイアス抑制 ${bv.popAdj}pt</b>：${esc(bv.popReason)}</div>`; if (bv && bv.realBanProt) out += `<div class="cs-note">🛡️ <b>真の上位帯強BAN保護</b>：マスターBAN ${bv.mBan != null ? bv.mBan.toFixed(1) + "%" : "—"}（プロ/上位帯の実力裏付けがあるため抑制対象外）</div>`; return out; })()}</div>`;
+  h += `<div class="sheet-block"><h4>📊 データ確度・バイアス点検・ル2外れ値カット</h4>${(() => { const cf = confOf(k, "all"); const bv = biasV2Of(k); const scf = confOf(k, "solo"); const lRes = computeBand(e, "legend", "all"); const hc = (typeof hiddenCraftOf === "function") ? hiddenCraftOf(k) : null; let out = `<div class="cs-note"><b>3v3確度 ${cf.lvl}（${cf.score}/100）</b>：${esc(cf.reason)}</div><div class="cs-note"><b>ソロ確度 ${scf.lvl}（${scf.score}/100）</b>：${esc(scf.reason)}</div>`; if (lRes && lRes.provisional) out += `<div class="bd-swap">🧪 <b>新キャラ暫定評価（保留解消・ランク戦集計待ち）</b>：${esc(lRes.provReason || "")}</div>`; if (hc) out += `<div class="cs-note">🔨 <b>隠れ職人検知</b>：総合${hc.ovRank}位ですが <b>${hc.modes.map(m => esc(m.label) + m.rank + "位").join("・")}</b> で上位安定（n≥2,000）。</div>`; if (lRes && lRes.outlierCuts && lRes.outlierCuts.length) out += `<div class="bd-swap">🛡️ <b>ル2 単独ソース外れ値カット適用（${lRes.outlierCuts.length}件）</b>：${lRes.outlierCuts.map(c => c.kind === "winsor" ? (esc(c.creator) + " " + c.raw + "→" + c.clipped + "(中央値" + c.med + ")") : (c.kind === "share" ? (esc(c.creator) + " 重み" + c.oldShare + "%→" + c.newShare + "%") : (esc(c.label) + " " + c.raw + "→" + c.clipped + "(合意" + c.med + ")"))).join("／")}</div>`; if (bv && bv.hateBan) out += `<div class="bd-swap">🚫 <b>嫌われBAN抑制 ${bv.hateAdj}pt</b>：${esc(bv.hateReason)}</div>`; if (bv && bv.popTrap) out += `<div class="bd-swap">📈 <b>人気使用バイアス抑制 ${bv.popAdj}pt</b>：${esc(bv.popReason)}</div>`; if (bv && bv.realBanProt) out += `<div class="cs-note">🛡️ <b>真の上位帯強BAN保護</b>：マスターBAN ${bv.mBan != null ? bv.mBan.toFixed(1) + "%" : "—"}（プロ/上位帯の実力裏付けがあるため抑制対象外）</div>`; return out; })()}</div>`;
   h += `<div class="sheet-block"><h4>🏆 ソロバトロワ 自動補正（人気偏重・常時職人）</h4>${(() => { try { return soloBiasSheetHtml(k); } catch (e) { return ""; } })()}</div>`;
   h += `<div class="sheet-block"><h4>🧩 おすすめビルド<span class="src">${esc(buildSummaryObj(k).src || "")}</span></h4>${buildDetailHtml(k)}</div>`;
   h += `<div class="sheet-actions"><button type="button" class="sheet-btn primary" data-bkcs="${esc(k)}">🛡️ ${esc(e.jp)}のカウンター検索へ</button><button type="button" class="sheet-btn" data-ownt="${esc(k)}">${isOwn(k) ? "Lv11登録を外す" : "Lv11として登録"}</button></div>`;
@@ -7686,6 +7968,8 @@ function priorityModel() {
   const rows = ROSTER.map(e => {
     const a = computeScore(e, "all", "all"), l = computeScore(e, "legend", "all");
     const holdRanked = !!(l && l.holdRanked);
+    const provisional = !!(l && l.provisional);
+    const provReason = (l && l.provReason) || null;
     const sa = a && a.total != null ? a.total : null, sl = l && l.total != null ? l.total : null;
     const base = (sa != null && sl != null) ? (sa + sl) / 2 : (sa != null ? sa : (sl != null ? sl : null));
     let cnt = 0, floor = null, measuredModes = 0; const ms = {};
@@ -7703,7 +7987,7 @@ function priorityModel() {
     const soloRank = (sr && sr.scores && sr.scores.all) ? sr.scores.all.rank : null;
     const pr = prioPatchOf(e.k);
     const prof = (typeof charProfileOf === "function") ? charProfileOf(e.k) : null;
-    return { k: e.k, jp: e.jp, holdRanked: holdRanked, base: base, overall: sa, legend: sl, cnt: cnt, measuredModes: measuredModes, floor: floor, vers: vers, solo: solo, soloRank: soloRank, patch: pr, modes: ms, prof: prof };
+    return { k: e.k, jp: e.jp, holdRanked: holdRanked, provisional: provisional, provReason: provReason, base: base, overall: sa, legend: sl, cnt: cnt, measuredModes: measuredModes, floor: floor, vers: vers, solo: solo, soloRank: soloRank, patch: pr, modes: ms, prof: prof };
   });
   const w = prioSoloIncl ? PRIO_W_SOLO : PRIO_W_V3;
   rows.forEach(r => {
@@ -7726,6 +8010,7 @@ function priorityModel() {
 }
 function prioTake(r) {
   if (r.holdRanked) return "ランク戦上位帯の実測が未計測のため判定保留中。データ取得後に自動で通常順位へ反映します。";
+  if (r.provisional) return "🧪 暫定（確度△・12%保守縮小）：" + (r.provReason || "ランク戦集計待ちのためプロYT＋GW暫定＋最新外部指標で算出");
   if (PICKLE_TAKES[r.k]) return PICKLE_TAKES[r.k];
   const p = r.patch;
   if (p.cls === "up") return p.tags.join("・") + "の予告組（未実装）。実装されたら優先度が上がるので、素材を確保しつつ様子見で。";
@@ -7744,12 +8029,12 @@ function prioBasisHtml(r) {
 }
 function prioCardHtml(r) {
   const f = v => (v == null || !isFinite(v)) ? "—" : Number(v).toFixed(1);
-  return `<div class="prio-card ${r.rank != null && r.rank <= 3 ? "top" : ""}"><div class="prio-rk">${r.rank != null ? r.rank + "<small>位</small>" : "⏳"}</div><div class="prio-body"><div class="prio-name"><span data-bk="${esc(r.k)}" style="cursor:pointer">${faceHtml(r.k, r.jp, "sm")} ${esc(r.jp)}</span>${isOwn(r.k) ? '<span class="badge own">Lv11</span>' : ""}<span class="prio-sc">${f(r.total)}点</span></div>${prioBasisHtml(r)}<div class="prio-take">${esc(prioTake(r))}</div></div></div>`;
+  return `<div class="prio-card ${r.rank != null && r.rank <= 3 ? "top" : ""}"><div class="prio-rk">${r.rank != null ? r.rank + "<small>位</small>" : "⏳"}</div><div class="prio-body"><div class="prio-name"><span data-bk="${esc(r.k)}" style="cursor:pointer">${faceHtml(r.k, r.jp, "sm")} ${esc(r.jp)}</span>${r.provisional ? '<span class="jmark prov">暫</span>' : ""}${isOwn(r.k) ? '<span class="badge own">Lv11</span>' : ""}<span class="prio-sc">${f(r.total)}点</span></div>${prioBasisHtml(r)}<div class="prio-take">${esc(prioTake(r))}</div></div></div>`;
 }
 function prioRowHtml(r) {
   const f = v => (v == null || !isFinite(v)) ? "—" : v;
   const pf = r.prof ? `・${r.prof.pickType}` : "";
-  return `<button type="button" class="prio-row" data-bk="${esc(r.k)}"><span class="prk">${r.rank != null ? r.rank : "—"}</span>${faceHtml(r.k, r.jp, "sm")}<span class="pnm">${esc(r.jp)}${isOwn(r.k) ? ' <span class="lvmark">Lv11</span>' : ""}</span><span class="psc">${r.total != null ? r.total.toFixed(1) + "点" : "保留"}</span><span class="psub">汎用${r.cnt}/${r.measuredModes || 6}・最低${f(r.floor)}・ソロ${f(r.solo)}${esc(pf)}</span></button>`;
+  return `<button type="button" class="prio-row" data-bk="${esc(r.k)}"><span class="prk">${r.rank != null ? r.rank : "—"}</span>${faceHtml(r.k, r.jp, "sm")}<span class="pnm">${esc(r.jp)}${r.provisional ? ' <span class="jmark prov">暫</span>' : ""}${isOwn(r.k) ? ' <span class="lvmark">Lv11</span>' : ""}</span><span class="psc">${r.total != null ? r.total.toFixed(1) + "点" : "保留"}</span><span class="psub">汎用${r.cnt}/${r.measuredModes || 6}・最低${f(r.floor)}・ソロ${f(r.solo)}${esc(pf)}</span></button>`;
 }
 function prioFormulaHtml() {
   const w = prioSoloIncl ? PRIO_W_SOLO : PRIO_W_V3;
@@ -7889,7 +8174,7 @@ function vsInfo(k) {
   const r = roleOf(k), ye = ytEntryOf(k), pc = proConsensusOf(k);
   const rk = vsRankIndex()[k] || { rank: null, tier: null };
   const ytSc = ye && ye.score != null ? ytFreshScore(ye) : null;
-  return { k: k, jp: e.jp, total: (a ? a.total : null), legend: (l ? l.total : null), holdRanked: !!(l && l.holdRanked),
+  return { k: k, jp: e.jp, total: (a ? a.total : null), legend: (l ? l.total : null), holdRanked: !!(l && l.holdRanked), provisional: !!(l && l.provisional),
     rank: rk.rank, tier: rk.tier,
     solo: (soloS ? soloS.total : null), soloRank: (soloS ? soloS.rank : null), soloTier: (soloS ? soloS.tier : null),
     soloT4: (soloT4 ? soloT4.total : null), soloT4Rank: (soloT4 ? soloT4.rank : null), soloT4Tier: (soloT4 ? soloT4.tier : null),
