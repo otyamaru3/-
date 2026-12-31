@@ -3013,7 +3013,7 @@ function v4ModeIndex(modeId) {
         const why = [];
         if (nLeg < 2000) why.push("標本小 n=" + fmtNum(nLeg));
         if (!realBzPresence) why.push("上位帯P/B低 P=" + pM.toFixed(1) + "%/B=" + bM.toFixed(1) + "%");
-        if (!agree) why.push("BZ/HQ方向不一致");
+        if (!agree) why.push(!it.hqM ? "HQ未計測・複数ソース未照合" : "BZ/HQ方向不一致");
         const dampedDelta = clamp(it.delta * V4_CFG.modeDampMul, V4_CFG.modeDiffLo, V4_CFG.modeDampMax);
         it.final = clamp(it.ov + dampedDelta + Math.min(it.ytBonus, 2), 5, 99);
         it.jumpFlag = "noise_damped";
