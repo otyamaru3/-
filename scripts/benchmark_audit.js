@@ -301,8 +301,8 @@ console.log(`  レイ修正後:`, JSON.stringify(report.reyBuild));
 const fails = [];
 if (report.bzResidualAnomalies > 0) fails.push(`BZ残存異常値 ${report.bzResidualAnomalies}件`);
 if (report.lowGears.length > 0) fails.push(`低採用ギア(<20%)残存 ${report.lowGears.length}件`);
-if (report.mapDataCount !== 40) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待40)`);
-if (report.mapTerrainCount !== 41) fails.push(`MAP_TERRAIN件数=${report.mapTerrainCount} (期待41)`);
+if (report.mapDataCount !== 41) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待41)`);
+if (report.mapTerrainCount !== 42) fails.push(`MAP_TERRAIN件数=${report.mapTerrainCount} (期待42)`);
 if (fails.length) {
   console.error("\n[WARN/FAIL]", fails.join(" / "));
   process.exitCode = 1;
