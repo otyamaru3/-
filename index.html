@@ -7359,7 +7359,7 @@ function renderTodayStrip() {
       + `<img src="${esc(M.img || s.img || "")}" alt="${esc(M.jp || s.jp || "")}のマップ画像" loading="lazy">`
       + `<span class="tc-top"><span class="tc-mode">${esc(ml)}</span><span class="tc-today">今日</span></span>`
       + `<span class="tc-name">${esc(M.jp || s.jp || s.key)}</span>`
-      + `<span class="tc-left">${esc(fmtLeft(s.endUtc))}（〜${esc(fmtTimeJst(s.endUtc))}）${!MAP_DATA.maps[s.key] ? "・未登録" : (M.data_status === "pending_eligible_stats" ? "・暫定" : "")}</span>`
+      + `<span class="tc-left">${esc(fmtLeft(s.endUtc))}（〜${esc(fmtTimeJst(s.endUtc))}）${!MAP_DATA.maps[s.key] ? "・未登録" : (M.data_status === "pending_eligible_stats" ? "・マップ評価は参考" : "")}</span>`
       + `</${tag}>`;
   };
   bar.innerHTML = live.map(card).join("")
