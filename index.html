@@ -101,7 +101,7 @@ body {
 }
 
 /* Big 2-tab switcher */
-.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .tab {
   min-height: 52px; padding: 0 4px; border-radius: 15px; border: 2px solid var(--line); background: linear-gradient(180deg, #1B2539, #151D2E);
   color: var(--muted); font-weight: 900; font-size: 13px; cursor: pointer; min-width: 0;
@@ -113,6 +113,7 @@ body {
 .tab.active { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32); }
 .tab.active[data-tab="meta"] { background: linear-gradient(180deg, #FFD65C, #FFB22E); border-color: #FFD65C; color: #161820; }
 .tab.active[data-tab="solo"] { background: linear-gradient(180deg, #5CF08E, #2FCC70); border-color: #5CF08E; color: #0E1A14; }
+.tab.active[data-tab="ranked"] { background: linear-gradient(180deg, #4FD8FF, #1DA7E8); border-color: #4FD8FF; color: #081826 !important; }
 
 /* Search */
 .search {
@@ -600,7 +601,7 @@ table.solo-ms td:nth-child(2) { font-weight: 800; }
 .ms-head strong { font-size: 15px; }
 .ms-sub { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
 .ms-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 800; color: var(--gold); }
-.ms-tools button { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface2); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
+.ms-tools button { white-space: nowrap; flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface2); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
 .own-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 @media (min-width: 560px) { .own-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 800px) { .own-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -610,6 +611,12 @@ table.solo-ms td:nth-child(2) { font-weight: 800; }
 .own-chip .om { flex-shrink: 0; width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--line2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; }
 .own-chip.on { border-color: var(--lime); background: rgba(75, 232, 122, 0.14); }
 .own-chip.on .om { background: var(--lime); border-color: var(--lime); color: #0E1A14; }
+.own-chip-lvl { flex-wrap: nowrap; gap: 4px; padding: 4px 6px; }
+.own-chip-lvl .ot { font-size: 11px; }
+.own-lv11-btn { flex-shrink: 0; min-height: 28px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--line2); background: var(--surface2); color: var(--muted); font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; }
+.own-lv11-btn.on { border-color: var(--lime); background: rgba(75,232,122,.22); color: #86efac; }
+.own-lv-sel { flex-shrink: 0; min-height: 28px; max-width: 66px; border-radius: 7px; border: 1px solid var(--line2); background: #101827; color: var(--text); font: inherit; font-size: 10.5px; font-weight: 700; padding: 0 3px; }
+.own-io-area { width: 100%; margin-top: 4px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.4; }
 .sheet-block { margin-top: 9px; background: var(--surface2); border: 1px solid var(--line); border-radius: 11px; padding: 8px 9px; font-size: 12px; line-height: 1.55; }
 .sheet-block h4 { margin: 0 0 5px; font-size: 12.5px; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -885,6 +892,7 @@ table.solo-ms td:nth-child(2) { font-weight: 800; }
 .bi-body.sources-box h3 { font-size: 12.5px; }
 body[data-tab="meta"] .only-solo { display: none; }
 body[data-tab="solo"] .only-meta { display: none; }
+body[data-tab="ranked"] .only-meta, body[data-tab="ranked"] .only-solo { display: none; }
 
 /* ⑥ カードの読み順（顔・名前・点数 → 役割/苦手 → 内訳）・余白・文字サイズ差 */
 .rcard { padding: 13px 13px 14px; }
@@ -1146,6 +1154,40 @@ body[data-tab="solo"] .only-meta { display: none; }
   .rt-btn { padding: 4px 8px; font-size: 11px; }
   .src-audit-tbl { font-size: 10px; }
 }
+/* Ranked Season 52 Guide */
+.ranked-guide-wrap{max-width:900px;margin:0 auto;padding:4px 0 22px}
+.ranked-guide-hero{padding:18px;border:1px solid rgba(55,213,255,.26);border-radius:18px;background:linear-gradient(135deg,rgba(55,213,255,.13),rgba(185,131,255,.09)),var(--surface);box-shadow:var(--shadow-card)}
+.ranked-guide-hero h2{margin:4px 0;font-size:clamp(21px,5vw,28px)}
+.ranked-guide-hero p{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.55}
+.rg-kicker{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--cyan)}
+.rg-caveat{margin:10px 0;padding:10px 12px;border:1px solid rgba(255,200,61,.38);border-radius:12px;background:rgba(255,200,61,.08);color:#FFE2A0;font-size:11.5px;line-height:1.55}
+.rg-mode-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.rg-mode-btn{min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:var(--surface2);color:var(--muted);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.rg-mode-btn.active{background:rgba(56,189,248,.22);border-color:#38bdf8;color:#f8fafc}
+.rg-label{display:block;margin:8px 0 5px;color:var(--muted);font-weight:800;font-size:12px}
+.rg-select{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;background:#111b2e;color:var(--text);font:inherit;font-weight:800;font-size:13px}
+.rg-map-frame{margin:12px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0e1626;position:relative}
+.rg-map-image{display:block;width:100%;max-height:340px;object-fit:contain;margin:0 auto}
+.rg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.rg-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--surface),rgba(20,29,46,.92));box-shadow:var(--shadow-card)}
+.rg-card h3{margin:0 0 8px;font-size:14.5px;color:var(--cyan)}
+.rg-card p,.rg-card li{font-size:12px;color:var(--muted);line-height:1.58;margin:4px 0}
+.rg-card ul{margin:4px 0 0 16px;padding:0}
+.rg-picks{display:grid;gap:7px}
+.rg-pick{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;padding:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.rg-pick b{color:var(--text);font-size:12.5px}
+.rg-rank{color:var(--gold);font-size:10.5px;font-weight:900;white-space:nowrap;padding-top:2px}
+.rg-own{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:5px;background:rgba(75,232,122,.22);border:1px solid rgba(75,232,122,.4);color:#86efac;font-size:9.5px;font-weight:800;vertical-align:middle}
+.rg-warn{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:5px;background:rgba(248,113,113,.2);color:#fca5a5;font-size:9.5px;font-weight:800}
+.rg-small{font-size:10.5px!important;color:#94a3b8!important}
+.rg-phase{display:grid;gap:6px}
+.rg-phase div{padding:7px 9px;border-radius:9px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.16);font-size:11.5px;color:#cbd5e1;line-height:1.5}
+.rg-phase b{color:#7dd3fc}
+.rg-empty{padding:10px;border:1px dashed var(--line2);border-radius:10px;color:var(--muted);font-size:11.5px;line-height:1.5}
+.rg-source{margin-top:12px;font-size:10.5px;color:#94a3b8;line-height:1.6}
+.rg-source a{color:#7dd3fc}
+.rg-full{grid-column:1 / -1}
+@media(max-width:600px){.rg-grid{grid-template-columns:1fr}.ranked-guide-hero{padding:14px}.tab{font-size:11.5px;min-height:48px}}
 
 </style>
 </head>
@@ -1171,7 +1213,22 @@ body[data-tab="solo"] .only-meta { display: none; }
   <nav class="tabs" role="tablist" aria-label="ランキング切替">
     <button class="tab active" data-tab="meta" role="tab" aria-selected="true">📊 環境Tier</button>
     <button class="tab" data-tab="solo" role="tab" aria-selected="false">🏆 ソロバトロワ</button>
+    <button class="tab" data-tab="ranked" role="tab" aria-selected="false">⚔️ ガチバトル攻略</button>
   </nav>
+  <section class="panel" id="panel-ranked" aria-label="ガチバトル攻略">
+    <div class="ranked-guide-wrap">
+      <div class="ranked-guide-hero">
+        <span class="rg-kicker">RANKED / SEASON 52（2026-12-17〜2027-01-20）</span>
+        <h2>⚔️ ガチバトル マップ攻略</h2>
+        <p>シーズン52固定24マップ（6モード×4）を単一ソースで同期。地形・勝ち筋・真の強BAN（嫌われBAN分離）・初手/後手TOP3・編成・3段階立ち回り・NG/人気罠・ビルド差し替え・所持Lv11表示を1画面で確認できます。</p>
+      </div>
+      <div class="rg-caveat" id="rankedCaveat"></div>
+      <div class="rg-mode-bar" id="rankedModeBar" role="group" aria-label="攻略モード絞込"></div>
+      <label class="rg-label" for="rankedMapSelect">攻略するマップ（24マップ）</label>
+      <select id="rankedMapSelect" class="rg-select" aria-label="ガチバトル攻略マップ"></select>
+      <div id="rankedGuideContent" aria-live="polite"></div>
+    </div>
+  </section>
 
   <!-- TAB 1: Overall Meta Tier -->
   <section class="panel active" id="panel-meta">
@@ -1233,7 +1290,7 @@ body[data-tab="solo"] .only-meta { display: none; }
         <span class="search-status" id="searchStatus" aria-live="polite"></span>
       </div>
       <div class="prof-line" id="profLine"></div>
-      <div class="own-note" id="ownNoteMeta">💡 <b>Lv11だけ</b>：閲覧用リンクでは、他の人と混ざらないよう<b>保存されない端末があります</b>（その場限り・ページを閉じるとリセット）。アプリで開いたときは保存されます。</div>
+      <div class="own-note" id="ownNoteMeta">🔒 <b>持ちキャラ・プレイヤータグ</b>：登録データはこの端末のブラウザ（<code>localStorage</code>）にのみ保存され、外部サーバーへ自動送信されません。未登録時は内蔵デフォルト（<code>#2QCYQYGRY0</code>）を表示します。</div>
       <div class="band-single" role="note">🎯 <b>ガチ勢基準</b>（上位帯3v3：プロYouTube＋BrawlZone 7日＋DraftMeta調整後＋Brawl HQ＋GameWith最強）</div>
       <div class="rt-wrap" id="rankTierWrap">
         <div class="mode-label">ランク帯切替（全モードのみ・BrawlZone直近7日 626万戦実測）</div>
@@ -1242,7 +1299,7 @@ body[data-tab="solo"] .only-meta { display: none; }
           <button type="button" class="rt-btn" data-rt="masters">マスター〜プロ<small>111万戦</small></button>
           <button type="button" class="rt-btn" data-rt="legendary">レジェンド<small>304万戦</small></button>
           <button type="button" class="rt-btn" data-rt="mythic">ミシック<small>153万戦</small></button>
-          <button type="button" class="rt-btn" data-rt="diamond">ダイヤ以下<small>58万戦</small></button>
+          <button type="button" class="rt-btn" data-rt="diamond">ダイヤ以下<small>参考・不安定</small></button>
         </div>
         <div class="rt-note" id="rankTierNote" hidden></div>
       </div>
@@ -1301,7 +1358,7 @@ body[data-tab="solo"] .only-meta { display: none; }
         <button class="fav-filter own-edit" id="ownEditBtnS" type="button">⚙ 持ちキャラ登録</button>
         <span class="search-status" id="searchStatusS" aria-live="polite"></span>
       </div>
-      <div class="own-note" id="ownNoteSolo">💡 <b>Lv11だけ</b>：閲覧用リンクでは、他の人と混ざらないよう<b>保存されない端末があります</b>（その場限り・ページを閉じるとリセット）。アプリで開いたときは保存されます。</div>
+      <div class="own-note" id="ownNoteSolo">🔒 <b>持ちキャラ・プレイヤータグ</b>：登録データはこの端末のブラウザ（<code>localStorage</code>）にのみ保存され、外部サーバーへ自動送信されません。未登録時は内蔵デフォルト（<code>#2QCYQYGRY0</code>）を表示します。</div>
     </div>
     <div class="band-switch solo-switch" role="group" aria-label="ソロ集計モード切替">
       <button class="solo-btn active" data-solo-mode="all">総合<small>top4＋1位の平均</small></button>
@@ -1359,7 +1416,7 @@ body[data-tab="solo"] .only-meta { display: none; }
         <div class="bi-body sources-box" id="soloSources"></div>
       </details>
       <details class="ref-item" id="updateLog">
-        <summary><span>🕒 更新ログ・変更履歴（最新: 2026-12-30 夕方 ティア表精査・補正上限修正）</span><span class="caret" aria-hidden="true">▼</span></summary>
+        <summary><span>🕒 更新ログ・変更履歴（最新: 2026-12-31 昼 ソロ根本改善・タグ登録・ガチバトル攻略・小文字監査）</span><span class="caret" aria-hidden="true">▼</span></summary>
         <div class="bi-body" id="updateLogBody"></div>
       </details>
     </div>
@@ -1396,16 +1453,27 @@ body[data-tab="solo"] .only-meta { display: none; }
 <div class="modal-mask" id="ownModal" hidden>
   <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="持ちキャラ（Lv11）登録">
     <div class="ms-head"><strong>⚙ 持ちキャラ（Lv11）登録</strong><button class="fav-btn" id="ownClose" type="button" aria-label="閉じる">✕</button></div>
-    <div class="ms-sub">持っているLv11キャラをタップで登録／解除（1体ずつ自動保存）。「Lv11だけ」フィルターが全タブ・全モード・全28マップ・ソロで効きます。<br>💡 閲覧用リンク（ほかの人と共有しているページ）では、他の人と混ざらないよう<b>保存されない端末があります</b>。その場合も、ページを開いている間はその場限りで絞り込めます。</div>
+    <div class="ms-sub">Lv11ワンタップ切替・Lv1〜11指定に対応（自動保存）。「Lv11だけ」フィルターが全タブ・全モード・全39マップ（Ranked 24＋通常 15）・ソロ・ガチバトル攻略・育成優先度に反映されます。<br>🔒 登録したタグと手持ちデータはこの端末の <code>localStorage</code> のみに保存し、<b>外部へ自動送信しません</b>。外部プロフィール確認リンクをご自身で開く場合のみ、そのリンク先にタグが渡ります（認証なし公開CORS APIによるプレイヤー直接取得は不可のため、手動登録・貼付インポート方式を採用）。</div>
     <div class="own-profile-box" id="ownProfileBox">
       <div class="cs-note" id="ownProfileLine"></div>
-      <label class="own-tag-lbl" for="ownTagInput">👤 マイキャラ自動読込（プレイヤータグ）</label>
+      <label class="own-tag-lbl" for="ownTagInput">👤 プレイヤープロフィール（端末内保存・複数タグ切替）</label>
       <div class="own-tag-row">
         <input class="own-tag-input" id="ownTagInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="#プレイヤータグ（例: #2QCYQYGRY0）" value="#2QCYQYGRY0" aria-label="プレイヤータグ（#あり/#なし両対応・O→0自動補正）">
-        <button class="own-tag-btn" id="ownTagLoad" type="button">自動読込</button>
+        <button class="own-tag-btn" id="ownTagLoad" type="button">登録・切替</button>
+        <button class="own-tag-btn" id="ownBuiltinBtn" type="button">#2QCYQYGRY0へ戻す</button>
       </div>
       <div class="own-tag-status" id="ownTagStatus" aria-live="polite"></div>
-      <div class="own-tag-sub"><a id="ownTagLink" href="https://brawlify.com/player/2QCYQYGRY0" target="_blank" rel="noopener">Brawlifyでプロフィールを見る ↗</a>・タグは #あり/#なし両対応・末尾の「O」は「0」へ自動補正・Lv11だけを登録します</div>
+      <div class="own-tag-sub"><a id="ownTagLink" href="https://brawlify.com/player/2QCYQYGRY0" target="_blank" rel="noopener noreferrer">Brawlifyでプロフィールを見る ↗</a>・許可文字: <code>0,2,8,9,P,Y,L,Q,G,R,J,C,U,V</code>（3〜15文字・<code>O→0</code>自動補正）・#あり/#なし両対応</div>
+      <label class="own-tag-lbl" for="ownSearch">🔎 キャラ検索（日・英）</label>
+      <input id="ownSearch" class="own-tag-input" type="search" placeholder="キャラ名で絞り込み（例: シェリー / shelly）" autocomplete="off">
+      <label class="own-tag-lbl" for="ownImportText">📋 手持ちデータ貼付インポート（JSON または 1行形式）</label>
+      <div class="cs-note">JSON例: <code>{"tag":"#2QCYQYGRY0","name":"プレイヤー","power11":["SHELLY"],"power10":["EDGAR"]}</code>／テキスト例: <code>シェリー Lv11</code>（改行区切り）。50KB上限・既知キャラ＆Lv1〜11のみ受付・不正入力は部分更新しません。</div>
+      <textarea id="ownImportText" class="own-tag-input own-io-area" rows="4" placeholder='JSONまたは「シェリー Lv11」形式を貼り付け'></textarea>
+      <div class="own-tag-row" style="margin-top:6px">
+        <button type="button" class="own-tag-btn" id="ownImportBtn">検証して適用</button>
+        <button type="button" class="own-tag-btn" id="ownExportBtn">JSON書き出し</button>
+      </div>
+      <textarea id="ownExportText" class="own-tag-input own-io-area" rows="3" readonly placeholder="「JSON書き出し」を押すとここに表示されます" aria-label="書き出しJSON"></textarea>
     </div>
     <div class="ms-tools"><span id="ownCount">登録 0 / 111体</span><button id="ownClear" type="button">すべて外す</button></div>
     <div class="own-grid" id="ownGrid"></div>
@@ -2431,10 +2499,11 @@ const SOLO_TIER_DEFS = [
 ];
 const SOLO_META = {"updated_at":"2026-12-30","bm_total":2645409,"bm_mean":66.05,"bm_m":500,"bz_total":798226,"bz_mean":48.21,"bz_m":500,"gc_total":857930,"gc_mean":49.76,"gc_m":800,"btn_total":17500000,"btn_mean":52.4,"btn_m":300,"apt_total":453116,"apt_prior":5.5,"apt_m":500,"gw_map":{"SSS":100,"SS":90,"S+":80,"S":70,"A+":60,"A":50,"B":40},"bm_updated_at":"2026-12-30"};
 const SOLO_W = {
-  all:  { bi: 30, gw: 20, bm: 14, bz: 12, gc: 8, ax: 16 },
-  top4: { bi: 22, gw: 16, bm: 28, bz: 10, gc: 8, ax: 16 },
-  win:  { bi: 26, gw: 14, bm: 8,  bz: 20, gc: 16, ax: 16 }
+  all:  { bi: 14, gw: 10, bm: 22, bz: 22, gc: 20, ax: 12 },
+  top4: { bi: 12, gw: 8,  bm: 32, bz: 18, gc: 18, ax: 12 },
+  win:  { bi: 12, gw: 8,  bm: 12, bz: 28, gc: 28, ax: 12 }
 };
+const SOLO_OUTLIER_SUB = 25;
 /* ソロ専用4軸（チーム戦指標ゼロ・ROLE_DATAとソロ実測のみ） */
 function soloAxesOf(r) {
   const duel = (r.s.bz != null && r.s.gc != null) ? (r.s.bz * 0.55 + r.s.gc * 0.45) : (r.s.bz != null ? r.s.bz : (r.s.gc != null ? r.s.gc : 50));
@@ -2948,7 +3017,7 @@ const RECENT_ADJ = { th: 28, base: 20, div: 4, min: 3, max: 6, wBz: 0.35, wSp: 0
 
 /* ==== 2026-12-31 第2パッチ：BrawlZone 4ランク帯・ソース監査・確度◎○△・バイアス抑制 ==== */
 const BZ_RANKS_7D = {"d":"2026-12-30","w":"7d (12/23–12/30)","ranks":{"diamond":{"n":578550,"m":96425,"rows":{"bo":["S",9.3,54.8,3,15.6,17136],"bibi":["S",8.9,56.4,2.4,15.8,14165],"mr_p":["S",8.9,57.5,0.6,2.7,3323],"chuck":["S",8.4,54.6,0.3,8.5,1993],"bolt":["S",8.4,58.7,0.2,2.6,1358],"hank":["S",8.2,58.6,0.2,1.6,973],"mico":["S",8.1,57.8,0.7,13.9,4194],"juju":["S",7.8,57.1,0.2,0.8,1027],"jessie":["S",7.7,53.3,2,11,11741],"damian":["S",7.6,57.4,0.3,2.5,1515],"thunder_frogs":["S",7.6,55.1,1.6,26.2,9014],"edgar":["A",7.3,51.6,6.4,68.3,36894],"bull":["A",7.2,53.6,1.3,11.5,7487],"emz":["A",7.1,50.2,3.8,18.1,21769],"doug":["A",7.1,55.9,0.6,5.1,3756],"surge":["A",7,51.5,2.4,8.3,13825],"nita":["A",6.9,52.4,0.9,2.7,5247],"el_primo":["A",6.6,51.3,0.8,2.8,4749],"rt":["B",6.4,57,0.1,null,659],"tick":["B",6.3,52.8,2.4,31.4,13667],"carl":["B",6.2,53.1,0.6,1.7,3715],"grom":["B",6.2,52.5,0.9,6.4,5293],"brock":["B",6.1,50.9,3.8,15.8,22141],"jacky":["B",6.1,53.4,0.3,2.2,1831],"melodie":["B",6.1,52.4,0.6,3.8,3239],"leon":["B",6,49.9,1.3,4.9,7784],"mortis":["B",5.8,51.9,1.9,13.4,10917],"griff":["B",5.8,51,3.8,16.6,22045],"nori":["B",5.8,49.8,1.5,11.8,8613],"rico":["B",5.5,49.9,3.2,12.4,18513],"frank":["B",5.5,48.9,1.2,9.8,7023],"8bit":["B",5.5,48.4,1.1,4.2,6416],"chester":["B",5.5,51.1,1,2.5,5949],"starr_nova":["B",5.5,51,0.8,2.8,4716],"najia":["C",5.4,53.2,0.4,2.3,2569],"colette":["C",5.3,48,1.5,5.1,8896],"pearl":["C",5.3,50.9,0.3,0.9,1939],"belle":["C",5.2,52.1,0.5,1.8,2786],"mandy":["C",5.2,48.3,2.8,16.8,16040],"vince":["C",5.2,51.6,0.4,1.8,2053],"elizabeth":["C",5.1,50,2.3,13.7,13034],"sprout":["C",5.1,52.6,0.3,1.9,1913],"trunk":["C",5.1,51.7,0.2,1.1,909],"penny":["C",5,51.1,1,4.8,5649],"bea":["C",5,50.6,0.7,2.4,3850],"buster":["C",5,55,0.1,0.9,543],"colt":["C",4.9,48.1,3.2,8.7,18705],"nani":["C",4.9,50.8,0.5,2.2,2895],"ash":["C",4.9,51.1,0.2,1.2,882],"angelo":["C",4.9,51,0.2,1.6,1441],"lou":["C",4.7,47.7,0.7,3.8,3924],"janet":["C",4.7,48.4,1.1,2,6222],"spike":["C",4.6,47,2.2,4.8,12914],"willow":["C",4.6,50.6,0.2,0.9,1414],"tara":["C",4.5,46.5,0.6,1.8,3204],"gale":["C",4.5,49.7,0.8,2.7,4628],"eve":["C",4.5,50.4,0.2,0.6,1066],"clancy":["C",4.5,49.8,1.1,2,6199],"sirius":["C",4.5,48.6,0.7,4,3991],"meeple":["C",4.4,51.7,0.3,1.1,1758],"ollie":["C",4.4,51.2,0.1,0.9,294],"gus":["C",4.3,49.9,0.8,2.6,4710],"lily":["C",4.3,49.4,0.7,4.6,4068],"fang":["C",4.2,48.2,1.2,2.9,6852],"gray":["C",4.1,50.1,0.4,1.6,2056],"kenji":["C",4,48.4,0.6,1.8,3509],"sandy":["D",3.9,46.3,1.2,2.1,6797],"cordelius":["D",3.9,49.2,0.5,2.4,2883],"larry":["D",3.9,47.3,0.2,0.8,1313],"mina":["D",3.8,49.5,0.4,1,2255],"crow":["D",3.7,46.7,1.6,5.4,9061],"squeak":["D",3.7,46.3,2.1,8.1,12111],"sam":["D",3.7,51.1,0,0.9,257],"pam":["D",3.6,44.6,1,1.8,5885],"amber":["D",3.6,47.1,0.6,3.5,3358],"stu":["D",3.6,48.1,0.7,2.6,3977],"poco":["D",3.5,47.2,0.6,1.3,3242],"darryl":["D",3.5,46.4,0.5,1.6,2625],"rosa":["D",3.5,44.3,0.3,1.6,1452],"moe":["D",3.5,50.6,0.1,0.5,486],"buzz":["D",3.4,48.1,0.7,3.2,4289],"ziggy":["D",3.4,48.4,0.2,0.9,880],"alli":["D",3.3,47.6,0.3,2.3,1455],"pierce":["D",3.3,48.4,0.7,3.1,4051],"dynamike":["D",3.1,47,1.9,10.1,11060],"draco":["D",3.1,44.5,0.8,1.8,4882],"shelly":["D",3,42.1,1,0,6013],"otis":["D",3,48.2,0.4,1,2136],"gigi":["E",2.9,48.2,0.3,1.8,1531],"wendy":["E",2.9,50.5,0.1,1.1,467],"barley":["E",2.7,45.4,0.4,1.7,2126],"byron":["E",2.5,46,1,3.4,5808],"lola":["E",2.5,46.8,0.1,0.4,661],"shade":["E",2.5,46.7,0.8,7.6,4421],"jae_yong":["E",2.5,47.7,0,0.4,212],"finx":["E",2.3,46.3,0.1,0.5,546],"ruffs":["E",2.2,47.4,0.1,0.6,573],"lumi":["E",2,47.1,0.1,0.6,799],"glowy":["E",2,44.1,0.1,0.6,687],"max":["F",1.9,43.7,0.3,0.8,1640],"kit":["F",1.9,45.4,0.7,3,3996],"bonnie":["F",1.8,43.7,0.1,0.5,561],"cosmo":["F",1.8,45.1,0.1,0.7,762],"kaze":["F",1.7,43,0.3,1.3,1654],"berry":["F",1.3,37.8,0.5,1.8,2654],"meg":["F",1.2,37.4,0.4,1.6,2211],"gene":["F",0.9,42.4,0.2,0.7,1197],"maisie":["F",0.9,43,0.2,0.8,1265],"charlie":["F",0.6,34.6,0.1,0.5,711]}},"mythic":{"n":1532808,"m":255468,"rows":{"mr_p":["S",9.5,58.1,1.7,10.7,26671],"bo":["S",9.2,54.3,3.5,15.8,53341],"chuck":["S",8.5,54.1,0.6,10,9357],"bolt":["S",8.4,55.2,0.2,2.2,3637],"edgar":["S",8,54.3,3.2,59.9,48348],"emz":["S",7.8,52.6,2.6,11.3,39739],"bibi":["S",7.7,53.7,1.5,8,22810],"juju":["S",7.7,55.9,0.3,1.7,4968],"hank":["S",7.6,55.3,0.2,1.9,3334],"surge":["A",7.4,51.9,4.2,16.4,65060],"melodie":["A",7.2,54.6,1.1,6.9,17005],"nita":["A",7.1,53.7,0.6,1.6,8732],"jessie":["A",6.9,51.9,1.1,5.2,17177],"tara":["A",6.9,53.5,0.5,2.1,8172],"el_primo":["A",6.7,52.1,0.6,2,9774],"8bit":["A",6.7,51.8,1.2,6.6,19131],"pearl":["A",6.7,53.4,1,2.1,15100],"rosa":["A",6.5,53.2,0.2,1.7,3514],"mico":["A",6.5,52.8,1,14.7,15292],"thunder_frogs":["B",6.4,51.1,2,52.5,30291],"carl":["B",6.3,52.2,1.2,2.2,18586],"bull":["B",6.1,50.7,1.1,7.5,16184],"eve":["B",6.1,54.3,0.3,null,4609],"brock":["B",6,50.4,4.9,17.6,74416],"lou":["B",6,50.2,1.6,10.2,23946],"nori":["B",5.9,49.8,1.8,16.9,28104],"leon":["B",5.8,49.6,1,2.8,15283],"colette":["B",5.7,48.7,2.2,6.3,33505],"ash":["B",5.7,53.2,0.2,1.2,2477],"rt":["B",5.6,53.2,0.3,1.3,4042],"angelo":["B",5.6,51.8,0.6,3.2,8571],"ollie":["B",5.5,53.8,0.1,null,1291],"rico":["C",5.4,49.5,3.2,15.9,49562],"jacky":["C",5.4,52.4,0.2,1.5,2452],"mandy":["C",5.4,48.9,2.8,16.4,43596],"griff":["C",5.3,49.5,4.3,15.9,65700],"janet":["C",5.3,50.1,1.1,2.3,17468],"chester":["C",5.3,49.5,1.9,4.8,29475],"vince":["C",5.3,50,1.5,9.6,22249],"starr_nova":["C",5.2,50.3,0.8,2.4,12114],"mortis":["C",5.1,49.8,1.9,8.7,29866],"doug":["C",5.1,50.6,0.5,3.7,7807],"larry":["C",5.1,51,0.2,1,3386],"colt":["C",5,48.3,3.1,6.2,47395],"spike":["C",5,48.3,2.1,3.1,32715],"willow":["C",5,51.1,0.3,1.6,5219],"damian":["C",5,50.6,0.1,1.4,2234],"bonnie":["C",4.9,52.7,0.1,0.6,1514],"shelly":["C",4.8,48.6,0.4,0,6803],"tick":["C",4.8,49.1,1.6,20.3,24144],"kenji":["C",4.8,51.6,0.3,1.2,4711],"trunk":["C",4.8,51.5,0.1,0.9,1575],"frank":["C",4.6,48.6,0.3,2.6,4465],"sandy":["C",4.6,49.3,0.6,1.4,9599],"grom":["C",4.6,48.1,0.7,4.7,10690],"sprout":["C",4.5,50,0.6,3.4,8830],"elizabeth":["C",4.3,47.8,2.1,9.2,31512],"darryl":["C",4.3,49.3,0.3,1.1,5149],"bea":["C",4.3,48.6,0.6,2.6,9544],"gale":["C",4.3,48.4,1.2,4.5,18304],"nani":["C",4.3,48.4,0.8,3,12107],"amber":["C",4.3,48.4,0.9,6.5,14142],"clancy":["C",4.3,49.3,1.1,1.9,16313],"gray":["C",4.2,49.2,0.8,2.1,12312],"belle":["C",4.1,48.2,0.7,2,10647],"gus":["C",4.1,48.5,1.4,2.8,21946],"sirius":["C",4.1,47.8,0.5,2.5,7624],"najia":["C",4.1,48.5,0.9,5.2,13814],"pam":["D",3.9,46.9,0.5,1.3,7484],"alli":["D",3.9,48.4,0.4,3.5,6470],"penny":["D",3.8,47.4,1,3.7,14751],"lily":["D",3.8,48,0.6,3.5,9446],"otis":["D",3.7,49.1,0.9,1.5,13042],"barley":["D",3.6,48,0.3,1.4,5199],"mina":["D",3.6,47.9,0.7,1.6,11073],"poco":["D",3.5,48.1,0.3,0.8,4645],"fang":["D",3.5,46.7,0.7,1.7,11209],"stu":["D",3.4,47,0.9,2.3,13430],"squeak":["D",3.4,45.9,1.5,5.2,23330],"gigi":["D",3.4,48.8,0.5,3,7299],"charlie":["D",3.3,47.8,0.1,0.5,1457],"buster":["D",3.2,49.5,0.1,0.7,1755],"cordelius":["D",3.2,46.8,0.5,1.7,8081],"max":["D",3,46.8,0.3,0.9,4435],"lola":["D",3,49.4,0.1,0.5,904],"draco":["D",3,46.2,0.2,1,3404],"sam":["E",2.9,48.9,0,0.7,416],"kaze":["E",2.7,46.5,0.2,1.2,3021],"moe":["E",2.6,46.8,0.2,0.7,2401],"meeple":["E",2.6,45.8,0.5,1.3,7481],"crow":["E",2.5,44.5,0.6,2.1,9169],"gene":["E",2.5,47.2,0.4,1,5482],"glowy":["E",2.5,45.5,0.1,0.6,1848],"cosmo":["E",2.5,47.2,0.1,0.8,1753],"buzz":["E",2.4,45.9,0.4,1.6,6865],"byron":["E",2.3,45.4,1.1,3.1,16481],"maisie":["E",2.3,47.8,0.2,0.7,2763],"dynamike":["E",2.2,45.3,0.9,4,14231],"ziggy":["E",2.1,44.7,0.1,0.8,2158],"pierce":["E",2.1,44.6,0.9,4.4,14165],"meg":["E",2,43.7,0.1,0.9,1648],"berry":["F",1.9,44.9,0.4,1.6,5643],"finx":["F",1.9,45.3,0.1,0.5,1233],"ruffs":["F",1.8,45.3,0.2,0.7,2633],"jae_yong":["F",1.5,44.7,0,0.4,559],"shade":["F",1.3,42.6,0.5,6.3,7590],"kit":["F",1.1,43.1,0.3,1.5,5112],"lumi":["F",0.7,41,0.2,0.8,2572],"wendy":["F",0.1,40.1,0,0.9,720]}},"legendary":{"n":3038244,"m":506374,"rows":{"chuck":["S",9.2,55.8,1.2,11.5,35684],"bolt":["S",8.4,53.4,0.2,1.3,7491],"mr_p":["S",8.3,53.3,1.9,15.6,57972],"hank":["S",8,55.6,0.4,1.3,10980],"bo":["S",7.8,51.3,1.7,5.5,50833],"emz":["S",7.6,52.6,1.8,4.3,54661],"surge":["S",7.6,52.3,5,24,153156],"el_primo":["S",7.5,54,0.7,1.4,22289],"edgar":["A",7.3,52.2,3.1,49.6,94723],"bibi":["A",7,53,0.6,1.4,17337],"melodie":["A",7,52.6,2.5,14.2,77197],"lou":["A",6.9,52,2.9,22.3,88950],"bea":["A",6.8,56.3,0.5,2.5,16249],"juju":["A",6.8,53.1,0.4,1.9,11394],"8bit":["A",6.7,51.8,1.3,6.8,39282],"colette":["A",6.5,51,2.2,6.6,66359],"rosa":["B",6.3,52.6,0.2,1.1,7503],"nita":["B",6.1,52,0.2,0.7,7308],"nori":["B",6.1,50.5,1.7,21.8,51180],"pearl":["B",6,51.1,1.2,2.1,36878],"angelo":["B",5.9,51.2,1.4,6.5,42162],"thunder_frogs":["B",5.9,50.2,1.5,74.4,44387],"colt":["B",5.8,50.7,3.3,5.6,98801],"brock":["B",5.8,49.7,4.5,17.4,138047],"spike":["B",5.8,50.5,2.2,2.7,68261],"ash":["B",5.8,52.6,0.3,1.1,9703],"shelly":["B",5.7,52.3,0.2,0,6752],"janet":["B",5.7,50.8,1.6,2.9,49670],"chester":["B",5.7,50.2,2.8,5.7,83609],"mandy":["B",5.7,49.8,3,17.9,90389],"ollie":["B",5.7,53.2,0.2,null,5371],"vince":["B",5.7,49.7,3.7,43.8,111981],"bull":["B",5.6,50.1,0.6,2.1,17922],"larry":["B",5.6,52.1,0.2,0.9,7414],"rico":["B",5.5,49.8,3.3,16.3,101148],"mortis":["C",5.4,50.3,2.8,6.8,84511],"tara":["C",5.4,50.2,0.3,1,8815],"charlie":["C",5.3,52.9,0.2,0.6,5113],"starr_nova":["C",5.3,50.2,0.9,1.8,28218],"carl":["C",5.2,49.5,1,1.2,29405],"amber":["C",5.2,49.7,2.3,12.8,68709],"willow":["C",5.2,51.4,0.4,2,12733],"trunk":["C",5.2,52.8,0.1,0.7,3275],"sirius":["C",5,50.4,0.5,2,14843],"leon":["C",4.9,48.2,0.4,1,12903],"doug":["C",4.9,50.2,0.4,1.5,12626],"damian":["C",4.9,51.4,0.1,0.7,2225],"gray":["C",4.8,49.6,2,3.5,59805],"elizabeth":["C",4.7,48.4,2.6,5.5,78090],"sprout":["C",4.7,50.5,0.7,3.6,19838],"mico":["C",4.5,47.9,0.6,4.7,16953],"alli":["C",4.5,49.1,1,8.5,29305],"barley":["C",4.4,50.3,0.4,1,10680],"belle":["C",4.4,48.8,0.8,1.3,25273],"jessie":["C",4.3,47,0.2,0.9,6192],"darryl":["C",4.2,49.5,0.2,0.6,6503],"frank":["C",4.2,48.9,0.1,0.6,3061],"griff":["C",4.2,47,2.5,6.1,75749],"eve":["C",4.2,49,0.2,1,7275],"mina":["C",4.2,48.9,1.2,2.1,37835],"najia":["C",4.2,48.1,1.2,7.9,37501],"stu":["C",4.1,48.2,1.4,1.6,43344],"kenji":["C",4.1,49.9,0.2,0.8,7470],"gale":["C",4,47.5,1.1,3.7,33196],"nani":["C",4,47.5,0.9,2.3,26556],"rt":["C",4,48.2,0.3,1.3,9482],"glowy":["C",4,49.3,0.2,0.6,5524],"gus":["D",3.9,47.7,1.5,1.5,46824],"clancy":["D",3.9,49.2,0.6,0.9,17241],"kaze":["D",3.9,48.8,0.5,1.3,13935],"max":["D",3.8,48.3,0.5,1,15925],"moe":["D",3.7,48.6,0.4,0.8,12833],"sandy":["D",3.6,47.5,0.3,0.6,8396],"pam":["D",3.5,46.8,0.2,0.7,6752],"penny":["D",3.5,47.5,0.6,1.3,17106],"draco":["D",3.5,48.4,0.2,0.6,4678],"pierce":["D",3.4,48,1.2,5.2,37370],"squeak":["D",3.3,46.7,0.7,2,22007],"grom":["D",3.1,46.4,0.1,1,3863],"lily":["D",3.1,47,0.3,1.3,9572],"jacky":["D",3,47.3,0,0.7,1359],"meg":["E",2.7,46.8,0.1,0.6,1687],"otis":["E",2.7,46.2,0.8,1.3,24997],"finx":["E",2.7,47.1,0.1,0.5,3195],"ziggy":["E",2.7,47.1,0.1,0.6,3277],"gene":["E",2.6,46.8,0.6,0.9,16721],"buzz":["E",2.6,46.9,0.4,0.8,10700],"fang":["E",2.6,45.6,0.3,0.7,8834],"buster":["E",2.6,47.8,0.1,0.6,3260],"tick":["E",2.5,44.6,0.3,3.5,10155],"lola":["E",2.5,47.8,0.1,0.5,1888],"bonnie":["E",2.4,46.1,0.1,0.6,1970],"gigi":["E",2.4,45.6,0.6,3.5,18160],"poco":["E",2.3,46,0.1,0.6,3512],"meeple":["E",2.2,44.8,0.4,0.9,11575],"jae_yong":["E",2.2,46.4,0.1,0.5,1576],"cosmo":["E",2.1,45.7,0.2,0.9,4662],"byron":["E",2,45,0.8,1.2,23382],"cordelius":["E",2,44.1,0.3,1,9701],"sam":["F",1.9,46.3,0,0.7,819],"crow":["F",1.5,43.9,0.2,0.8,4725],"ruffs":["F",1.5,43.7,0.3,0.6,9384],"maisie":["F",1.3,45.6,0.1,0.6,3279],"dynamike":["F",1.2,44.2,0.3,0.9,7862],"berry":["F",1.2,43.5,0.3,1,8004],"lumi":["F",1.1,43.5,0.3,0.7,7786],"shade":["F",0.9,41.7,0.2,2.1,6803],"kit":["F",0.8,43.9,0.2,0.8,5878],"wendy":["F",0,38.6,0,0.7,540]}},"masters":{"n":1114056,"m":185676,"rows":{"chuck":["S",9.2,54.8,1.4,12.7,15903],"charlie":["S",8.7,61.8,0.4,0.9,4424],"bolt":["S",8.7,52.9,0.5,1.5,5252],"hank":["S",8.4,55.9,0.6,1.3,6947],"bea":["S",8.1,60.5,0.4,1.9,4577],"surge":["A",7.4,51.5,5.5,27.5,61444],"emz":["A",7.2,51.9,1.3,2.1,14945],"mr_p":["A",7,50.4,1.1,9.1,12038],"colette":["A",7,52.3,2.2,6.8,24708],"el_primo":["A",6.9,52.2,0.9,1.5,10142],"lou":["A",6.9,51.6,3.7,27.2,40748],"melodie":["A",6.9,51.8,3.8,20.8,41922],"shelly":["A",6.5,54.7,0.2,0,2526],"edgar":["A",6.5,50.2,2.8,44.3,30685],"rosa":["B",6.4,53.1,0.2,null,2530],"bibi":["B",6.3,52.3,0.2,0.7,2677],"8bit":["B",6.3,50.4,1.3,6.8,14510],"juju":["B",6.3,51.8,0.3,1.4,3847],"nita":["B",6.1,53,0.1,null,1618],"starr_nova":["B",6.1,52.1,1.3,2,14622],"nori":["B",6.1,50.4,1.7,22.6,18913],"chester":["B",5.9,50.2,3.7,5.7,41236],"colt":["B",5.8,50.5,3.1,5.3,34866],"ash":["B",5.8,52.1,0.4,0.8,4593],"janet":["B",5.8,50.7,2.1,3.6,23335],"vince":["B",5.8,49.6,4.1,57.1,46202],"thunder_frogs":["B",5.7,49.8,1.3,76.1,14774],"bull":["B",5.6,51.2,0.3,1.1,3340],"tara":["B",5.6,51.6,0.1,0.6,1607],"belle":["B",5.6,52.1,1,1,10832],"angelo":["B",5.6,49.9,1.9,8.1,21663],"bo":["B",5.5,46.7,0.4,1.2,4452],"sandy":["B",5.5,53.6,0.2,null,2739],"amber":["B",5.5,50.2,3.2,16.8,35557],"rico":["C",5.4,49.3,3.7,13,41358],"mandy":["C",5.4,49,2.7,17.1,29874],"glowy":["C",5.3,52.4,0.3,0.8,2961],"brock":["C",5.2,48,4.1,13.5,45256],"spike":["C",5.2,48.9,1.9,2.4,20804],"mortis":["C",5.2,49.3,3,6.8,33904],"larry":["C",5.2,50.5,0.3,0.8,3213],"leon":["C",5.1,50,0.2,0.7,2443],"carl":["C",5,49.9,0.5,0.7,5658],"bonnie":["C",5,54.2,0,0.6,433],"willow":["C",5,51.1,0.4,1.7,4568],"pearl":["C",5,48.9,0.7,1.3,7801],"clancy":["C",5,52.2,0.6,0.8,6907],"pierce":["C",5,52.4,1.3,5.2,14328],"kaze":["C",4.9,50.4,0.9,1.6,9502],"sirius":["C",4.9,49.7,0.6,2.9,6725],"doug":["C",4.8,49.9,0.4,1.7,4550],"alli":["C",4.8,49.7,1.1,15.8,12463],"jessie":["C",4.7,50.1,0.1,0.7,565],"elizabeth":["C",4.7,48.5,2.4,4.1,26444],"gray":["C",4.7,48.9,2.7,5.9,30374],"sprout":["C",4.6,50.4,0.5,3.6,6064],"draco":["C",4.6,51,0.2,0.6,2256],"mina":["C",4.6,49.5,1.8,2.5,19980],"pam":["C",4.4,49.9,0.2,0.8,1719],"najia":["C",4.4,48.4,1.5,10.1,16703],"damian":["C",4.4,50.4,0.1,0.7,561],"darryl":["C",4.3,50,0.2,0.6,2156],"max":["C",4.3,49.1,0.8,1.2,9075],"ollie":["C",4.3,49.2,0.2,0.7,1990],"frank":["C",4.2,49.3,0.1,0.5,895],"meg":["C",4.2,50.9,0.1,0.6,828],"rt":["C",4.1,48.9,0.3,0.9,3004],"stu":["C",4,47.6,1.9,1.2,21590],"griff":["C",4,47.4,1.3,2,14631],"gus":["C",4,48.1,1.7,1,18551],"barley":["D",3.9,49,0.3,1.1,3792],"gale":["D",3.9,47.7,0.8,2.6,9449],"kenji":["D",3.9,49.5,0.2,0.7,2461],"trunk":["D",3.9,49.5,0.1,0.5,789],"nani":["D",3.8,47.3,0.6,1.4,6221],"moe":["D",3.7,48.1,0.6,0.9,6618],"finx":["D",3.7,49.4,0.2,0.5,1757],"squeak":["D",3.4,48,0.4,1,4186],"lily":["D",3.4,48.1,0.3,0.8,3070],"penny":["D",3.3,47.2,0.4,0.7,4990],"lumi":["D",3.2,49.2,0.4,0.6,4141],"ziggy":["D",3.2,48.2,0.1,0.7,1210],"mico":["E",2.8,44.4,0.2,1.4,1994],"lola":["E",2.7,48.5,0.1,0.5,750],"fang":["E",2.7,46.9,0.2,0.6,1865],"meeple":["E",2.7,47.1,0.2,0.6,2655],"eve":["E",2.6,45.9,0.1,0.7,1204],"byron":["E",2.5,46.8,0.6,0.7,6499],"gene":["E",2.4,46.6,0.5,0.8,5335],"buster":["E",2.4,47.8,0.1,0.5,925],"maisie":["E",2.4,48.6,0.1,0.6,1081],"cordelius":["E",2.4,46.3,0.2,0.8,2036],"cosmo":["E",2.4,46.1,0.2,1.2,2226],"otis":["E",2.3,45.3,0.6,0.8,6951],"jae_yong":["E",2.2,46.3,0.1,0.5,632],"crow":["E",2.1,46.8,0.1,0.7,933],"ruffs":["E",2.1,45.1,0.3,0.6,3522],"gigi":["F",1.9,44.8,0.3,2.3,3749],"berry":["F",1.8,45.5,0.2,0.7,2350],"poco":["F",1.7,45.3,0.1,0.6,603],"shade":["F",1.7,47,0.1,0.8,1347],"buzz":["F",1.4,43.7,0.3,0.6,3256],"tick":["F",0.8,41.6,0.1,0.9,1015],"jacky":["F",0.8,40.9,0,0.7,187],"kit":["F",0.7,43.5,0.2,0.8,1820],"dynamike":["F",0.6,40.1,0.1,0.7,1534],"grom":["F",0.6,40.9,0,0.5,275],"sam":["F",0,39.8,0,0.7,209],"wendy":["F",0,39.1,0,0.6,111]}}},"auditNote":"banPct==adjWr の空欄誤読7件をnull化済。未掲載2体(ruby/rey)は判定保留。"};
-const SOURCE_AUDIT = [{"name": "BrawlZone 7d 4ランク帯", "status": "active", "upd": "2026-12-30", "win": "12/23–12/30 (7d)", "n": "6,263,658戦", "note": "ダイヤ/ミシック/レジェンド/マスター実測。ban誤読7件null化済・ruby/reyはRanked未掲載（チーム戦120万/155万戦を暫定参照）。"}, {"name": "BrawlZone 個別ビルド・Buffie", "status": "active", "upd": "2026-12-30〜31", "win": "最新パッチ後", "n": "重点13体＋新2体検証", "note": "Buffie実装済8体・未実装5体(elizabeth/thunder_frogs/vince/ruby/rey)とollie/gene強奪未掲載を確認。"}, {"name": "YouTube最新プロティア表＋比較", "status": "active", "upd": "2026-12-09〜29", "win": "完成版8本＋比較/年末2本", "n": "31本（ソロ2本）", "note": "Blom Probit正規化・半減期7日・ル2外れ値カット（Winsorize±20・1人上限18%）。12/29 Gaebe2026年順位(60FiMkLm3UQ)・なる新2体比較(4KyxZ025r_8)を検証反映。"}, {"name": "GameWith JP 最強Tier", "status": "active", "upd": "2026-12-22", "win": "レイ・ルビー実装後", "n": "全111体", "note": "レイ/ルビーとも最強SS(暫定)・バトロイS+(暫定)を確認し暫定評価へ反映。"}, {"name": "BrawlPlanet 総合Tier", "status": "active", "upd": "2026-12-30", "win": "直近3か月・調整リセットなし", "n": "2,000万戦超", "note": "Ruby S#1(64.9%, 25.6万戦)・Rey S#3(63.5%)。新キャラ暫定参照に保守適用（調整前混在リスクを考慮し重み抑制）。"}, {"name": "BrawlUp 総合・強奪", "status": "active", "upd": "2026-12-30", "win": "現行ランク+高トロ", "n": "強奪約887戦等", "note": "Rey S#1(100)・Ruby S#2(100・強奪#1 56.6%)。新キャラ暫定のモード差分に保守適用。"}, {"name": "DraftMeta Builds", "status": "active", "upd": "2026-12-30", "win": "現行メタ", "n": "全111体", "note": "低採用ギア13体の修正根拠。jae_yong(759戦)/pam(943戦)は少標本注記。"}, {"name": "DraftMeta ダイヤ/マスター帯", "status": "active", "upd": "2026-12-30", "win": "11/12–12/30 (調整後)", "n": "4,273万 / 228万戦", "note": "11/11大規模調整後のみを含むフレッシュ集計。参考照合に使用。"}, {"name": "BrawlMetrics Solo", "status": "active", "upd": "2026-12-30", "win": "現行ソロ", "n": "2,645,409戦", "note": "ソロ主軸・人気使用バイアス検知に使用。"}, {"name": "Mobalyst Solo Meta", "status": "active", "upd": "2026-12-24", "win": "12/10–12/24 (14d)", "n": "84,000戦", "note": "調整後＆12/12レイ/ルビー込の独立ソロ参照。"}, {"name": "BrawlSignal 真実(Truth)", "status": "active", "upd": "2026-12-30", "win": "直近30日・2ローテ", "n": "17,969戦", "note": "solo:15001087 高トロ帯参照（12/12以前混在可能性あり）。"}, {"name": "BrawlMetrics Heist", "status": "ref", "upd": "2026-12-31確認", "win": "現行強奪", "n": "全111体", "note": "Ruby #4(59.1%, 6.5万戦)・Rey #38(50.1%, 4.2万戦)・Ollie #110(23.5%, 4,097戦)・Gene #111(19.9%, 4,766戦)の根拠。"}, {"name": "BrawlTime Ninja 個別(新2体)", "status": "ref", "upd": "2026-12-31確認", "win": "28d", "n": "Rey 1,200万 / Ruby 900万", "note": "Rey WR 56.6%・Ruby WR 57.7%（2000+トロ使用率1.1%/1.2%）。暫定裏付け参照。"}, {"name": "Power League Prodigy", "status": "ref", "upd": "2026-12-12", "win": "実装日解説", "n": "Rey vs Ruby", "note": "Rey=S下位(汎用スナイパー)・Ruby=A下位(HZでS)の評価参照。"}, {"name": "BrawlPlanet 真実(Truth)", "status": "ref", "upd": "2026-12-30確認", "win": "集計期間非公開", "n": "902,405戦", "note": "期間非公開のため参考表示のみ・スコア非使用。エドガー等の人気罠照合に活用。"}, {"name": "Outputlag Tier", "status": "ref", "upd": "2026-12-17確認", "win": "11/17–12/15", "n": "全帯混在", "note": "Rey/Rubyはデータ不足でprovisional扱い。全帯混在(Bo S 3位等)のためスコア非使用。"}, {"name": "SeeMeta 30d Tier", "status": "warn", "upd": "2026-12-30", "win": "11/30–12/30 (30d)", "n": "全帯混在", "note": "低中帯混在＆調整前影響注意（Bo S 52.8% / Doug A 50.8%）。スコア非使用・警告参考のみ。"}, {"name": "BTN 旧30日マップ別BAN", "status": "warn", "upd": "旧30日", "win": "調整前混在", "n": "マップ別参考", "note": "スコア計算非使用・参考表示のみ。"}, {"name": "DraftMeta lvl=mythic", "status": "excluded", "upd": "11/4–11/10", "win": "11/11大規模調整前", "n": "除外", "note": "調整前の古いデータのため帯域切替・スコアから完全除外。"}, {"name": "DraftMeta lvl=legendary", "status": "excluded", "upd": "11/4–11/10", "win": "11/11大規模調整前", "n": "除外", "note": "調整前の古いデータのため帯域切替・スコアから完全除外。"}, {"name": "brawlzone.app", "status": "excluded", "upd": "—", "win": "DNSエラー", "n": "除外", "note": "存在しない旧/誤ドメイン（正ドメインは brawlzone.net）。"}, {"name": "brawlstars.pick-rate.com", "status": "excluded", "upd": "—", "win": "DNS不可", "n": "除外", "note": "到達不能のため除外。"}, {"name": "brawlify.com/maps/detail/15001087", "status": "excluded", "upd": "2026-12-31", "win": "HTTP 403", "n": "取得不可", "note": "Bot遮断のため当日取得不可。地形は既存v70.892.1実測を保持。"}, {"name": "draftmeta.com/maps/truth", "status": "excluded", "upd": "2026-12-31", "win": "タイムアウト", "n": "取得不可", "note": "応答タイムアウトのため未収録（BrawlSignal/BrawlPlanetで代替照合）。"}];
+const SOURCE_AUDIT = [{"name": "BrawlZone 7d 4ランク帯", "status": "active", "upd": "2026-12-30", "win": "12/23–12/30 (7d)", "n": "6,263,658戦", "note": "ダイヤ/ミシック/レジェンド/マスター実測。ban誤読7件null化済・ruby/reyはRanked未掲載（チーム戦120万/155万戦を暫定参照）。"}, {"name": "BrawlZone 個別ビルド・Buffie", "status": "active", "upd": "2026-12-30〜31", "win": "最新パッチ後", "n": "重点13体＋新2体検証", "note": "Buffie実装済8体・未実装5体(elizabeth/thunder_frogs/vince/ruby/rey)とollie/gene強奪未掲載を確認。"}, {"name": "YouTube最新プロティア表＋比較", "status": "active", "upd": "2026-12-09〜29", "win": "完成版8本＋比較/年末2本", "n": "31本（ソロ2本）", "note": "Blom Probit正規化・半減期7日・ル2外れ値カット（Winsorize±20・1人上限18%）。12/29 Gaebe2026年順位(60FiMkLm3UQ)・なる新2体比較(4KyxZ025r_8)を検証反映。"}, {"name": "GameWith JP 最強Tier", "status": "active", "upd": "2026-12-22", "win": "レイ・ルビー実装後", "n": "全111体", "note": "レイ/ルビーとも最強SS(暫定)・バトロイS+(暫定)を確認し暫定評価へ反映。"}, {"name": "BrawlPlanet 総合Tier", "status": "active", "upd": "2026-12-30", "win": "直近3か月・調整リセットなし", "n": "2,000万戦超", "note": "Ruby S#1(64.9%, 25.6万戦)・Rey S#3(63.5%)。新キャラ暫定参照に保守適用（調整前混在リスクを考慮し重み抑制）。"}, {"name": "BrawlUp 総合・強奪", "status": "active", "upd": "2026-12-30", "win": "現行ランク+高トロ", "n": "強奪約887戦等", "note": "Rey S#1(100)・Ruby S#2(100・強奪#1 56.6%)。新キャラ暫定のモード差分に保守適用。"}, {"name": "DraftMeta Builds", "status": "active", "upd": "2026-12-30", "win": "現行メタ", "n": "全111体", "note": "低採用ギア13体の修正根拠。jae_yong(759戦)/pam(943戦)は少標本注記。"}, {"name": "DraftMeta ダイヤ/マスター帯", "status": "active", "upd": "2026-12-30", "win": "11/12–12/30 (調整後)", "n": "4,273万 / 228万戦", "note": "11/11大規模調整後のみを含むフレッシュ集計。参考照合に使用。"}, {"name": "BrawlMetrics Solo", "status": "active", "upd": "2026-12-30", "win": "現行ソロ", "n": "2,645,409戦", "note": "ソロ主軸・人気使用バイアス検知に使用。"}, {"name": "Mobalyst Solo Meta", "status": "active", "upd": "2026-12-24", "win": "12/10–12/24 (14d)", "n": "84,000戦", "note": "調整後＆12/12レイ/ルビー込の独立ソロ参照。"}, {"name": "BrawlSignal 真実(Truth)", "status": "active", "upd": "2026-12-30", "win": "直近30日・2ローテ", "n": "17,969戦", "note": "solo:15001087 高トロ帯参照（12/12以前混在可能性あり）。"}, {"name": "BrawlMetrics Heist", "status": "ref", "upd": "2026-12-31確認", "win": "現行強奪", "n": "全111体", "note": "Ruby #4(59.1%, 6.5万戦)・Rey #38(50.1%, 4.2万戦)・Ollie #110(23.5%, 4,097戦)・Gene #111(19.9%, 4,766戦)の根拠。"}, {"name": "BrawlTime Ninja 個別(新2体)", "status": "ref", "upd": "2026-12-31確認", "win": "28d", "n": "Rey 1,200万 / Ruby 900万", "note": "Rey WR 56.6%・Ruby WR 57.7%（2000+トロ使用率1.1%/1.2%）。暫定裏付け参照。"}, {"name": "Power League Prodigy", "status": "ref", "upd": "2026-12-12", "win": "実装日解説", "n": "Rey vs Ruby", "note": "Rey=S下位(汎用スナイパー)・Ruby=A下位(HZでS)の評価参照。"}, {"name": "BrawlPlanet 真実(Truth)", "status": "ref", "upd": "2026-12-30確認", "win": "集計期間非公開", "n": "902,405戦", "note": "期間非公開のため参考表示のみ・スコア非使用。エドガー等の人気罠照合に活用。"}, {"name": "Outputlag Tier", "status": "ref", "upd": "2026-12-17確認", "win": "11/17–12/15", "n": "全帯混在", "note": "Rey/Rubyはデータ不足でprovisional扱い。全帯混在(Bo S 3位等)のためスコア非使用。"}, {"name": "SeeMeta 30d Tier", "status": "warn", "upd": "2026-12-30", "win": "11/30–12/30 (30d)", "n": "全帯混在", "note": "低中帯混在＆調整前影響注意（Bo S 52.8% / Doug A 50.8%）。スコア非使用・警告参考のみ。"}, {"name": "BTN 旧30日マップ別BAN", "status": "warn", "upd": "旧30日", "win": "調整前混在", "n": "マップ別参考", "note": "スコア計算非使用・参考表示のみ。"}, {"name": "DraftMeta lvl=mythic", "status": "excluded", "upd": "11/4–11/10", "win": "11/11大規模調整前", "n": "除外", "note": "調整前の古いデータのため帯域切替・スコアから完全除外。"}, {"name": "DraftMeta lvl=legendary", "status": "excluded", "upd": "11/4–11/10", "win": "11/11大規模調整前", "n": "除外", "note": "調整前の古いデータのため帯域切替・スコアから完全除外。"}, {"name": "brawlzone.app", "status": "excluded", "upd": "—", "win": "DNSエラー", "n": "除外", "note": "存在しない旧/誤ドメイン（正ドメインは brawlzone.net）。"}, {"name": "brawlstars.pick-rate.com", "status": "excluded", "upd": "—", "win": "DNS不可", "n": "除外", "note": "到達不能のため除外。"}, {"name": "brawlify.com/maps/detail/15001087", "status": "excluded", "upd": "2026-12-31", "win": "HTTP 403", "n": "取得不可", "note": "Bot遮断のため当日取得不可。地形は既存v70.892.1実測を保持。"}, {"name": "draftmeta.com/maps/truth", "status": "excluded", "upd": "2026-12-31", "win": "タイムアウト", "n": "取得不可", "note": "応答タイムアウトのため未収録（BrawlSignal/BrawlPlanetで代替照合）。"}, {"name": "BrawlZone Ranked（Season 52）", "status": "active", "upd": "2026-12-31確認", "win": "Season 52（12/17–1/20）", "n": "24マップ", "note": "全6モード×4マップがBTN Ranked・MAP_DATA(scope=ranked)と完全一致。ガチバトル攻略タブの正ソース。"}, {"name": "Mobalyst Starfruit上位150人", "status": "ref", "upd": "2026-12-31確認", "win": "現行ソロローテ", "n": "レイ83戦・ボニー54戦等", "note": "上位150人のみだが小標本のため分離参考カード表示（メイン総合順位には非混入）。"}, {"name": "BTN / BrawlHub Starfruit（全帯混在）", "status": "warn", "upd": "2026-12-31確認", "win": "全トロ帯混在", "n": "約150万 / 1,518,069戦", "note": "初心者帯・低トロ帯を含むため参考・不安定表記に分離し、メイン評価には一切不使用。"}, {"name": "GameWith ガチバトルマップ一覧", "status": "excluded", "upd": "2026-12-25", "win": "シーズン明記なし", "n": "除外", "note": "対象シーズン（52）の明記がないため攻略プールから除外し注記で区別。"}, {"name": "Ash / SnakeThug 旧ソロ専用YT", "status": "excluded", "upd": "2026-04 / 2024-05", "win": "調整前・古い", "n": "除外", "note": "2026年12月後半の最新ソロ専用YTティア表ではないため鮮度ルールで除外。"}, {"name": "外部プレイヤータグAPI（CORS検証）", "status": "excluded", "upd": "2026-12-31実検証", "win": "GitHub Pages同一Origin", "n": "取得不可", "note": "公式APIはCORS/403、brawlapi/playersは404、brawltrackはCORS/404。brawlapi/brawlersのみ200。よって端末内登録UIで代替。"}];
 const NEW_PROVISIONAL_EVIDENCE = {"rey": {"extRef": 66, "date": "2026-12-31", "reason": "ランク戦集計待ちのため暫定算定（確度△・12%保守縮小）。プロYT完成版7本＋してたんぽ推し＋Gaebe2026年1位(60FiMkLm3UQ)＋GameWith最強SS(暫定,12/22)＋BrawlPlanet S#3(63.5%,12/30)＋BrawlUp S#1(100,12/30)＋BZチーム155万戦＋BTN 28d 1,200万ピック(56.6%)。", "sources": ["プロYT7人+1推し", "GW最強SS(暫定,12/22)", "BrawlPlanet S#3(12/30)", "BrawlUp S#1(12/30)", "BZチーム155万戦", "BTN 1,200万ピック", "Gaebe 2026年#1(12/29)"], "modeDeltas": {"bounty": 3.5, "hot_zone": 2.5, "knockout": 2.0, "gem_grab": 1.0, "brawl_ball": 1.0, "heist": -3.5}, "modeNotes": {"bounty": "BZチーム賞金63.8%(1.7万戦)・PLP S・開けたマップ適性", "hot_zone": "BrawlPlanet #2(67.8%)・BZチーム63.3%", "knockout": "BrawlPlanet #3(64.6%)・BZチーム62.7%(8.7万戦)", "gem_grab": "BrawlPlanet #3(62.3%)・BrawlUp #3(87)", "brawl_ball": "BrawlUp #1(100)・BZチーム61.8%(9.5万戦)", "heist": "BrawlMetrics Heist #38 B(50.1%,4.2万戦)・BrawlUp #7(69)"}}, "ruby": {"extRef": 67, "date": "2026-12-31", "reason": "ランク戦集計待ちのため暫定算定（確度△・12%保守縮小）。プロYT完成版7本＋なる比較『総合推し・強奪壊れ』(4KyxZ025r_8)＋Gaebe2026年5位(60FiMkLm3UQ)＋GameWith最強SS(暫定,12/22)＋BrawlPlanet S#1(64.9%,12/30)＋BrawlUp S#2(100,12/30)＋BZチーム120万戦＋BTN 28d 900万ピック(57.7%)。", "sources": ["プロYT7人", "GW最強SS(暫定,12/22)", "BrawlPlanet S#1(12/30)", "BrawlUp S#2(12/30)", "BrawlMetrics Heist #4", "BZチーム120万戦", "BTN 900万ピック", "なる比較動画"], "modeDeltas": {"heist": 5.5, "hot_zone": 2.5, "knockout": 1.5, "brawl_ball": 1.0, "gem_grab": 0.5, "bounty": -1.5}, "modeNotes": {"heist": "BrawlUp #1(100,56.6%)・BrawlMetrics #4 S(59.1%,6.6万戦)・BZチーム66.5%・なる動画『強奪壊れ』", "hot_zone": "BrawlPlanet #3(67.6%)・BZチーム64.2%・PLP S", "knockout": "BrawlPlanet #4(64.6%)・BZチーム63.0%(3.6万戦)", "brawl_ball": "BrawlPlanet #4(62.7%)・BZチーム62.8%(8.4万戦)", "gem_grab": "BrawlPlanet #2(63.2%)・BZチーム62.2%", "bounty": "BZチーム内最下位モード62.0%(7,196戦)・射程差"}}};
 const MODE_HOLD_NOTES = {"heist:ollie": "ランク戦Heistで採用極少・BrawlZone/BrawlUp未掲載。参考: BrawlMetrics Heist 110位/111体（勝率23.5%・使用0.16%・4,097戦）のため強奪は実測不足のまま保留（非推奨参考）。", "heist:gene": "ランク戦Heistで採用極少・BrawlZone未掲載（トロ197戦のみ）。参考: BrawlMetrics Heist 111位/111体（勝率19.9%・使用0.19%・4,766戦）のため強奪は実測不足のまま保留（非推奨参考）。"};
 const RANK_TIER_DEFS = {
@@ -2956,7 +3025,7 @@ const RANK_TIER_DEFS = {
   masters: { label: "マスター〜プロ（BZ 7d）", short: "マスター〜プロ", desc: "BrawlZone 7日窓（12/23–12/30・1,114,056戦・109/111体）。DraftMeta masters（11/12–12/30調整後）とも整合確認済。" },
   legendary: { label: "レジェンド（BZ 7d）", short: "レジェンド", desc: "BrawlZone 7日窓（12/23–12/30・3,038,244戦・109/111体）。※DraftMeta lvl=legendaryは11/4–11/10の調整前データのため除外。" },
   mythic: { label: "ミシック（BZ 7d）", short: "ミシック", desc: "BrawlZone 7日窓（12/23–12/30・1,532,808戦・109/111体）。※DraftMeta lvl=mythicは11/4–11/10の調整前データのため除外。" },
-  diamond: { label: "ダイヤ以下（BZ 7d）", short: "ダイヤ以下", desc: "BrawlZone 7日窓（12/23–12/30・578,550戦・109/111体）。DraftMeta diamond（11/12–12/30調整後）とも整合。嫌われBAN比較の基準帯。" }
+  diamond: { label: "ダイヤ以下（参考・不安定／メイン評価に非使用）", short: "ダイヤ参考", desc: "【参考・不安定】初心者帯を含むためメイン順位・初手/後手・BAN・カウンター評価には一切使用しません（BZ 7d 578,550戦）。嫌われBAN検出の比較基準としてのみ参照。" }
 };
 function bzTierToSite(t) {
   if (t === "S") return "S";
@@ -5107,6 +5176,7 @@ const MAP_DATA = {"updated_at":"2026-12-31","season":52,"slugs":["thunder_frogs"
     jp:"スターフルーツ超新星",en:"Starfruit Supernova",id:"15001216",img:"assets/maps/15001216.webp",
     startUtc:"2026-12-30T20:00:00.000Z",endUtc:"2026-12-31T20:00:00.000Z",startJst:"12/31 05:00",endJst:"1/1 05:00",
     rotationSource:"BrawlSignal・Brawl HQ・BrawlHub GG・BTN・BrawlZone の5ソース一致（12/31 11:06 JST照合。Brawlify Eventsはローテ欄空欄）",
+    source:"主表＝ソロ全体統計参考（BTN・Brawl Planet・BrawlMetrics 12/29）／本マップ（スターフルーツ超新星・15001216）固有の独立確認は下の比較枠へ分離／ローテ照合＝BrawlSignal・Brawl HQ・BrawlHub GG・BTN・BrawlZone（12/31 11:06 JST）",
     upcoming:{jp:"真実",en:"Truth",id:"15001087",img:"assets/maps/15001087.webp",startUtc:"2026-12-31T20:00:00.000Z",endUtc:"2027-01-01T20:00:00.000Z",startJst:"1/1 05:00",endJst:"1/2 05:00",startApproximate:true,endApproximate:true,predicted:true,rotationSourceUrl:"https://brawlify.com/ja/events",terrainSourceUrl:"https://brawlify.com/maps/15001087",terrainNote:"公式v70.892.1 地形分類を solo:15001087 へ登録済（開地67.3%・草11.6%・破壊壁17.0%・水4.2% → バランス/mix）。公式JP名は「真実」（複数日本語ソース一致、旧表記「トゥルース」から修正）。終了時刻は24時間目安推定。"}
   };
 })();
@@ -5333,7 +5403,7 @@ function loadData() {
   return d;
 }
 const DATA = loadData();
-DATA.update_log_html = "<p><strong>🚀 2026-12-31 09:35 JST 検索型ビルド・確度◎○△・ランク帯切替・バイアス抑制・ソース点検</strong>：①<b>ビルド刷新</b>：ランキング一覧を廃止しキャラ名（日・英・かな/カナ・別名）・ロールで探せる検索型UIに変更。低採用ギア13体・レイ推奨逆転・BZ 12/30–31勝率・Buffie有無（実装済8／未実装5実ページ確認）を修正し全UI単一ソース化。②<b>ランク帯切替（BZ 7d 626万戦）</b>：上位帯プロ／マスター〜プロ／レジェンド／ミシック／ダイヤ以下を切替可能（ban誤読7件null化・DM mythic/legendary調整前除外を明記）。③<b>確度◎/○/△保守縮小</b>：総合・ソロで低確度キャラほど平均側へ縮小表示。④<b>嫌われBAN・人気使用バイアス検知＆防止</b>：上位帯強BANを保護しつつ過剰嫌われBAN・ソロ人気罠（エドガー/モーティス/コルト等）を抑制。⑤<b>ソロ真実（15001087）</b>：地形分類<code>MAP_TERRAIN</code>登録・BrawlPlanet 902,405戦（期間非公開・参考）追加。⑥<b>全情報元ライブ点検UI</b>（採用/参考/警告/除外理由）。⑦再帰解消（<code>rawRankIndex</code>）で描画高速化。</p>" + "<p><strong>🚀 2026-12-31 09:15 JST ローテ確定照合・初手/後手刷新・カウンター強化</strong>：①<b>ローテ7ソース照合</b>：エメハン「ダンジョン列車」（12/31 09:00〜1/1 09:00）を確定へ昇格。賞金稼ぎ枠は現在デュエル「ビックリ洞窟」、ホットゾーン枠は強奪「プリントストリーム」開催中と判明。新規2マップ「錬金術」（15001336）「フレームワーク」（15001381）と「真実」（15001087・旧トゥルース表記修正）を画像・公式v70.892.1地形分類ごと登録（39マップ・42地形）。②<b>初手おすすめ／後手おすすめ刷新</b>：低使用率の抜け穴（ミコ・ブル・ダグ等の誤分類）を廃止し、順位×汎用性×上位帯被カウンター耐性×役割構造で統一。モード／マップ選択にも連動。③<b>カウンター強化</b>：エリザベス（Piper）のBrawlZone実測を追加（109/111体）。全ペアで上位帯/全ランク相互照合（両一致／矛盾注意）、サンプル少表示、短い理由文、モード/マップ連動対策候補を追加（レイ・ルビーは実測未蓄積のため架空勝率なし・構造目安のみ表示）。</p><p><strong>📌 2026-12-31 07:14 JST ローテーション確認</strong>：3v3開催中＝ピンボールドリーム（ブロスト）、サボテンの罠（エメハン）、プリントストリーム（強奪）、先読み街道（ノックアウト）。次回予測＝ダンジョン列車、ジャングルトップ、狭き門。ソロ開催中＝スターフルーツ超新星、次回候補＝トゥルース（1/1 05:00頃、終了時刻未確認）。Bounty／Hot Zoneは開催マップ未確認。BrawlZone・Brawl HQの同条件全件ランキング統計は12/30取得分を維持（新しい互換データ未確認）。新しい調整・全キャラYouTube Tier表は今回確認なし。</p>" + (DATA.update_log_html || "");
+DATA.update_log_html = "<p><strong>🚀 2026-12-31 昼 ソロ精度根本改善・タグ登録UI・ガチバトル攻略タブ・小文字監査同期</strong>：①<b>ソロ根本改善</b>：BI/GW比重50%→24%・外れ値基準をBI+GWのみから全5ソース中央値±25ptへ変更（エドガー6位→45位・モーティス12位→104位・ダミアン23位→5位・オーリー80位→36位）。3v3大会bscOfの誤参照廃止、二重減点防止（人気罠上限−4pt）、大標本3ソース整合の特化候補緩和、確度◎○△再校正、Starfruit上位150人実測（Mobalyst）と全帯混在（BTN/BrawlHub＝参考・非使用）の分離表示を実装。②<b>持ちキャラ登録UI</b>：実ブラウザCORS検証に基づき端末内localStorage保存・複数タグ切替・キャラ検索・ワンタップLv11/Lv1〜11指定・JSON/テキスト検証インポート（50KB上限・__proto__等拒否・部分更新禁止）・書出し・#2QCYQYGRY0復元を実装。③<b>ガチバトル攻略タブ</b>：シーズン52固定24マップの攻略画面を新設（真の強BAN＝初手おすすめ誤除外修正・嫌われBAN別注記・初手/後手TOP3・編成・3段階立ち回り・NG/人気罠・ビルド差し替え・所持Lv11表示）。④<b>小文字/補正監査同期</b>：旧3補正・直近補正・汎用性補正の総合非適用とV2実適用を完全一致させ、ダイヤ以下/全帯混在に「参考・不安定（メイン評価に非使用）」を明記。</p>" + "<p><strong>🚀 2026-12-31 09:35 JST 検索型ビルド・確度◎○△・ランク帯切替・バイアス抑制・ソース点検</strong>：①<b>ビルド刷新</b>：ランキング一覧を廃止しキャラ名（日・英・かな/カナ・別名）・ロールで探せる検索型UIに変更。低採用ギア13体・レイ推奨逆転・BZ 12/30–31勝率・Buffie有無（実装済8／未実装5実ページ確認）を修正し全UI単一ソース化。②<b>ランク帯切替（BZ 7d 626万戦）</b>：上位帯プロ／マスター〜プロ／レジェンド／ミシック／ダイヤ以下を切替可能（ban誤読7件null化・DM mythic/legendary調整前除外を明記）。③<b>確度◎/○/△保守縮小</b>：総合・ソロで低確度キャラほど平均側へ縮小表示。④<b>嫌われBAN・人気使用バイアス検知＆防止</b>：上位帯強BANを保護しつつ過剰嫌われBAN・ソロ人気罠（エドガー/モーティス/コルト等）を抑制。⑤<b>ソロ真実（15001087）</b>：地形分類<code>MAP_TERRAIN</code>登録・BrawlPlanet 902,405戦（期間非公開・参考）追加。⑥<b>全情報元ライブ点検UI</b>（採用/参考/警告/除外理由）。⑦再帰解消（<code>rawRankIndex</code>）で描画高速化。</p>" + "<p><strong>🚀 2026-12-31 09:15 JST ローテ確定照合・初手/後手刷新・カウンター強化</strong>：①<b>ローテ7ソース照合</b>：エメハン「ダンジョン列車」（12/31 09:00〜1/1 09:00）を確定へ昇格。賞金稼ぎ枠は現在デュエル「ビックリ洞窟」、ホットゾーン枠は強奪「プリントストリーム」開催中と判明。新規2マップ「錬金術」（15001336）「フレームワーク」（15001381）と「真実」（15001087・旧トゥルース表記修正）を画像・公式v70.892.1地形分類ごと登録（39マップ・42地形）。②<b>初手おすすめ／後手おすすめ刷新</b>：低使用率の抜け穴（ミコ・ブル・ダグ等の誤分類）を廃止し、順位×汎用性×上位帯被カウンター耐性×役割構造で統一。モード／マップ選択にも連動。③<b>カウンター強化</b>：エリザベス（Piper）のBrawlZone実測を追加（109/111体）。全ペアで上位帯/全ランク相互照合（両一致／矛盾注意）、サンプル少表示、短い理由文、モード/マップ連動対策候補を追加（レイ・ルビーは実測未蓄積のため架空勝率なし・構造目安のみ表示）。</p><p><strong>📌 2026-12-31 07:14 JST ローテーション確認</strong>：3v3開催中＝ピンボールドリーム（ブロスト）、サボテンの罠（エメハン）、プリントストリーム（強奪）、先読み街道（ノックアウト）。次回予測＝ダンジョン列車、ジャングルトップ、狭き門。ソロ開催中＝スターフルーツ超新星、次回候補＝トゥルース（1/1 05:00頃、終了時刻未確認）。Bounty／Hot Zoneは開催マップ未確認。BrawlZone・Brawl HQの同条件全件ランキング統計は12/30取得分を維持（新しい互換データ未確認）。新しい調整・全キャラYouTube Tier表は今回確認なし。</p>" + (DATA.update_log_html || "");
 if (Array.isArray(DATA.rosterOverride) && DATA.rosterOverride.length) {
   try {
     const map = {};
@@ -5478,7 +5548,8 @@ function brawlifyNameToK(name) {
   const compact = key.replace(/\s+/g, "");
   return m[compact] || null;
 }
-function cleanPlayerTag(s) { return String(s == null ? "" : s).toUpperCase().replace(/[#\s]/g, "").replace(/O/g, "0"); }
+function cleanPlayerTag(s) { return String(s == null ? "" : s).toUpperCase().replace(/^\s*#?/, "").replace(/[\s#]+/g, "").replace(/O/g, "0"); }
+function validPlayerTag(t) { return /^[0289PYLQGRJCUV]{3,15}$/.test(String(t || "")); }
 function tagWithHash(t) { const c = cleanPlayerTag(t); return c ? "#" + c : ""; }
 function profileFetchedDate(p) { const f = (p && p.fetchedAt) ? String(p.fetchedAt) : ""; const m = f.match(/\d{4}-\d{2}-\d{2}/); return m ? m[0] : (f ? f.slice(0, 10) : "—"); }
 function profileSummaryText(p) {
@@ -5486,82 +5557,328 @@ function profileSummaryText(p) {
   const n11 = (p.power11Count != null) ? p.power11Count : ((p.power11 || []).length);
   return (p.name || "—") + "（" + tagWithHash(p.tag) + "）・🏆" + fmtNum(p.trophies || 0) + "・所持 " + (p.ownedCount != null ? p.ownedCount : "—") + "/" + (p.totalBrawlers || ROSTER.length) + "体・Lv11 " + n11 + "体・取得 " + profileFetchedDate(p);
 }
-/* 保存済みプロフィール（前回入力したタグ）があればそれを使う。なければ内蔵スナップショット（おちゃまる）。 */
+/* 安全なオブジェクト判定・プロトタイプ汚染ガード（再帰） */
+function assertNoProtoKeys(v) {
+  if (!v || typeof v !== "object") return;
+  const keys = Object.keys(v);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k === "__proto__" || k === "constructor" || k === "prototype") throw new Error("禁止されたキーが含まれています: " + k);
+    assertNoProtoKeys(v[k]);
+  }
+}
+function itemBrawlerName(x) {
+  if (typeof x === "string") return x;
+  if (x && typeof x === "object" && !Array.isArray(x) && typeof x.name === "string") return x.name;
+  return "";
+}
+function safeLsGet(k) { try { return lsGet(k); } catch (e) { return null; } }
+function safeLsSet(k, v) { try { lsSet(k, v); return true; } catch (e) { return false; } }
+function profileMap() {
+  try {
+    const raw = safeLsGet("own_profiles");
+    if (!raw) return {};
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== "object" || Array.isArray(o)) return {};
+    assertNoProtoKeys(o);
+    return o;
+  } catch (e) { return {}; }
+}
+/* 保存済みプロフィール（前回入力したタグ）があれば復元。なければ内蔵スナップショット（#2QCYQYGRY0 おちゃまる）。 */
 let myProfile = MY_PROFILE;
-try { const sp = lsGet("own_profile"); if (sp) { const o = JSON.parse(sp); if (o && o.tag) myProfile = Object.assign({}, MY_PROFILE, o); } } catch (e) {}
-/* ============ 持ちキャラ（Lv11）：1体1キー own_<slug>（"1"=登録／"0"=明示OFF）＝ fav_m_<slug> とは別
-   2026-12-30 昼④：未保存のキャラは既定セット（おちゃまるのLv11＝26体）を初期ONとして扱う。
-   保存（localStorage）が使えない環境（閲覧用リンク・プライベートブラウズ等）では OWN_MEM で「その場限り」の登録を維持する。 */
+try { const sp = safeLsGet("own_profile"); if (sp) { const o = JSON.parse(sp); if (o && o.tag && !Array.isArray(o)) { assertNoProtoKeys(o); myProfile = Object.assign({}, MY_PROFILE, o); } } } catch (e) {}
+/* ============ 持ちキャラ（Lv1〜11管理・複数タグ対応・localStorageのみ） ============ */
 const OWN_MEM = {};
-const DEFAULT_OWN_KEYS = (function () { const o = {}; (MY_PROFILE.power11 || []).forEach(x => { const k = brawlifyNameToK(x.name); if (k) o[k] = 1; }); return o; })();
-function ownState(k) { const s = lsGet("own_" + k); if (s === "1") return 1; if (s === "0") return 0; if (OWN_MEM[k] === 1 || OWN_MEM[k] === 0) return OWN_MEM[k]; return DEFAULT_OWN_KEYS[k] ? 1 : 0; }
+const OWN_LEVEL_MEM = {};
+const OWN_PROFILES_MEM = {};
+let ownSearchText = "";
+const DEFAULT_OWN_KEYS = (function () { const o = {}; (MY_PROFILE.power11 || []).forEach(x => { const k = brawlifyNameToK(itemBrawlerName(x)); if (k) o[k] = 1; }); return o; })();
+function activeTag() { return cleanPlayerTag((myProfile && myProfile.tag) || safeLsGet("own_tag") || "2QCYQYGRY0") || "2QCYQYGRY0"; }
+function extractLevelsFromProfile(p) {
+  const lv = {};
+  if (!p || typeof p !== "object") return lv;
+  for (let i = 0; i < ROSTER.length; i++) {
+    const k = ROSTER[i].k;
+    let found = 0;
+    if (p.levels && Number.isInteger(p.levels[k]) && p.levels[k] >= 0 && p.levels[k] <= 11) {
+      found = p.levels[k];
+    } else {
+      for (let n = 11; n >= 1; n--) {
+        const arr = p["power" + n];
+        if (Array.isArray(arr) && arr.some(x => brawlifyNameToK(itemBrawlerName(x)) === k)) { found = n; break; }
+      }
+    }
+    lv[k] = found;
+  }
+  return lv;
+}
+(function restoreActiveLevels() {
+  const tag = cleanPlayerTag(safeLsGet("own_tag") || (myProfile && myProfile.tag) || "2QCYQYGRY0") || "2QCYQYGRY0";
+  const db = profileMap();
+  const saved = db[tag] || null;
+  if (saved && typeof saved === "object") {
+    myProfile = Object.assign({ trophies: 0, totalBrawlers: ROSTER.length, kind: "local" }, saved, { tag: "#" + tag });
+    const lv = extractLevelsFromProfile(saved);
+    let n11 = 0;
+    ROSTER.forEach(e => {
+      const v = lv[e.k] || 0;
+      OWN_LEVEL_MEM[tag + ":" + e.k] = v;
+      OWN_MEM[e.k] = v === 11 ? 1 : 0;
+      if (v === 11) n11++;
+    });
+    myProfile.power11Count = n11;
+  } else {
+    const isDefault = (tag === "2QCYQYGRY0");
+    ROSTER.forEach(e => {
+      const lsV = safeLsGet("own_" + e.k);
+      let v = 0;
+      if (isDefault) {
+        if (lsV === "1") v = 11;
+        else if (lsV === "0") v = 0;
+        else v = DEFAULT_OWN_KEYS[e.k] ? 11 : 0;
+      }
+      OWN_LEVEL_MEM[tag + ":" + e.k] = v;
+      OWN_MEM[e.k] = v === 11 ? 1 : 0;
+    });
+    if (isDefault) myProfile = Object.assign({}, MY_PROFILE, { tag: "#2QCYQYGRY0" });
+  }
+})();
+function ownLevel(k) {
+  const tag = activeTag();
+  const key = tag + ":" + k;
+  if (Object.prototype.hasOwnProperty.call(OWN_LEVEL_MEM, key) && Number.isInteger(OWN_LEVEL_MEM[key])) return OWN_LEVEL_MEM[key];
+  return (tag === "2QCYQYGRY0" && DEFAULT_OWN_KEYS[k]) ? 11 : 0;
+}
+function ownState(k) { return ownLevel(k) === 11 ? 1 : 0; }
 function isOwn(k) { return ownState(k) === 1; }
 function ownCount() { let n = 0; ROSTER.forEach(e => { if (isOwn(e.k)) n++; }); return n; }
-function setOwnState(k, v) { OWN_MEM[k] = v ? 1 : 0; lsSet("own_" + k, v ? "1" : "0"); }
-function toggleOwn(k) { setOwnState(k, !isOwn(k)); renderCsBar(); renderAll(); if (sheetK) fillSheet(sheetK); }
-function setOwnList(keys) { const set = {}; (keys || []).forEach(k => { set[k] = 1; }); ROSTER.forEach(e => { setOwnState(e.k, !!set[e.k]); }); }
-/* プロフィールの適用（内蔵スナップショット／中継APIの両方で共通）。Lv11一覧だけを登録し、それ以外はOFFにする。 */
+function syncPowerArraysIntoProfile(p, tag) {
+  const lv = {}, byLv = {};
+  let n11 = 0, owned = 0;
+  for (let n = 1; n <= 11; n++) byLv[n] = [];
+  ROSTER.forEach(e => {
+    const v = OWN_LEVEL_MEM[tag + ":" + e.k];
+    const lvl = Number.isInteger(v) ? v : (tag === "2QCYQYGRY0" && DEFAULT_OWN_KEYS[e.k] ? 11 : 0);
+    lv[e.k] = lvl;
+    if (lvl >= 1 && lvl <= 11) {
+      byLv[lvl].push({ name: e.k.toUpperCase(), power: lvl });
+      owned++;
+      if (lvl === 11) n11++;
+    }
+  });
+  p.levels = lv;
+  for (let n = 1; n <= 11; n++) p["power" + n] = byLv[n];
+  p.power11Count = n11;
+  p.totalBrawlers = ROSTER.length;
+  if (p.ownedCount == null || p.kind === "local" || owned > p.ownedCount) p.ownedCount = owned;
+  return n11;
+}
+function saveActive() {
+  const tag = activeTag();
+  const db = profileMap();
+  const p = Object.assign({}, myProfile || {}, { tag: "#" + tag });
+  const n11 = syncPowerArraysIntoProfile(p, tag);
+  myProfile = p;
+  db[tag] = p;
+  OWN_PROFILES_MEM[tag] = p;
+  safeLsSet("own_profiles", JSON.stringify(db));
+  safeLsSet("own_tag", p.tag);
+  safeLsSet("own_profile", JSON.stringify({ tag: p.tag, name: p.name, trophies: p.trophies || 0, ownedCount: p.ownedCount, power11Count: n11, fetchedAt: p.fetchedAt, source: p.source, kind: p.kind }));
+}
+function setOwnLevel(k, n, skipSave) {
+  const v = Number(n);
+  if (!Number.isInteger(v) || v < 0 || v > 11) return;
+  const tag = activeTag();
+  OWN_LEVEL_MEM[tag + ":" + k] = v;
+  OWN_MEM[k] = v === 11 ? 1 : 0;
+  if (!skipSave) {
+    safeLsSet("own_lvl_" + tag + "_" + k, String(v));
+    if (tag === "2QCYQYGRY0") safeLsSet("own_" + k, v === 11 ? "1" : "0");
+    saveActive();
+  }
+}
+function setOwnState(k, v) { setOwnLevel(k, v ? 11 : 0); }
+function toggleOwn(k) { setOwnLevel(k, isOwn(k) ? 0 : 11); renderProfileLine(); renderCsBar(); renderAll(); if (typeof window.renderRankedGuide === "function") window.renderRankedGuide(); if (sheetK) fillSheet(sheetK); }
+function setOwnList(keys) {
+  const set = {}; (keys || []).forEach(k => { set[k] = 1; });
+  const tag = activeTag();
+  ROSTER.forEach(e => { setOwnLevel(e.k, set[e.k] ? 11 : 0, true); });
+  OWN_MEM_SYNC: { ROSTER.forEach(e => { OWN_MEM[e.k] = (OWN_LEVEL_MEM[tag + ":" + e.k] === 11) ? 1 : 0; }); }
+  saveActive();
+}
+/* プロフィールの適用：先に新タグへ切り替えてからメモリ・保存領域へ書く（旧タグ上書き破壊を防止） */
 function applyProfile(prof, kind) {
+  const newTag = cleanPlayerTag(prof.tag || "");
+  if (!validPlayerTag(newTag)) throw new Error("プレイヤータグが無効です。");
   const known = [], unknown = [];
-  (prof.power11 || []).forEach(x => { const k = brawlifyNameToK(x && x.name); if (k) { if (known.indexOf(k) < 0) known.push(k); } else unknown.push((x && x.name) || String((x && x.id) || "?")); });
-  setOwnList(known);
-  const tg = tagWithHash(prof.tag || "");
-  myProfile = Object.assign({}, MY_PROFILE, prof, { tag: tg, name: prof.name || "—", power11Count: known.length, totalBrawlers: ROSTER.length, ownedCount: prof.ownedCount != null ? prof.ownedCount : null, source: prof.source || ("https://brawlify.com/player/" + cleanPlayerTag(tg)), kind: kind || prof.kind || "live" });
-  try {
-    lsSet("own_profile", JSON.stringify({ tag: myProfile.tag, name: myProfile.name, trophies: myProfile.trophies, ownedCount: myProfile.ownedCount, power11Count: myProfile.power11Count, fetchedAt: myProfile.fetchedAt, source: myProfile.source, kind: myProfile.kind }));
-    lsSet("own_tag", myProfile.tag);
-  } catch (e) {}
+  (prof.power11 || []).forEach(x => {
+    const nm = itemBrawlerName(x);
+    const k = brawlifyNameToK(nm);
+    if (k) { if (known.indexOf(k) < 0) known.push(k); }
+    else unknown.push(nm || String((x && x.id) || "?"));
+  });
+  const lvMap = extractLevelsFromProfile(prof);
+  known.forEach(k => { if (!lvMap[k]) lvMap[k] = 11; });
+  const tg = "#" + newTag;
+  const nextKind = kind || prof.kind || "local";
+  myProfile = Object.assign(
+    { trophies: 0, ownedCount: null, fetchedAt: "", power11: [], power10: [], power9: [], power8: [], power7: [], power6: [], power5: [], power4: [], power3: [], power2: [], power1: [] },
+    prof,
+    { tag: tg, name: String(prof.name || "プレイヤー").slice(0, 60), totalBrawlers: ROSTER.length, kind: nextKind, source: (prof.source && /^https:\/\//.test(String(prof.source))) ? String(prof.source) : "" }
+  );
+  ROSTER.forEach(e => {
+    const v = Number.isInteger(lvMap[e.k]) ? lvMap[e.k] : 0;
+    OWN_LEVEL_MEM[newTag + ":" + e.k] = v;
+    OWN_MEM[e.k] = v === 11 ? 1 : 0;
+    if (newTag === "2QCYQYGRY0") safeLsSet("own_" + e.k, v === 11 ? "1" : "0");
+  });
+  saveActive();
   renderProfileLine(); renderCsBar(); renderCsResult();
   renderOwnGrid();
   renderAll();
-  return { known: known, unknown: unknown, name: myProfile.name };
+  if (typeof window.renderRankedGuide === "function") window.renderRankedGuide();
+  return { known: known, unknown: unknown, name: myProfile.name, n11: myProfile.power11Count };
 }
 function renderProfileLine() {
   const p = myProfile || MY_PROFILE;
   const el = document.getElementById("profLine");
-  if (el) el.innerHTML = `👤 マイキャラ（Lv11自動登録）: <b>${esc(profileSummaryText(p))}</b>`;
+  if (el) el.innerHTML = `👤 マイキャラ（端末内保存）: <b>${esc(profileSummaryText(p))}</b>`;
   const el2 = document.getElementById("ownProfileLine");
-  const n11 = (p.power11Count != null) ? p.power11Count : ((p.power11 || []).length);
-  if (el2) el2.innerHTML = `👤 <b>${esc(p.name || "—")}</b>（${esc(tagWithHash(p.tag) || "タグなし")}）・🏆${fmtNum(p.trophies || 0)}・所持 ${p.ownedCount != null ? p.ownedCount : "—"}/${p.totalBrawlers || ROSTER.length}体・<b>Lv11 ${n11}体</b>・取得 ${esc(profileFetchedDate(p))}`;
+  const n11 = ownCount();
+  if (el2) el2.innerHTML = `👤 <b>${esc(p.name || "—")}</b>（${esc(tagWithHash(p.tag) || "タグなし")}）・🏆${fmtNum(p.trophies || 0)}・所持 ${p.ownedCount != null ? p.ownedCount : "—"}/${p.totalBrawlers || ROSTER.length}体・<b>Lv11 ${n11}体</b>${p.kind === "snapshot" ? "・内蔵スナップショット" : "・端末内登録"}`;
   const inp = document.getElementById("ownTagInput");
-  if (inp) { const vt = tagWithHash(lsGet("own_tag") || p.tag || "2QCYQYGRY0"); if (!inp.value || inp.value === "#2QCYQYGRY0") inp.value = vt; }
-  updateOwnTagLink(cleanPlayerTag(lsGet("own_tag") || p.tag || "2QCYQYGRY0"));
+  if (inp) { const vt = tagWithHash(p.tag || safeLsGet("own_tag") || "2QCYQYGRY0"); if (document.activeElement !== inp) inp.value = vt; }
+  updateOwnTagLink(cleanPlayerTag(p.tag || "2QCYQYGRY0"));
 }
 function setOwnTagStatus(html, cls) { const el = document.getElementById("ownTagStatus"); if (!el) return; el.className = "own-tag-status" + (cls ? " " + cls : ""); el.innerHTML = html; }
-function updateOwnTagLink(tag) { const a = document.getElementById("ownTagLink"); if (a) a.href = "https://brawlify.com/player/" + (tag || "2QCYQYGRY0"); }
-/* #プレイヤータグ → 自動読込（ボタン）。O→0自動補正・#あり/なし両対応。
-   ・#2QCYQYGRY0 → PLAYER_PROXY_URL が空でも内蔵スナップショットから即反映
-   ・PLAYER_PROXY_URL あり → ${PLAYER_PROXY_URL}?tag=<cleanTag> へ fetch（全プレイヤー対応）
-   ・空で他タグ → 先行対応中の案内＋Brawlifyリンク                                         */
+function updateOwnTagLink(tag) {
+  const a = document.getElementById("ownTagLink");
+  const t = validPlayerTag(tag || "") ? tag : "2QCYQYGRY0";
+  if (a) {
+    a.href = "https://brawlify.com/player/" + encodeURIComponent(t);
+    a.rel = "noopener noreferrer";
+    a.target = "_blank";
+    a.onclick = function (ev) {
+      if (typeof window.confirm === "function" && !window.confirm("外部サイト（Brawlify）を開きます。タグ #" + t + " がリンク先へ渡ります。続けますか？")) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        return false;
+      }
+      return true;
+    };
+  }
+}
 function playerTagLoad() {
   const inp = document.getElementById("ownTagInput");
   const tag = cleanPlayerTag(inp ? inp.value : "");
-  updateOwnTagLink(tag || "2QCYQYGRY0");
-  if (!tag) { setOwnTagStatus("プレイヤータグを入力してください（例: #2QCYQYGRY0）", "err"); return; }
+  if (!validPlayerTag(tag)) {
+    setOwnTagStatus("タグ形式が正しくありません（#を除き3〜15文字、許可文字: 0,2,8,9,P,Y,L,Q,G,R,J,C,U,V。Oは0へ自動補正）。", "err");
+    return;
+  }
   if (inp) inp.value = "#" + tag;
-  const link = `<a href="https://brawlify.com/player/${esc(tag)}" target="_blank" rel="noopener">Brawlifyで確認 ↗</a>`;
+  updateOwnTagLink(tag);
   if (tag === "2QCYQYGRY0") {
-    const res = applyProfile(Object.assign({}, MY_PROFILE, { tag: "#2QCYQYGRY0", kind: "snapshot" }), "snapshot");
-    setOwnTagStatus(`✅ ${esc(res.name)}（#2QCYQYGRY0）のLv11 ${res.known.length}体を反映しました（内蔵スナップショット・取得 2026-12-30${res.unknown.length ? "・未対応名: " + esc(res.unknown.join("・")) : ""}）`, "ok");
+    const out = applyProfile(Object.assign({}, MY_PROFILE, { tag: "#2QCYQYGRY0", kind: "snapshot" }), "snapshot");
+    setOwnTagStatus(`✅ 内蔵プロフィール（${esc(out.name)}・#2QCYQYGRY0）を復元しました（Lv11 ${out.n11}体・取得 2026-12-30）。`, "ok");
     return;
   }
-  if (!PLAYER_PROXY_URL) {
-    setOwnTagStatus(`ℹ️ 現在 <b>#2QCYQYGRY0</b> の内蔵データで先行対応中です。<b>公開中継サーバー接続後に全プレイヤー対応</b>になります。${link}`, "info");
+  const profiles = profileMap();
+  const prof = profiles[tag] || OWN_PROFILES_MEM[tag];
+  if (!prof) {
+    myProfile = { tag: "#" + tag, name: "プレイヤー", trophies: 0, ownedCount: 0, power11Count: 0, totalBrawlers: ROSTER.length, power11: [], levels: {}, kind: "local", source: "" };
+    ROSTER.forEach(e => { OWN_LEVEL_MEM[tag + ":" + e.k] = 0; OWN_MEM[e.k] = 0; });
+    saveActive();
+    renderProfileLine(); renderCsBar(); renderOwnGrid(); renderAll();
+    if (typeof window.renderRankedGuide === "function") window.renderRankedGuide();
+    setOwnTagStatus(`✅ #${esc(tag)} の端末内プロフィールを新規作成しました。キャラを検索してLv11/Lv1〜11を登録してください（自動API取得なし・外部送信なし）。`, "ok");
     return;
   }
-  setOwnTagStatus("⏳ プレイヤーデータを読み込み中…", "info");
-  const url = PLAYER_PROXY_URL + (PLAYER_PROXY_URL.indexOf("?") >= 0 ? "&" : "?") + "tag=" + encodeURIComponent(tag);
-  fetch(url).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }).catch(function () { return { ok: false, status: r.status, j: {} }; }); }).then(function (res) {
-    if (!res.ok || (res.j && res.j.error)) {
-      const msg = (res.j && res.j.message) ? res.j.message : ((res.j && res.j.error === "not_configured") ? "中継サーバーの設定が未完了です" : "読み込めませんでした（HTTP " + res.status + "）");
-      setOwnTagStatus("⚠️ " + esc(msg) + " " + link, "err");
-      return;
+  const out = applyProfile(prof, "local");
+  setOwnTagStatus(`✅ #${esc(tag)} の端末内プロフィールへ切り替えました（Lv11 ${out.n11}体）。`, "ok");
+}
+function parseOwnImport(raw) {
+  if (typeof raw !== "string") throw new Error("文字列を入力してください。");
+  if (!raw.trim()) throw new Error("入力が空です。");
+  const byteLen = (typeof TextEncoder !== "undefined") ? new TextEncoder().encode(raw).length : raw.length;
+  if (byteLen > 50000) throw new Error("入力サイズは50KB以内にしてください。");
+  let o = null;
+  try { o = JSON.parse(raw); } catch (e) { o = null; }
+  if (o === null) {
+    o = {};
+    const lines = raw.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.trim()) continue;
+      const m = line.match(/^\s*(.+?)\s+Lv\s*(1[01]|[1-9])\s*$/i);
+      if (!m) throw new Error("テキスト形式は各行「キャラ名 Lv11」（Lv1〜11）にしてください。不正行: " + line.trim().slice(0, 30));
+      const f = "power" + m[2];
+      (o[f] || (o[f] = [])).push(m[1].trim());
     }
-    const out = applyProfile(Object.assign({}, res.j, { tag: "#" + tag, totalBrawlers: ROSTER.length }), "live");
-    setOwnTagStatus(`✅ ${esc(out.name || "プレイヤー")}（#${esc(tag)}）のLv11 ${out.known.length}体を反映しました${out.unknown.length ? "・未対応名: " + esc(out.unknown.join("・")) : ""}`, "ok");
-  }).catch(function () {
-    setOwnTagStatus("⚠️ 通信エラーで読み込めませんでした。少し待って再試行するか、" + link + " で確認してください。", "err");
-  });
+    if (!Object.keys(o).length) throw new Error("有効な行が見つかりませんでした。");
+    o.tag = (document.getElementById("ownTagInput") && document.getElementById("ownTagInput").value) || (myProfile && myProfile.tag) || "#2QCYQYGRY0";
+  }
+  if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("JSONオブジェクトが必要です。");
+  assertNoProtoKeys(o);
+  const allowedKeys = ["tag", "name", "ownedCount", "power1", "power2", "power3", "power4", "power5", "power6", "power7", "power8", "power9", "power10", "power11"];
+  const oKeys = Object.keys(o);
+  for (let i = 0; i < oKeys.length; i++) {
+    if (allowedKeys.indexOf(oKeys[i]) < 0) throw new Error("未対応の項目が含まれています: " + oKeys[i]);
+  }
+  const tag = cleanPlayerTag(o.tag || "");
+  if (!validPlayerTag(tag)) throw new Error("プレイヤータグが無効です（許可文字: 0,2,8,9,P,Y,L,Q,G,R,J,C,U,V / 3〜15文字）。");
+  if (o.name != null && typeof o.name !== "string") throw new Error("name は文字列にしてください。");
+  if (o.ownedCount != null && (!Number.isInteger(o.ownedCount) || o.ownedCount < 0 || o.ownedCount > ROSTER.length)) throw new Error("ownedCount が不正です。");
+  const lv = {};
+  for (let n = 1; n <= 11; n++) {
+    const f = "power" + n;
+    if (o[f] == null) continue;
+    if (!Array.isArray(o[f])) throw new Error(f + " は配列にしてください。");
+    for (let j = 0; j < o[f].length; j++) {
+      const x = o[f][j];
+      if (x == null || Array.isArray(x) || (typeof x !== "string" && typeof x !== "object")) throw new Error(f + " の項目形式が不正です。");
+      const name = itemBrawlerName(x);
+      if (!name) throw new Error(f + " にキャラ名が空の項目があります。");
+      const rawTrim = String(name).trim();
+      const rawLow = rawTrim.toLowerCase();
+      let k = brawlifyNameToK(rawTrim);
+      if (!k) {
+        const hit = ROSTER.find(e => e.jp === rawTrim || e.k.toLowerCase() === rawLow || e.k.toLowerCase().replace(/_/g, " ") === rawLow);
+        k = hit ? hit.k : null;
+      }
+      if (!k) throw new Error("未対応のキャラ名です: " + name.slice(0, 30));
+      if (Object.prototype.hasOwnProperty.call(lv, k)) throw new Error("同一キャラの重複・レベル矛盾があります: " + name.slice(0, 30));
+      lv[k] = n;
+    }
+  }
+  const p = { tag: "#" + tag, name: (o.name || "プレイヤー").slice(0, 60), levels: lv, totalBrawlers: ROSTER.length, ownedCount: o.ownedCount == null ? Object.keys(lv).length : o.ownedCount, kind: "local", source: "" };
+  for (let n = 1; n <= 11; n++) p["power" + n] = [];
+  Object.keys(lv).forEach(k => { p["power" + lv[k]].push({ name: k.toUpperCase(), power: lv[k] }); });
+  return p;
+}
+function ownImport() {
+  const box = document.getElementById("ownImportText");
+  try {
+    const prof = parseOwnImport(box ? box.value : "");
+    const out = applyProfile(prof, "local");
+    const inp = document.getElementById("ownTagInput"); if (inp) inp.value = prof.tag;
+    setOwnTagStatus(`✅ 検証済みデータを ${esc(prof.tag)} に適用しました（Lv11 ${out.n11}体）。`, "ok");
+  } catch (e) {
+    setOwnTagStatus("⚠️ 反映中止（部分更新なし）: " + esc((e && e.message) || "入力を適用できません。"), "err");
+  }
+}
+function ownExport() {
+  const out = document.getElementById("ownExportText"); if (!out) return;
+  const p = myProfile || MY_PROFILE;
+  const payload = { tag: tagWithHash(p.tag), name: p.name || "プレイヤー", ownedCount: 0 };
+  let owned = 0;
+  for (let n = 11; n >= 1; n--) {
+    const arr = ROSTER.filter(e => ownLevel(e.k) === n).map(e => e.k.toUpperCase());
+    if (arr.length || n === 11) payload["power" + n] = arr;
+    owned += arr.length;
+  }
+  payload.ownedCount = owned;
+  out.value = JSON.stringify(payload, null, 2);
+  if (out.focus) out.focus();
+  if (out.select) out.select();
 }
 function metaSearchBlob(r) { var e = r.e, y = r.s && r.s.yt; return [e.jp, e.k, e.note, PICKLE_TAKES[e.k] || "", e.take || "", y ? (y.tags || []).join(" ") : ""].join(" "); }
 
@@ -6068,15 +6385,15 @@ function renderFormula() {
     <p>・<strong>📐 動画形式ごとの換算ルール（全クリエイター共通・固定ラベル採点なし）</strong>：<b>①全111体Tier表</b>＝完成画面・字幕で全行の人数と並び（上→下・同じ行は左が強い。★等の最上位行は必ず別行）を確認し、順位パーセンタイル <code>100×(111−順位)/110</code>（じぇね12/17・Sou12/17）。<b>②順位付きTOP10/TOP5</b>＝<code>100−5×(順位−1)</code>（じぇね12/22・SpenLC12/19）。選ばれていないキャラは0点にせず未言及（コンセンサス側で反映）。<b>③順位のない推薦リスト</b>＝傾斜なしの均一85点（してたんぽ12/17・れび12/19・Sou12/18）。<b>④実戦・初手ピック</b>＝使用/推し82・BAN筆頭88・警戒78・名指し強い枠80（しずく12/22・してたんぽ12/20・Ash12/23）。<b>⑤部分Tier表や実戦動画を全111体Tier表と混同しない</b>。字幕で配置が確定できないキャラは未評価。</p>
     <p>・<strong>🤝 プロ推薦コンセンサス（全111体共通・固有名なし・${PRO_CONS_W}%固定・滑らかカーブ）</strong>：<code>PRO_YT_LATEST.scores[slug].ids</code> のうち <code>scope==="ranked" かつ kind!=="full-tier"</code> の動画（現在${vidCons.length}本）で選出された<strong>ユニーク推薦クリエイター人数 recU</strong>（同一クリエイター1票）を <code>smoothConsScore(n)=round(20＋80×(1−0.72^n))</code> に換算（<b>0人→1人の急ジャンプなし</b>）。分布（${Object.keys(proConsensusIndex().n).length}体）：${consDist}。モード別・ソロ・判定保留には適用しません。</p>
     <p>・<strong>🌐 汎用性ルール（2026-12-30 昼 追加・総合＝全モード平均のみ・全111体共通）</strong>：BrawlZone ランク戦7日の<b>6モード実測</b>（<code>MODE_STATS</code>、そのモードの対戦数が ${fmtNum(VERS.minGames)} 戦以上あるモードだけを実測とみなす）から、モード別と同じベイズ補正・正規化スコア（0–100）を作り、<code>汎用性 V = 平均 − 0.5×偏り</code>（偏り＝上位2モードの平均 − 残りモードの平均）を計算。<b>${vN}体</b>を順位パーセンタイル <code>Vp</code> にし、<b>汎用性補正をかける前の総合順位パーセンタイル</b>との差 <code>diff</code> で <b>−${VERS.max}〜+${VERS.bonusMax}点</b>（diff ≤ −${VERS.th}：−2〜−${VERS.max}点／diff ≥ +${VERS.bonusTh}：+1〜+${VERS.bonusMax}点）。<br>・実測4モード未満（${vHold}体：${esc(vlist.hold)}）は<b>判定保留（標本不足）で補正0</b>——誤ってペナルティにしない（判定保留のルビー・レイも0）。<br>・減点（特定モード専の過大評価を戻す）：${esc(vlist.neg)}<br>・底上げ（全モードで実測が揃う）：${esc(vlist.pos)}<br>・モード別6種・マップ別・ソロには適用しません（そのモードで強いことは正しい評価）。</p>
-    <p>・<strong>🧪 調整後の実力寄り補正</strong>：直近指数＝BZ 7日勝率35%＋BS PICK 24h勝率35%＋最新プロYT(鮮度減衰)30% と、30日アンカー＝BIガチ70%＋BIマルチ30% の差 <code>Δ</code>。|Δ| ≥ ${RECENT_ADJ.th} のキャラに ±clamp(round((|Δ|−${RECENT_ADJ.base})/${RECENT_ADJ.div}), ${RECENT_ADJ.min}, ${RECENT_ADJ.max}) 点（±3〜6点上限）。※全111体監査の結果、上位帯実測（HQ勝率・BSC勝率のパーセンタイル平均）が${VERS.upperSafePct}以上のキャラは、全ランク系ソース由来のマイナス補正（人気偏重・感情BAN・直近低下）を半減する安全装置あり（現在の発動0体）。</p>
-    <p>・<strong>⚖️ 常時自動補正（全111体共通の統計式・名前指定なし）</strong>：データ充足ゲートを満たすキャラだけに3つを常時自動適用（各 −${BIAS.art.min}〜−${BIAS.art.max}点）。<br>
+    <p>・<strong>🧪 旧・直近乖離補正（3v3総合では停止＝0点／診断表示のみ）</strong>：二重補正と平均回帰を避けるため総合スコア加減点からは廃止。現在は鮮度半減期（平常7日／調整後3.5日）とV2バイアス抑制（Masters 7d vs Diamond 7d）を使用。旧定義参考＝直近指数＝BZ 7日勝率35%＋BS PICK 24h勝率35%＋最新プロYT(鮮度減衰)30% と、30日アンカー＝BIガチ70%＋BIマルチ30% の差 <code>Δ</code>。|Δ| ≥ ${RECENT_ADJ.th} のキャラに ±clamp(round((|Δ|−${RECENT_ADJ.base})/${RECENT_ADJ.div}), ${RECENT_ADJ.min}, ${RECENT_ADJ.max}) 点（±3〜6点上限）。※全111体監査の結果、上位帯実測（HQ勝率・BSC勝率のパーセンタイル平均）が${VERS.upperSafePct}以上のキャラは、全ランク系ソース由来のマイナス補正（人気偏重・感情BAN・直近低下）を半減する安全装置あり（現在の発動0体）。</p>
+    <p>・<strong>⚖️ 旧3補正（<code>biasOf</code>・3v3総合では停止＝0点／参考診断のみ）</strong>：総合スコアで実際に適用している抑制は <strong><code>biasV2Of</code>（Masters 7d vs Diamond 7d：嫌われBAN・人気罠・強BAN保護）と確度◎○△縮小（<code>confOf</code>）</strong> のみです。以下は診断用・およびモード別（<code>biasModeOf</code>）の統計式定義：<br>
       ・<strong>🎯 常時職人補正</strong>＝使用率スコア <code>pickS ≤ ${BIAS.art.pickSMax}</code> かつ 勝率スコア <code>wrS ≥ ${BIAS.art.wrSMin}</code> → −${BIAS.art.min}〜−${BIAS.art.max}点（プロ公認は半減・上限−${BIAS.art.protMax}点）。該当：${biasListText("artAdj")}<br>
       ・<strong>📈 人気偏重補正</strong>＝使用率スコア <code>pickS ≥ ${BIAS.pop.pickSMin}</code>・実測勝率 <code>measZ＝0.6×wrS＋0.4×上位帯BSC順位 ≤ ${BIAS.pop.measMax}</code>・BI主軸 <code>(0.75×BIガチ＋0.25×BIマルチ) − measZ ≥ ${BIAS.pop.gapMin}</code> → −${BIAS.pop.min}〜−${BIAS.pop.max}点。該当：${biasListText("popAdj")}<br>
       ・<strong>🚫 感情BAN補正</strong>＝BAN順位（DraftMeta・BZ全体・BZモード最大・マップ別平均 のパーセンタイル平均）が <code>0.5×wrS＋0.25×上位帯BSC順位＋0.25×プロ評価</code> より <code>+${BIAS.ban.gapMin}</code> 以上高く、絶対BAN率も高いキャラだけ −${BIAS.ban.min}〜−${BIAS.ban.max}点。該当：${biasListText("banAdj")}<br>
       ・<strong>データ不足（判定保留・補正0）</strong>：${biasHoldText()}<br>
       ※データ不足キャラ（elig=false）は新3補正・直近補正ともに0（判定保留）。補正の点数と根拠は各カードの内訳・詳細シート・VS比較に表示します。</p>
     <p>・<strong>🎯 モード別6種のルール（2026-12-30 昼④ 最新ルールへ統一）</strong>：モード別は <strong>BIガチ・同モード ${wLm.biR}% ＋ BIマルチ・同モード ${wLm.biMP}% ＋ GameWith最強 ${wLm.gwStr}%（全体評価）＝アンカー${wLm.biR + wLm.biMP + wLm.gwStr} ／ BZモード実測クロス ${wLm.cross}%（BrawlZone ランク戦7日・勝率${cwM.bzW}＋採用率${cwM.bzP}＋BAN率${cwM.ban}・合意±${OUTLIER.sub}・合成±${OUTLIER.total}） ／ モード別プロYouTube 0〜${ytWeight(5)}%</strong> で計算します（BIモード別順位は109体基準・BZモードは109体・ルビー/レイは未計測）。<b>モード固有の実測を主役にしたまま、総合と同じ最新ルールへ統一</b>：①<b>モード別プロYouTubeは「モード固有の検証済み動画」だけ</b>を使い、<b>総合と同じユニーククリエイター1票化</b>（同一クリエイターの複数動画は鮮度加重平均 <code>0.5^(日数/14)</code> で1票・3人以上は中央値±${YT_WINSOR}点・重みは同じ ytWeight(uN)＝5人以上${ytWeight(5)}%／3〜4人${ytWeight(3)}%／2人${ytWeight(2)}%／1人${ytWeight(1)}%／0人0%）。いまの検証済みモード動画は <b>じぇね 12/19「全6モード最強初手ピック TOP5×6」（<code>jene1219</code>・slot1〜5＝100−5×(slot−1)点）</b>と <b>Ash 12/23「モード別キャリー6選」（<code>ash1222</code>・エメハン=サージ／強奪=ノリ／賞金・ノックアウト=マンディ・ヴィンス／ブロスト=エル・プリモ／ホットゾーン=チャック＝均一85点）</b>の2人分（現在の実上限は2人=${ytWeight(2)}%）。<b>全体Tier表の動画（full-tier）はモード別に使わない</b>（総合の全モード平均の評価であり、モード別の強さではないため）。<b>プロ推薦コンセンサス（18%）は総合専用</b>なのでモード別には適用しません。②<b>BZモード実測は対戦数 n ≥ ${fmtNum(BIAS.mode.minGames)} のマスだけ採用</b>（n が小さいマスは勝率・使用率・BAN率がぶれるため「標本小」として除外し、残りの重みで再正規化＝低標本ノイズで順位が跳ばない）。勝率は総合と同じベイズ補正（m=${fmtNum(SHRINK.bzMode)}）＋同じ正規化レンジ（<code>SRC_POOL.bzMode</code>）。③<b>GameWith最強は総合と同じ全体評価を同水準で使用</b>。④使用率は直接加点せずクロスのみ（モードBZ使用率${cwM.bzP}%）。⑤<b>GameWith初心者おすすめは 0%（不使用）</b>・AppTopic等の初心者/トロ帯専用ソースも不使用。⑥<b>🌐汎用性・直近補正（全体）・プロ推薦コンセンサスは総合専用</b>のためモード別は対象外（モード別の自動補正＝常時職人・人気偏重・感情BANだけはモード実測の別エンジンで適用）。⑦<b>モード別の判定保留</b>＝主軸実測（BIガチ同モード・BZモード実測）の両方が未計測のキャラ（ルビー・レイ）はスコアを保留し一覧末尾へ分離（総合の判定保留と同じ考え方）。<b>Brawl HQ・Brawl Meta にはモード別（上位帯）の公開実測が無い</b>ため、総合のHQ/BSCアンカーに相当するものはモード別に存在しません（データ源の制約であり、創作しないため代替値も置きません）。モードタブ・TOP8カード・詳細シートの6モード表・VS比較の6モード行はすべて同じ <code>computeScore(e,"legend",mode)</code> の値です。</p>
-    <p>・<strong>🎯 モード別 常時自動補正</strong>：上の3つと同じ式・同じ定数を6モード（エメハン・ブロスト・強奪・賞金・ホットゾーン・ノックアウト）のガチ勢スコアへ適用（BZモード対戦数≥${BIAS.mode.minGames}＋BIガチ/BIマルチのモード別順位あり）。不足は判定保留（0点）。</p>
+    <p>・<strong>🎯 モード別 自動補正（実適用）</strong>：6モード（エメハン・ブロスト・強奪・賞金・ホットゾーン・ノックアウト）では <code>biasModeOf</code> により、BZモード対戦数≥${BIAS.mode.minGames} かつ BIガチ/BIマルチ順位ありのキャラへ常時職人・人気偏重・感情BAN抑制を適用（不足は判定保留＝0点）。</p>
     <p>・<strong>🛡 BAN率の扱い（2026-12-30 昼 明文化）</strong>：BAN率は「強いからBANされている」サインとして<b>高いほど高評価</b>（アンカーに Brawl Meta レジェ+ BAN率 ${wL.bscB}%、クロスに DraftMeta Masters+ BAN ${cwA.ban}%、モード別クロスに BZモードBAN ${cwM.ban}%）。そのうえで<b>感情BAN（嫌い・ウザいだけで実力以上にBANされている）だけ</b>を「BAN順位 − 実力（0.5×勝率＋0.25×上位帯BSC順位＋0.25×プロ評価）≥ ${BIAS.ban.gapMin}」の式で除去（−${BIAS.ban.min}〜−${BIAS.ban.max}点）。<b>強キャラ保護は「複数プロの合意」ベース（2026-12-30 昼②）：ユニーク推薦クリエイター人数 recU ≥ ${BIAS.ban.protRecU}、または uN ≥ ${BIAS.ban.protYtU} かつプロYT平均 ≥ ${BIAS.ban.protYtScore} のときだけこの補正を半減（最大−3点）</b>し、実力でBANされる強キャラを誤って削りすぎない（実測アンカー合意だけでは保護しない＝人気・嫌われだけで高BANのキャラにはブレーキが効く）。該当：${biasListText("banAdj")}。VS比較のBAN率は<b>「BAN率 レジェ+（Brawl Meta・上位帯）」と「BAN率 DraftMeta（Masters+）」を別々に表示</b>します。</p>
     <p>・<strong>使っていない情報（意図的）</strong>：GameWith 初心者おすすめ（初心者帯のプレイ寄り）／AppTopic（トロ上げ帯・完全除外）／公開日や出典を確認できない手動プロ評価・14日より前のYouTube動画／Brawl Planet（60体分のみ）／使用率・採用率・BAN率の過大な加点（人気要因は10へ半減し、使用率は控えめなブレーキとしてのみ使用）／<b>モード別では全体Tier表のプロYouTube・プロ推薦コンセンサス・🌐汎用性・直近補正（全体）</b>（モード固有の実測・動画だけを使う）。</p>
     <p>・<strong>📊 前回比（2026-12-30 昼④ 追加・PREV_SNAPSHOT）</strong>：前回公開版（${esc(PREV_SNAPSHOT.label)} 版＝${esc(PREV_SNAPSHOT.taken_at || "")}・commit 2122f55）の順位・スコアを機械計算した実測と比べ、Tierチップに ↑n（上昇・緑）／↓n（下落・赤）／NEW（前回なし）、変動0は非表示で表示します。TOP8カード・詳細シート（前回比ブロック）・ソロTier（総合/top4安定/1位狙い）・📈急上昇/急落TOP3ストリップに順位差と点差を表示。差分はすべて実ファイルから計算し推測・手入力はしません。毎日の自動更新で「更新前の順位・スコア」を <code>meta_latest.prev_snapshot</code>（または PREV_SNAPSHOT）へ回して更新します。※モード別の前回比は前回公開版のモード別スコア（旧式で計算された画面の実値）との差です。</p>
@@ -6146,33 +6463,46 @@ function soloBiasIndex(rows) {
     const ws = [r.s.bz, r.s.gc].filter(x => x != null && isFinite(x));
     const wrS = ws.length ? ws.reduce((a, b) => a + b, 0) / ws.length : null;
     const biSc = r.bi ? r.bi.score : null, gwSc = r.gwScore != null ? r.gwScore : null;
-    const cons = (biSc != null && gwSc != null) ? (biSc * 45 + gwSc * 25) / 70 : null;
+    const medVals = [biSc, gwSc, r.s.bm, r.s.bz, r.s.gc].filter(x => x != null && isFinite(x)).sort((a, b) => a - b);
+    const cons = medVals.length ? (medVals.length % 2 ? medVals[Math.floor(medVals.length / 2)] : (medVals[medVals.length / 2 - 1] + medVals[medVals.length / 2]) / 2) : null;
     const biHigh = Math.max(biSc != null ? biSc : -1, gwSc != null ? gwSc : -1);
-    let artAdj = 0, popAdj = 0, artProt = false, artEx = null, popOver = null;
+    const totN = (r.bm && r.bm.n || 0) + (r.bz && r.bz.n || 0) + (r.gc && r.gc.n || 0);
+    const msArr = [r.s.bm, r.s.bz, r.s.gc].filter(x => x != null && isFinite(x));
+    const spr = msArr.length >= 2 ? (Math.max.apply(null, msArr) - Math.min.apply(null, msArr)) : 99;
+    let artAdj = 0, popAdj = 0, artProt = false, artConsistent = false, artEx = null, popOver = null;
     if (elig && pickS != null && wrS != null) {
       if (pickS <= BIAS.art.pickSMax && wrS >= BIAS.art.wrSMin) {
         artEx = wrS - pickS;
         let mag = clamp(Math.round((artEx - BIAS.art.exBase) / BIAS.art.exDiv), BIAS.art.min, BIAS.art.max);
+        // 3v3のbscOf参照を廃止し、ソロ3ソース大標本かつ整合(>=10,000戦・幅<=25pt)は特化候補として軽度(-1〜-2)に留める
+        if (totN >= 10000 && spr <= 25) {
+          artConsistent = true;
+          mag = Math.min(2, Math.max(1, Math.round(mag * 0.35)));
+        }
         const ys = ytSoloEntryOf(k);
-        artProt = !!(ys && ytUniqueCreators(ys) >= BIAS.art.protectYtN && BIAS.art.protectGw.indexOf(r.gw || "") >= 0 && bscOf(k));
-        if (artProt) mag = Math.min(BIAS.art.protMax, Math.max(1, Math.round(mag * BIAS.art.protMul)));
+        if (ys && ytUniqueCreators(ys) >= BIAS.art.protectYtN && BIAS.art.protectGw.indexOf(r.gw || "") >= 0) {
+          artProt = true;
+          mag = Math.min(BIAS.art.protMax, Math.max(1, Math.round(mag * BIAS.art.protMul)));
+        }
         artAdj = -mag;
       }
-      if (cons != null) {
-        popOver = cons - wrS;
-        if (pickS >= BIAS.pop.pickSMin && wrS <= BIAS.pop.measMax && biHigh >= BIAS.pop.biHighMin && popOver >= BIAS.pop.gapMin) {
-          popAdj = -clamp(Math.round((popOver - BIAS.pop.base) / BIAS.pop.div), BIAS.pop.min, BIAS.pop.max);
-        }
+      // 中央値アンカー化＆BI/GW比重低下済のため、人気罠の二重減点を防ぎ上限-4ptで抑制
+      let rawPop = 0;
+      const biGwGap = (biSc != null && gwSc != null) ? (((biSc * 45 + gwSc * 25) / 70) - wrS) : null;
+      if (biGwGap != null && pickS >= BIAS.pop.pickSMin && wrS <= BIAS.pop.measMax && biHigh >= BIAS.pop.biHighMin && biGwGap >= BIAS.pop.gapMin) {
+        popOver = biGwGap;
+        rawPop = -clamp(Math.round((biGwGap - BIAS.pop.base) / BIAS.pop.div), BIAS.pop.min, BIAS.pop.max);
       }
-      // 2026-12-31 強化：ソロで高使用率(>=82)×低勝率スコア(<=50)の人気罠（コルト・エドガー・モーティス・バズ等）を主軸値に関係なく確実に抑制（シェリー等の高勝率強キャラは保護）
-      if (pickS >= 82 && wrS <= 49.5 && popAdj === 0) {
-        popAdj = -clamp(Math.round((56 - wrS) / 6), 2, 5);
+      if (pickS >= 82 && wrS <= 49.5 && rawPop === 0) {
+        rawPop = -clamp(Math.round((56 - wrS) / 6), 2, 5);
         if (popOver == null) popOver = pickS - wrS;
-      } else if (pickS >= 90 && wrS <= 47 && popAdj > -8) {
-        popAdj = Math.max(-8, popAdj - 2);
+      } else if (pickS >= 90 && wrS <= 47 && rawPop > -8) {
+        rawPop = Math.max(-8, rawPop - 2);
       }
+      if (rawPop < 0) popAdj = Math.max(-4, Math.round(rawPop * 0.5));
     }
     out[k] = { elig: elig, miss: miss, pickS: pickS, wrS: wrS, cons: cons, biHigh: biHigh, biSc: biSc, gwSc: gwSc,
+      totN: totN, spr: spr, artConsistent: artConsistent,
       artAdj: artAdj, popAdj: popAdj, artProt: artProt, artEx: artEx, popOver: popOver, delta: artAdj + popAdj,
       pBm: pBm[k], pBz: pBz[k], pGc: pGc[k] };
   });
@@ -6183,18 +6513,18 @@ function soloBiasNoteHtml(k) {
   const d = soloBiasOf(k); if (!d) return "";
   if (!d.elig) return `<div class="brk-note">⚖️ ソロ自動補正: 判定保留（データ不足: ${esc(d.miss.slice(0, 3).join("・"))}）</div>`;
   let h = "";
-  if (d.artAdj) h += `<div class="brk-note">🎯 ソロ 常時職人補正 ${bAdj(d.artAdj)}（ソロ使用率${Math.round(d.pickS)}×実測勝率${Math.round(d.wrS)}${d.artProt ? "・プロ公認で緩和" : ""}）</div>`;
-  if (d.popAdj) h += `<div class="brk-note">📈 ソロ 人気偏重補正 ${bAdj(d.popAdj)}（ソロ使用率${Math.round(d.pickS)}・実測${Math.round(d.wrS)} vs ソロ主軸${Math.round(d.cons)}）</div>`;
+  if (d.artAdj) h += `<div class="brk-note">🎯 ソロ 低使用高勝率 ${bAdj(d.artAdj)}（使用${Math.round(d.pickS)}×勝率${Math.round(d.wrS)}${d.artConsistent ? "・特化候補3ソース整合で緩和" : (d.artProt ? "・ソロYT裏付けで緩和" : "・少標本/ばらつき大で保守縮小")}）</div>`;
+  if (d.popAdj) h += `<div class="brk-note">📈 ソロ 人気罠抑制 ${bAdj(d.popAdj)}（使用${Math.round(d.pickS)}×勝率${Math.round(d.wrS)}・二重減点防止で上限−4）</div>`;
   return h;
 }
 function soloBiasSheetHtml(k) {
   const d = soloBiasOf(k); if (!d) return "";
   if (!d.elig) return `<div class="cs-note">🏆 <b>ソロ 人気偏重・常時職人補正：判定保留（データ不足）</b> — ${esc(d.miss.join("・"))}。0点。</div>`;
-  const base = `ソロ使用率スコア ${Math.round(d.pickS)}（BM ${Math.round(d.pBm)}・BZ ${Math.round(d.pBz)}・GC ${Math.round(d.pGc)} の順位パーセンタイル平均）／ソロ実測勝率スコア ${Math.round(d.wrS)}／ソロ主軸 ${Math.round(d.cons)}（BIソロ ${d.biSc != null ? Math.round(d.biSc) : "—"}・GW ${d.gwSc != null ? Math.round(d.gwSc) : "—"}）`;
-  if (!d.artAdj && !d.popAdj) return `<div class="cs-note">🏆 <b>ソロ 人気偏重・常時職人補正：0点（該当なし）</b> — ${base}</div>`;
-  let h = `<div class="cs-note">🏆 <b>ソロ 自動補正：合計 ${bAdj(d.delta)}</b>（ソロ3モードの合算スコアに加算） — ${base}</div>`;
-  if (d.artAdj) h += `<div class="cs-note">🎯 <b>ソロ 常時職人補正 ${bAdj(d.artAdj)}</b> — 低使用率×高実測勝率（乖離 ${Math.round(d.artEx)}）${d.artProt ? "。プロ公認のため緩和" : ""}</div>`;
-  if (d.popAdj) h += `<div class="cs-note">📈 <b>ソロ 人気偏重補正 ${bAdj(d.popAdj)}</b> — 高使用率×実測勝率が低め・BIソロ＋GW主軸との乖離 ${Math.round(d.popOver)}</div>`;
+  const base = `ソロ使用率 ${Math.round(d.pickS)}（BM ${Math.round(d.pBm)}・BZ ${Math.round(d.pBz)}・GC ${Math.round(d.pGc)}）／実測勝率 ${Math.round(d.wrS)}／5ソース中央値 ${d.cons != null ? Math.round(d.cons) : "—"}／実測合計 ${fmtNum(d.totN || 0)}戦・幅 ${Math.round(d.spr || 0)}pt`;
+  if (!d.artAdj && !d.popAdj) return `<div class="cs-note">🏆 <b>ソロ 人気罠・特化補正：0点（該当なし）</b> — ${base}</div>`;
+  let h = `<div class="cs-note">🏆 <b>ソロ 自動補正：合計 ${bAdj(d.delta)}</b>（3モード共通・二重減点回避） — ${base}</div>`;
+  if (d.artAdj) h += `<div class="cs-note">🎯 <b>低使用×高勝率 ${bAdj(d.artAdj)}</b> — 乖離 ${Math.round(d.artEx)}${d.artConsistent ? "（1万戦超かつ3ソース幅25pt以内のため特化候補として−1〜−2に緩和）" : "（少数標本またはソースばらつき大のため保守縮小）"}${d.artProt ? "／ソロYT整合緩和" : ""}</div>`;
+  if (d.popAdj) h += `<div class="cs-note">📈 <b>人気罠抑制 ${bAdj(d.popAdj)}</b> — 高使用率×低実測勝率（乖離 ${d.popOver != null ? Math.round(d.popOver) : "—"}・BI/GW比重低下済のため上限−4に調整）</div>`;
   return h;
 }
 function soloBiasListText() {
@@ -6260,33 +6590,59 @@ function soloModel() {
     // BI's 30-day observation window is documented. Other source windows are unknown: do not fabricate a 14/30-day overlap.
     const biPatchOverlap = (patchDays != null && patchDays < 30) ? Math.pow(Math.max(0, patchDays / 30), 1.5) : 1;
     const soloSrcMul = { bi: fresh.bi * biPatchOverlap, gw: fresh.gw, bm: fresh.bm, bz: fresh.bz, gc: fresh.gc, ax: 1 };
+    const medSrc = [r.s.bi, r.s.gw, r.s.bm, r.s.bz, r.s.gc].filter(x => x != null && isFinite(x)).sort((a, b) => a - b);
+    const medAnchor = medSrc.length ? (medSrc.length % 2 ? medSrc[Math.floor(medSrc.length / 2)] : (medSrc[medSrc.length / 2 - 1] + medSrc[medSrc.length / 2]) / 2) : null;
+    const soloSrcLabel = { bi: "BIソロ", gw: "GWバトロイ", bm: "BM top4率", bz: "BZ勝率", gc: "GC勝率", ax: "ソロ4軸" };
+    const soloOutlierCuts = [];
+    const clampedScore = (key) => {
+      const raw = r.s[key];
+      if (raw == null || !isFinite(raw)) return null;
+      if (key === "ax" || medAnchor == null) return raw;
+      const cl = clamp(raw, medAnchor - SOLO_OUTLIER_SUB, medAnchor + SOLO_OUTLIER_SUB);
+      if (Math.abs(cl - raw) >= 0.5) soloOutlierCuts.push({ key: key, label: soloSrcLabel[key] || key, raw: Math.round(raw * 10) / 10, clipped: Math.round(cl * 10) / 10, med: Math.round(medAnchor * 10) / 10 });
+      return cl;
+    };
+    const clMap = {};
+    ["bi", "gw", "bm", "bz", "gc", "ax"].forEach(key => { clMap[key] = clampedScore(key); });
     ["all", "top4", "win"].forEach(mode => {
       const w = W[mode];
-      let tw = 0, acc = 0;
-      [["bi", w.bi * soloSrcMul.bi], ["gw", w.gw * soloSrcMul.gw]].forEach(pr => { const sc = r.s[pr[0]]; if (sc != null && pr[1] > 0) { tw += pr[1]; acc += pr[1] * sc; } });
-      const consensus = tw > 0 ? acc / tw : null;
+      let baseW = 0, baseAcc = 0;
+      const effRaw = {};
       const crosses = [];
-      ["bm", "bz", "gc", "ax"].forEach(key => { const kw = w[key] * baseScale * (soloSrcMul[key] != null ? soloSrcMul[key] : 1); if (kw > 0) crosses.push({ key: key, label: LABEL[key], score: r.s[key], w: kw }); });
-      const cross = consensus != null ? robustCross(consensus, crosses) : null;
+      ["bi", "gw", "bm", "bz", "gc", "ax"].forEach(key => {
+        const sc = clMap[key];
+        const kw = (w[key] || 0) * baseScale * (soloSrcMul[key] != null ? soloSrcMul[key] : 1);
+        if (sc != null && kw > 0) {
+          baseW += kw;
+          baseAcc += kw * sc;
+          effRaw[key] = kw;
+          if (key === "bm" || key === "bz" || key === "gc" || key === "ax") crosses.push({ key: key, label: LABEL[key], score: sc, rawScore: r.s[key], w: kw });
+        }
+      });
+      const consensus = medAnchor;
+      const cw = crosses.reduce((a, c) => a + c.w, 0);
+      const cross = cw > 0 ? (crosses.reduce((a, c) => a + c.w * c.score, 0) / cw) : null;
       const ytClamped = (wYt > 0 && ytE) ? soloYtClamp(ytSc, consensus, ytU) : null;
-      const cw = crosses.reduce((a, c) => a + (c.score != null ? c.w : 0), 0);
-      const totW = tw * baseScale + (cross != null ? cw : 0) + (ytClamped != null ? wYt : 0);
-      const exact = totW > 0 ? (acc * baseScale + (cross != null ? cw * cross : 0) + (ytClamped != null ? wYt * ytClamped : 0)) / totW : null;
+      const totW = baseW + (ytClamped != null ? wYt : 0);
+      const exact = totW > 0 ? (baseAcc + (ytClamped != null ? wYt * ytClamped : 0)) / totW : null;
       const missing = [];
       if (r.s.bi == null) missing.push("BIソロ");
       if (r.s.gw == null) missing.push("GameWithバトロイ");
+      if (r.s.bm == null) missing.push("BM");
+      if (r.s.bz == null) missing.push("BZ");
+      if (r.s.gc == null) missing.push("GC");
       const eff = {};
       if (totW > 0) {
-        [["bi", w.bi * baseScale * soloSrcMul.bi], ["gw", w.gw * baseScale * soloSrcMul.gw]].forEach(pr => { if (r.s[pr[0]] != null) eff[pr[0]] = pr[1] / totW; });
-        crosses.forEach(c => { if (c.score != null && cross != null) eff[c.key] = c.w / totW; });
+        Object.keys(effRaw).forEach(key => { eff[key] = effRaw[key] / totW; });
         if (ytClamped != null) eff.yt = wYt / totW;
       }
-      r.parts[mode] = { crosses: crosses, consensus: consensus, cross: cross, eff: eff, wYt: wYt };
+      r.parts[mode] = { crosses: crosses, consensus: consensus, cross: cross, eff: eff, wYt: wYt, outlierCuts: soloOutlierCuts.slice() };
       r.scores[mode] = { total: exact == null ? null : Math.round(exact), exact: exact, missing: missing,
         yt: (ytE ? { score: ytSc, raw: ytE.score, clamped: ytClamped, consensus: consensus, n: ytE.n, uN: ytU, ids: ytE.ids, tags: ytE.tags, w: wYt } : null) };
     });
     r.soloAudit = { freshness: Object.assign({}, fresh), sourceAgeDays: Object.assign({}, sourceAge), patchDate: patchInfo ? patchInfo.date : null, patchDays: patchDays,
       observationWindows: { bi: "30d", gw: null, bm: null, bz: null, gc: null },
+      outlierCuts: soloOutlierCuts, medianAnchor: medAnchor != null ? Math.round(medAnchor * 10) / 10 : null,
       acquisitionJst: { bi: "2026-12-29T18:14:00+09:00", gw: "2026-12-22T13:43:00+09:00", bm: "2026-12-30T13:30:00+09:00", bz: "2026-12-29T18:12:00+09:00", gc: "2026-12-29T18:14:00+09:00" } };
     rows.push(r); byK[k] = r;
   });
@@ -6297,15 +6653,20 @@ function soloModel() {
     const dlt = (sb && sb.elig) ? sb.delta : 0;
     // 確度◎/○/△に基づく保守的ベイズ縮小（低確度ほど50側へ）
     const nTot = (r.bm && r.bm.n || 0) + (r.bz && r.bz.n || 0) + (r.gc && r.gc.n || 0);
-    let srcs = 0;
-    if (r.bm && r.bm.n > 0) srcs++; if (r.bz && r.bz.n > 0) srcs++; if (r.gc && r.gc.n > 0) srcs++;
-    if (r.bi != null) srcs++; if (r.gw != null) srcs++;
+    let mSrcs = 0, rSrcs = 0;
+    if (r.bm && r.bm.n > 0) mSrcs++; if (r.bz && r.bz.n > 0) mSrcs++; if (r.gc && r.gc.n > 0) mSrcs++;
+    if (r.bi != null) rSrcs++; if (r.gw != null) rSrcs++;
     const wArr = [r.s.bm, r.s.bz, r.s.gc].filter(x => x != null && isFinite(x));
-    const spr = wArr.length >= 2 ? (Math.max.apply(null, wArr) - Math.min.apply(null, wArr)) : 35;
-    let cSc = (nTot >= 100000 ? 35 : (nTot >= 30000 ? 28 : (nTot >= 10000 ? 20 : (nTot >= 2000 ? 12 : 4)))) + Math.min(35, srcs * 7) + (spr <= 18 ? 20 : (spr <= 30 ? 12 : 5));
-    if (r.soloAudit && r.soloAudit.patchDays != null && r.soloAudit.patchDays <= 14) cSc -= 8;
-    const shrink = cSc >= 72 ? 0 : (cSc >= 50 ? 0.04 : 0.12);
-    r.conf = { lvl: cSc >= 72 ? "◎" : (cSc >= 50 ? "○" : "△"), score: clamp(Math.round(cSc), 0, 100), shrink: shrink };
+    const spr = wArr.length >= 2 ? (Math.max.apply(null, wArr) - Math.min.apply(null, wArr)) : 40;
+    // BM/BZ/GCの集計期間が未明記である分の誠実減点(-6)＋ばらつき・標本数を厳格判定
+    let cSc = (nTot >= 120000 ? 30 : (nTot >= 50000 ? 24 : (nTot >= 20000 ? 18 : (nTot >= 10000 ? 12 : 5))))
+      + mSrcs * 7 + rSrcs * 4
+      + (spr <= 18 ? 22 : (spr <= 28 ? 14 : (spr <= 36 ? 7 : 0)))
+      - 6;
+    if (r.soloAudit && r.soloAudit.patchDays != null && r.soloAudit.patchDays <= 7) cSc -= 6;
+    const shrink = cSc >= 70 ? 0 : (cSc >= 50 ? 0.04 : 0.12);
+    r.conf = { lvl: cSc >= 70 ? "◎" : (cSc >= 50 ? "○" : "△"), score: clamp(Math.round(cSc), 0, 100), shrink: shrink,
+      reason: "実測" + fmtNum(nTot) + "戦・実測" + mSrcs + "枠・ソース幅" + Math.round(spr) + "pt（BM/BZ/GC期間未明記−6）" };
     ["all", "top4", "win"].forEach(mode => {
       const sc = r.scores[mode];
       if (sc.total != null) {
@@ -6358,8 +6719,8 @@ function soloModel() {
 function soloBadgesFor(r, mode) {
   const s = r.scores[mode], total = soloModel().total;
   const badges = [];
-  if (s.rank <= 15 && r.bm.use < 0.5) badges.push("hidden");      // 穴場：上位15位以内かつBM使用率0.5%未満
-  if (r.bm.use >= 1.5 && s.rank > total * 0.6) badges.push("trap"); // 過大評価：BM使用率1.5%以上かつ下位40%
+  if ((s.rank <= 15 && r.bm.use < 0.5) || (r.soloBias && r.soloBias.artConsistent && r.soloBias.artAdj < 0)) badges.push("hidden");
+  if ((r.bm.use >= 1.5 && s.rank > total * 0.6) || (r.soloBias && r.soloBias.popAdj < 0)) badges.push("trap");
   const iso = RELEASE_DATES[r.k];
   if (iso && REF_DATE) { const d = daysBetween(iso, REF_DATE); if (d >= 0 && d <= NEW_DECAY_DAYS) badges.push("new"); }
   if (s.missing && s.missing.length) badges.push("partial");
@@ -6392,8 +6753,8 @@ function buildSoloTiers(mode) {
 
 /* ソロ専用バッジの説明（環境TierのBADGE_DEFSは変更しない） */
 const SOLO_BADGE_DEFS = {
-  hidden:  { label: "穴場",       desc: "選択中モードのスコア15位以内 かつ BrawlMetrics使用率0.5%未満（低使用率の実力枠）" },
-  trap:    { label: "過大評価",   desc: "BrawlMetrics使用率1.5%以上 かつ スコア下位40%。使用率は加点しない" },
+  hidden:  { label: "特化・穴場", desc: "上位15位以内の低使用枠、または1万戦超×3ソース整合(幅25pt以内)の低使用×高勝率枠" },
+  trap:    { label: "人気罠注意", desc: "高使用率×低実測勝率（人気罠抑制対象）またはBM使用率1.5%以上かつ下位40%" },
   new:     { label: "新キャラ",   desc: "実装から45日以内（実装日から自動判定・45日で自動消滅）" },
   partial: { label: "一部未取得", desc: "主軸・クロスに未取得の項目あり（重みを再正規化）" }
 };
@@ -6528,29 +6889,29 @@ function soloCoverage() {
 }
 function soloMethodHtml() {
   const M = SOLO_META, W = SOLO_W, c = soloCoverage(), P = SRC_POOL.solo;
-  return `    <h3>🧮 ソロバトロワ 自動計算の仕組み（2026-12-30 更新・全111体・BI＋GW＋BM 12/30＋独立ソース照合）</h3>
+  return `    <h3>🧮 ソロバトロワ 自動計算の仕組み（2026-12-31 根本改善・全111体・5ソース中央値基準）</h3>
     <p><strong>鮮度・急上昇監査：</strong>取得日から鮮度を半減期7日（大規模パッチ直後7日間は3.5日）で重み付けし、期限切れ係数に下限は設けません。大規模パッチ情報は現在日のJST ISO日付を基準に評価。観測窓が既知のデータのみ取得日・観測期間に基づき調整し、期間不明は推定日数を置きません。BrawlMetricsは12/30取得の最新全111体個別値（2,645,409戦・単純平均66.05%）へ更新済み。加えてMobalyst（12/10–24・84,000戦）・DraftMeta Crystal（12/30 Top20）・BrawlSignal（12/29 21:00 UTC・30d＆最新単一ローテ）を独立照合枠として統合（スコアへの恣意加点なし）。急上昇候補は <code>v4OverallBase()</code> の総合順位とソロ暫定順位の順位差で検出（順位同士を比較）。別尺度の点差による移植・追加上昇加点は行わず、期間・調整後条件が明確な独立ソース2つの裏付けがない場合は各行 <code>soloAudit.surge[mode].status</code> に「要確認」と記録します。裏付け不足による追加加点は0点で、ソロ評価自体は減点しません。</p>
-    <p><strong>大方針：Brawl Insights ソロ（80M+・トロ帯重み）＋GameWith バトロイを主軸に、実測クロスは外れ値キャップ付き。</strong>使用率は直接の強さ加点として使わず（0%）、サンプル数 n としてベイズ補正のみに使います。</p>
+    <p><strong>大方針（2026-12-31 改定）：実測3ソース（BM top4率・BZ勝率・GC勝率＝計64%）を主軸に、BIソロ＋GWバトロイの合計比重を50%→24%へ引き下げ、全5ソース中央値±${SOLO_OUTLIER_SUB}ptで外れ値を個別クランプ。</strong>全帯混在のBTN/BrawlHubや低トロ帯はメイン評価に混ぜず、参考枠へ分離表記します。使用率は直接の強さ加点に使わず（0%）、サンプル数 n のベイズ平滑化と人気罠検知のみに使用します。</p>
     <div class="formula-eq">総合 ＝ <span class="w">BIソロ × ${W.all.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.all.gw}%</span> ＋ <span class="w">BM top4率 × ${W.all.bm}%</span> ＋ <span class="w">BZ勝率 × ${W.all.bz}%</span> ＋ <span class="w">GC勝率 × ${W.all.gc}%</span> ＋ <span class="w">ソロ4軸 × ${W.all.ax}%</span></div>
     <div class="formula-eq">top4安定 ＝ <span class="w">BIソロ × ${W.top4.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.top4.gw}%</span> ＋ <span class="w">BM top4率 × ${W.top4.bm}%</span> ＋ <span class="w">BZ勝率 × ${W.top4.bz}%</span> ＋ <span class="w">GC勝率 × ${W.top4.gc}%</span> ＋ <span class="w">ソロ4軸 × ${W.top4.ax}%</span></div>
     <div class="formula-eq">1位狙い ＝ <span class="w">BIソロ × ${W.win.bi}%</span> ＋ <span class="w">GWバトロイ × ${W.win.gw}%</span> ＋ <span class="w">BZ勝率 × ${W.win.bz}%</span> ＋ <span class="w">GC勝率 × ${W.win.gc}%</span> ＋ <span class="w">BM top4 × ${W.win.bm}%</span> ＋ <span class="w">ソロ4軸 × ${W.win.ax}%</span></div>
     <p>・<strong>ソロ専用4軸（チーム戦指標ゼロ）</strong>：<code>1on1性能</code>（BZ/GCソロ勝率）／<code>ブッシュ耐性</code>（役割・射程×生存力）／<code>生存力</code>（BM top4率・APT平均順位）／<code>キャリー力・味方依存の低さ</code>（自己完結役割×1on1×生存）。3v3のカウンター指標やチーム勝率は一切混入しません。</p>
     <p>・<strong>最新プロYouTube（直近14日：${esc(PRO_YT_LATEST.window)}・2026-12-30 昼③ メインと統一）</strong>：ソロは検証済み動画 <strong>${(PRO_YT_LATEST.videos || []).filter(v => v.scope === "solo").length}本</strong>（なる 12/26 TOP10・Nave 12/26 TOP5＋EX）の合意を、<strong>ユニーククリエイター人数 uN</strong>（同一クリエイターの複数動画は高速鮮度減衰（平常時半減期7日／調整後3.5日・調整前0%除外）の加重平均で1票にまとめ、本数の水増しなし）で<strong>5人以上=${soloYtWeight(5)}%／3〜4人=${soloYtWeight(3)}%／2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%／言及なし=0%</strong>で合成します（メインの ytWeight と同一。現在のソロ検証動画は2人＝2人=${soloYtWeight(2)}%／1人=${soloYtWeight(1)}%。言及なしは残りの重みを再正規化・ペナルティなし）。全ソロモード（総合/top4安定/1位狙い）とも同じ重みで、ソロ独自の外れ値キャップはBIソロ＋GWの合意から<strong>4人以上=±${soloYtCap(4)}点／2〜3人=±${soloYtCap(3)}点／1人=±${soloYtCap(1)}点</strong>（<code>soloYtCap(uN)</code>）を超える部分を切り捨て。カバーは <strong>${Object.keys(PRO_YT_LATEST.soloScores || {}).length}/111体</strong>。</p>
-    <p>・<strong>外れ値キャップ</strong>：各クロス項目（BM/BZ/GC）は「BIソロ＋GWの合意」から<strong>±${OUTLIER.sub}点</strong>、合成クロスは<strong>±${OUTLIER.total}点</strong>を上限に丸めます（単一ソースの極端なズレを信頼しすぎない）。</p>
-    <p>・<strong>🎯 ソロ 人気偏重・常時職人補正（2026-12-29 夜⑤・全111体共通の汎用統計式）</strong>：<code>pickS</code>＝ソロ使用率スコア（BrawlMetrics使用率%・BrawlZoneソロ使用率%・Gamercraft使用率% の順位パーセンタイル平均）、<code>wrS</code>＝ソロ実測勝率スコア（BrawlZoneソロ補正勝率・Gamercraftソロ勝率の正規化0–100の平均）、<code>cons</code>＝ソロ主軸（BIソロ順位パーセンタイル×45＋GWバトロイ点×25）÷70。<strong>📈 人気偏重</strong>＝<code>pickS ≥ ${BIAS.pop.pickSMin}・wrS ≤ ${BIAS.pop.measMax}・cons − wrS ≥ ${BIAS.pop.gapMin}・主軸の高い方 ≥ ${BIAS.pop.biHighMin}</code> → −${BIAS.pop.min}〜−${BIAS.pop.max}点／<strong>🎯 常時職人</strong>＝<code>pickS ≤ ${BIAS.art.pickSMax}・wrS ≥ ${BIAS.art.wrSMin}</code> → −${BIAS.art.min}〜−${BIAS.art.max}点（ソロYT n≥${BIAS.art.protectYtN}＋GWソロ ${BIAS.art.protectGw.join("/")}＋上位帯実測ありは半減・上限−${BIAS.art.protMax}点）。ゲート：BIソロ・GWバトロイあり＋BZソロ ${SOLO_BIAS.gate.minBzN}戦以上＋GC ${SOLO_BIAS.gate.minGcN}戦以上＋BM使用率あり（不足は判定保留=0）。ソロ3モード（総合・top4安定・1位狙い）の合算に同じ値を加算。該当：${soloBiasListText()}。各ソロビルドカードの「照合」下と詳細シートに表示。</p>
+    <p>・<strong>外れ値キャップ（2026-12-31 根本改善）</strong>：BIソロ＋GWのみを基準にする旧方式を廃止し、<strong>全5ソース（BI・GW・BM・BZ・GC）の中央値から±${SOLO_OUTLIER_SUB}点</strong>に各ソースを個別クランプします。これにより、人気だけの低勝率キャラ（エドガー・モーティス・キット等）が引き上げられたり、低人気の高勝率キャラ（ダミアン・オーリー等）が引き下げられたりする歪みを解消しました。</p>
+    <p>・<strong>🎯 ソロ 人気罠・特化候補補正（2026-12-31 改良）</strong>：<code>pickS</code>＝BM/BZ/GC使用率順位平均、<code>wrS</code>＝BZ/GC勝率平均、<code>cons</code>＝5ソース中央値。<strong>📈 人気罠抑制</strong>はBI/GW比重低下＋中央値クランプ済のため二重減点を避け<strong>上限−4pt</strong>に調整。<strong>🎯 低使用×高勝率</strong>は3v3大会（bscOf）の誤参照を廃止し、<strong>合計10,000戦以上かつ3ソース幅25pt以内は「特化候補」として−1〜−2ptに緩和</strong>、少数・ばらつき大のみ保守縮小（−3〜−6pt）。該当：${soloBiasListText()}。</p>
     <p>・<strong>正規化</strong>：BIソロは順位パーセンタイル <code>(111−順位)÷110×100</code>、GWは SSS100／SS90／S+80／S70／A+60／A50／B40。BM/BZ/GCはベイズ補正後を取得111体の観測レンジで0–100化（BM ${P.bm.lo}〜${P.bm.hi}／BZ ${P.bzs.lo}〜${P.bzs.hi}／GC ${P.gc.lo}〜${P.gc.hi}）。</p>
     <p>・<strong>ベイズ平滑化</strong>：<code>補正値 = (n × 実測値 + m × μ) ÷ (n + m)</code>。μ＝全111体平均（BM ${M.bm_mean}%／BZ ${M.bz_mean}%／GC ${M.gc_mean}%）。m＝BM ${M.bm_m}／BZ ${M.bz_m}／GC ${M.gc_m}。</p>
     <p>・<strong>被覆率（全111体）</strong>：BIソロ <strong>${c.bi}/${c.n}</strong>／GWバトロイ <strong>${c.gw}/${c.n}</strong>／BM top4率 <strong>${c.bm}/${c.n}</strong>／BZ勝率 <strong>${c.bz}/${c.n}</strong>／GC勝率 <strong>${c.gc}/${c.n}</strong>（主軸・クロスは111/111で欠損なし）。参考表示のみ：BTN ${c.btn}/${c.n}・AppTopic平均順位 ${c.apt}/${c.n}（スコア外）。</p>
     <p>・<strong>Tier（自動判定）</strong>：選択中モードのスコア降順で SS=上位5体／S=6〜20位／A=21〜50位／B=51〜80位／C=81〜111位。</p>
-    <p>・<strong>バッジ</strong>：穴場＝選択中モード15位以内かつBM使用率0.5%未満／過大評価＝BM使用率1.5%以上かつ下位40%（67位以下）／新キャラ＝実装45日以内／一部未取得＝使用項目にnull。ソロにはBAN制度がないためBAN常連バッジは対象外。</p>
+    <p>・<strong>バッジ</strong>：特化・穴場＝選択中モード15位以内かつBM使用率0.5%未満（または大標本3ソース整合の低使用×高勝率特化候補）／人気罠注意＝人気罠抑制適用またはBM使用率1.5%以上かつ下位40%（67位以下）／新キャラ＝実装45日以内／一部未取得＝使用項目にnull。ソロにはBAN制度がないためBAN常連バッジは対象外。</p>
     <p>・<strong>数値の読み方</strong>：BIソロ＝総合スコア（使用率・勝率・MVP率を試合の新しさ・トロフィー帯で重み付け）／GWバトロイ＝編集評価／BM＝上位4位以内率（top4率）／BZ＝ソロ平均に補正した勝率／GC＝直近14日の勝率。定義が違うので生値は直接混ぜず、正規化後に合成しています。</p>
-    <p>・<strong>データ取得（2026-12-29 18:10〜18:15 JST）</strong>：BIソロ 2026-12-29 18:14 JST再取得（mode_id=48000006・80M+・投稿19時更新前のため<b>12/28 19時版と同値</b>）／GameWith バトロイ 12/22 13:43更新・111体／BrawlMetrics ソロ ${fmtNum(M.bm_total)}戦（12/29 18:10取得・111体・μ${M.bm_mean}%・m=${M.bm_m}）／BrawlZone ソロ ${fmtNum(M.bz_total)} decided（12/29 18:12取得・111体・μ${M.bz_mean}%・m=${M.bz_m}）／Gamercraft ソロ ${fmtNum(M.gc_total)}戦（12/29 18:14取得・111体・μ${M.gc_mean}%・m=${M.gc_m}）／参考：BTNソロ 12/28 11:48 UTC・AppTopic 12/29。</p>`;
+    <p>・<strong>データ取得（2026-12-31 監査同期）</strong>：BrawlMetrics ソロ ${fmtNum(M.bm_total)}戦（12/30取得・111体・μ${M.bm_mean}%・m=${M.bm_m}）／BrawlZone ソロ ${fmtNum(M.bz_total)} decided（12/29取得・111体・μ${M.bz_mean}%・m=${M.bz_m}）／Gamercraft ソロ ${fmtNum(M.gc_total)}戦（12/29取得・111体・μ${M.gc_mean}%・m=${M.gc_m}）／BIソロ（12/29再取得・mode_id=48000006・80M+）／GameWith バトロイ（12/22 13:43更新・111体）／<b>参考・不安定（メイン非使用）</b>：BTNソロ全帯混在・BrawlHub 12/31 Starfruit（1,518,069戦）・AppTopic。Starfruit上位150人（Mobalyst）のみ分離参考カード表示。</p>`;
 }
 
 function renderSolo() {
   const def = SOLO_MODE_DEFS[currentSoloMode];
   document.getElementById("soloTierTitle").textContent = "ソロバトロワ " + def.label + "Tier表";
-  document.getElementById("soloTierNote").textContent = "自動計算（0–100・BIソロ＋GW＋実測クロス＋最新YT）｜" + def.note + "｜取得 " + (SOLO_META.updated_at || "—") + "（BM 12/30更新・" + fmtNum(SOLO_META.bm_total) + "戦／Mobalyst 12/10–24・DraftMeta 12/30・BrawlSignal 12/29 照合対応）";
+  document.getElementById("soloTierNote").textContent = "自動計算（5ソース中央値±25pt基準・BM/BZ/GC主軸64%＋BI/GW24%＋4軸12%）｜" + def.note + "｜取得 " + (SOLO_META.updated_at || "—") + "（全帯混在のBTN/BrawlHubは参考枠へ分離・メイン非使用）";
   renderSoloTiers();
   renderSoloBuilds();
   document.getElementById("soloSummary").innerHTML = soloSummaryHtml();
@@ -7019,9 +7380,9 @@ function renderSoloToday() {
       + `<div class="mv-sub">ソロ バトルロイヤル・トロフィー通常ローテ</div>`
       + `<div class="st-big">⏳ ${esc(leftTxt)}</div>`
       + (typeof terrainTagsHtml === "function" ? terrainTagsHtml("solo:" + (S.id || ""), true) : "")
-      + (S.terrainNote ? `<div class="mv-note" style="margin-top:4px">${esc(S.terrainNote)} <a href="${esc(S.terrainSourceUrl || "https://brawlify.com/maps/" + (S.id || ""))}" target="_blank" rel="noopener">出典</a></div>` : "")
+      + (S.terrainNote ? `<div class="mv-note" style="margin-top:4px">${esc(S.terrainNote)} <a href="${esc(S.terrainSourceUrl || "https://brawlify.com/maps/" + (S.id || ""))}" target="_blank" rel="noopener noreferrer">出典</a></div>` : "")
       + `<div class="mv-games">📊 主表＝ソロ全体の参考 上位${rows.length}体（下の比較枠にマップ固有の独立ソース実測を表示）</div>`
-      + `<div class="mv-games">出典: ${esc(S.source || "")}</div></div></div>`;
+      + `<div class="mv-games">出典: ${esc(S.id === "15001012" ? (S.source || "") : String(S.source || "").replace(/\s*／\s*日本語名「透視の要塞」照合済/g, ""))}</div></div></div>`;
     const list = rows.map((r, i) => {
       const nm = jpOf(r.k);
       const sc = r.src || {};
@@ -7037,11 +7398,11 @@ function renderSoloToday() {
     const upImg = upSolo.img || ("assets/maps/" + (upSolo.id || "") + ".webp");
     const upStartTxt = (upSolo.startJst || fmtTimeJst(upSolo.startUtc)) + (upSolo.startApproximate ? "頃" : "");
     const upEndTxt = upSolo.endJst ? ("〜" + upSolo.endJst + " JST") : "（終了時刻未確認）";
-    const upTerrainTxt = upSolo.terrainNote ? ` <span class="mv-note">${esc(upSolo.terrainNote)} <a href="${esc(upSolo.terrainSourceUrl || "https://brawlify.com/maps/" + (upSolo.id || ""))}" target="_blank" rel="noopener">地形出典</a></span>` : "";
+    const upTerrainTxt = upSolo.terrainNote ? ` <span class="mv-note">${esc(upSolo.terrainNote)} <a href="${esc(upSolo.terrainSourceUrl || "https://brawlify.com/maps/" + (upSolo.id || ""))}" target="_blank" rel="noopener noreferrer">地形出典</a></span>` : "";
     body.innerHTML += `<div class="mv-sub" style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><img src="${esc(upImg)}" alt="${esc(upSolo.jp)}のマップ画像" width="38" height="38" style="border-radius:6px;object-fit:cover" loading="lazy"><span>次のソロ予定${upSolo.predicted ? "（予測・未確認）" : ""}: <b>${esc(upSolo.jp)}</b>（${esc(upSolo.en || "")}） ${esc(upStartTxt)} JST${upEndTxt}（開始目安は<a href="${esc(upSolo.rotationSourceUrl || "https://brawltime.ninja/tier-list/map")}" target="_blank" rel="noopener">Brawl Time Ninja</a>）${upTerrainTxt}</span></div>`;
   }
   const note = document.getElementById("soloTodayNote");
-  if (note) note.innerHTML = "現在のマップは「" + esc(S.jp || "") + "」です。順位はマップ固有の実測ではなく、ソロ全体の過去データ（BTN 12/1〜12/29・Brawl Planet 12/30 04:5x・BrawlMetrics 12/16）による参考です。終了時刻（JST）を越えると更新待ち表示に切り替わり、自動での次マップ統計切替には未対応です（次予定は予測表記）。";
+  if (note) note.innerHTML = "現在のマップは「" + esc(S.jp || "") + "」です。上段TOP10行はソロ全体参考（本体は5ソース中央値±25pt基準・BI/GW比重低下済）。上位150人実測（Mobalyst 12/10–24：レイ83戦 TOP4 82%・ボニー54戦試行のみ）と、全帯混在の参考枠（BTN 12/31 1.5M・BrawlHub 12/31 1,518,069戦＝参考・不安定／メイン評価非使用）を分離表示しています。";
 }
 function renderMapBar() {
   const wrap = document.getElementById("mapWrap");
@@ -7361,6 +7722,7 @@ function setTab(tab) {
   ssSet("activeTab2", tab);
   document.querySelectorAll(".tab").forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle("active", on); if (b.setAttribute) b.setAttribute("aria-selected", on ? "true" : "false"); });
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
+  if (tab === "ranked" && typeof window.renderRankedGuide === "function") window.renderRankedGuide();
 }
 function setBand(band) {
   if (!BANDS[band]) return;
@@ -7722,7 +8084,7 @@ function sheetHtml(k) {
       if (vv.hold) sb += `<div class="cs-note">🌐 <b>汎用性：判定保留</b>（実測モード ${vv.n}/6・${fmtNum(VERS.minGames)}戦以上で集計）→ 汎用性補正 0点（誤ってペナルティにしない）</div>`;
       else sb += `<div class="cs-note">🌐 <b>汎用性 ${Math.round(vv.v)}点（順位${Math.round(vv.vp)}）</b>：6モード中 <b>${vv.fit}モード適正</b>（得意${vv.strong}・苦手${vv.weak}／平均${Math.round(vv.mean)}・上位2と残りの差${Math.round(vv.gap)}${vv.diff != null ? "／総合との差 " + (vv.diff > 0 ? "+" : "−") + Math.abs(Math.round(vv.diff)) : ""}）→ <b>汎用性補正 ${vv.adj ? (vv.adj > 0 ? "+" : "−") + Math.abs(vv.adj) + "点" : "0点"}</b></div>`; }
     if (yeS && yeS.score != null) { const ysp = ytSpread(yeS); sb += `<div class="cs-note">📺 最新プロYT（<b>ユニーククリエイター1票化</b>・クリエイター内は鮮度加重平均・3人以上は中央値±${YT_WINSOR}で外れ値を丸め・1人1票の平均）：<b>${ytFreshScore(yeS)}点</b>（ユニーク${ytUniqueCreators(yeS)}人／${yeS.n}本・生平均 ${yeS.score}点${ysp ? `・動画間の幅 ${ysp.range}点／標準偏差 ${ysp.sd}` : ""}${ysp && (ysp.range >= 40 || ysp.sd >= 15) ? " ⚠ クリエイター間で評価が割れ" : ""}）</div>`; }
-    h += `<div class="sheet-block"><h4>⚖️ 自動補正（常時職人・人気偏重・感情BAN・直近）・⏳ YT鮮度</h4>${sb}</div>`;
+    h += `<div class="sheet-block"><h4>⚖️ 診断値（旧3補正・直近・汎用性＝総合非適用／モード別は別適用）・⏳ YT鮮度</h4>${sb}</div>`;
   }
   const vw = counterView(k);
   h += `<div class="sheet-block"><h4>🛡️ 苦手な相手（被カウンター）<span class="src">${esc(vw.mode === "top" ? "Brawl Meta レジェンド以上・2026年12月" : (vw.mode === "all" ? "BrawlZone 全ランク・21日" : ""))}</span></h4>`;
@@ -7750,7 +8112,7 @@ function sheetHtml(k) {
   h += bl.length ? `<div class="cs-note">${bl.slice(0, 6).map(x => `${esc(x[0])} <b>${x[1].toFixed(1)}%</b>（${x[2]}位）`).join("・")}${bl.length > 6 ? ` ほか${bl.length - 6}マップ` : ""}</div><div class="cs-note">集計 ${esc(MAP_BAN_META.from)}〜${esc(MAP_BAN_META.to)}・全ランク・保存上位8体のみ。</div>` : `<div class="cs-note">保存している24マップのBAN率上位8体には入っていません（未取得/対象外）。</div>`;
   h += `</div>`;
   h += `<div class="sheet-block"><h4>📊 データ確度・バイアス点検・ル2外れ値カット</h4>${(() => { const cf = confOf(k, "all"); const bv = biasV2Of(k); const scf = confOf(k, "solo"); const lRes = computeBand(e, "legend", "all"); const hc = (typeof hiddenCraftOf === "function") ? hiddenCraftOf(k) : null; let out = `<div class="cs-note"><b>3v3確度 ${cf.lvl}（${cf.score}/100）</b>：${esc(cf.reason)}</div><div class="cs-note"><b>ソロ確度 ${scf.lvl}（${scf.score}/100）</b>：${esc(scf.reason)}</div>`; if (lRes && lRes.provisional) out += `<div class="bd-swap">🧪 <b>新キャラ暫定評価（保留解消・ランク戦集計待ち）</b>：${esc(lRes.provReason || "")}</div>`; if (hc) out += `<div class="cs-note">🔨 <b>隠れ職人検知</b>：総合${hc.ovRank}位ですが <b>${hc.modes.map(m => esc(m.label) + m.rank + "位").join("・")}</b> で上位安定（n≥2,000）。</div>`; if (lRes && lRes.outlierCuts && lRes.outlierCuts.length) out += `<div class="bd-swap">🛡️ <b>ル2 単独ソース外れ値カット適用（${lRes.outlierCuts.length}件）</b>：${lRes.outlierCuts.map(c => c.kind === "winsor" ? (esc(c.creator) + " " + c.raw + "→" + c.clipped + "(中央値" + c.med + ")") : (c.kind === "share" ? (esc(c.creator) + " 重み" + c.oldShare + "%→" + c.newShare + "%") : (esc(c.label) + " " + c.raw + "→" + c.clipped + "(合意" + c.med + ")"))).join("／")}</div>`; if (bv && bv.hateBan) out += `<div class="bd-swap">🚫 <b>嫌われBAN抑制 ${bv.hateAdj}pt</b>：${esc(bv.hateReason)}</div>`; if (bv && bv.popTrap) out += `<div class="bd-swap">📈 <b>人気使用バイアス抑制 ${bv.popAdj}pt</b>：${esc(bv.popReason)}</div>`; if (bv && bv.realBanProt) out += `<div class="cs-note">🛡️ <b>真の上位帯強BAN保護</b>：マスターBAN ${bv.mBan != null ? bv.mBan.toFixed(1) + "%" : "—"}（プロ/上位帯の実力裏付けがあるため抑制対象外）</div>`; return out; })()}</div>`;
-  h += `<div class="sheet-block"><h4>🏆 ソロバトロワ 自動補正（人気偏重・常時職人）</h4>${(() => { try { return soloBiasSheetHtml(k); } catch (e) { return ""; } })()}</div>`;
+  h += `<div class="sheet-block"><h4>🏆 ソロバトロワ 自動補正（5ソース中央値±25pt・人気罠上限−4pt・特化緩和）</h4>${(() => { try { return soloBiasSheetHtml(k); } catch (e) { return ""; } })()}</div>`;
   h += `<div class="sheet-block"><h4>🧩 おすすめビルド<span class="src">${esc(buildSummaryObj(k).src || "")}</span></h4>${buildDetailHtml(k)}</div>`;
   h += `<div class="sheet-actions"><button type="button" class="sheet-btn primary" data-bkcs="${esc(k)}">🛡️ ${esc(e.jp)}のカウンター検索へ</button><button type="button" class="sheet-btn" data-ownt="${esc(k)}">${isOwn(k) ? "Lv11登録を外す" : "Lv11として登録"}</button></div>`;
   return h;
@@ -7779,9 +8141,23 @@ function openSheet(k) {
 function closeSheet() { const m = document.getElementById("brawlerSheet"); if (m) m.hidden = true; sheetK = null; }
 function renderOwnGrid() {
   const g = document.getElementById("ownGrid"); if (!g) return;
-  g.innerHTML = ROSTER.map(e => `<button type="button" class="own-chip ${isOwn(e.k) ? "on" : ""}" data-ownk="${esc(e.k)}" aria-pressed="${isOwn(e.k) ? "true" : "false"}">${faceHtml(e.k, e.jp, "sm")}<span class="ot">${esc(e.jp)}</span><span class="om">✓</span></button>`).join("");
-  if (g.querySelectorAll) g.querySelectorAll("[data-ownk]").forEach(b => b.addEventListener("click", () => { toggleOwn(b.dataset.ownk); renderOwnGrid(); }));
-  const c = document.getElementById("ownCount"); if (c) c.textContent = "登録 " + ownCount() + " / " + ROSTER.length + "体（タップで切替・自動保存／初期＝おちゃまるLv11 26体）";
+  const q = String(ownSearchText || "").trim().toLowerCase();
+  const list = ROSTER.filter(e => !q || e.jp.toLowerCase().includes(q) || e.k.toLowerCase().includes(q));
+  g.innerHTML = list.map(e => {
+    const lv = ownLevel(e.k), on11 = lv === 11;
+    const opts = `<option value="0"${lv === 0 ? " selected" : ""}>未</option>` + Array.from({ length: 11 }, (_, i) => i + 1).map(n => `<option value="${n}"${lv === n ? " selected" : ""}>Lv${n}</option>`).join("");
+    return `<div class="own-chip own-chip-lvl ${on11 ? "on" : ""}" data-ownrow="${esc(e.k)}">${faceHtml(e.k, e.jp, "sm")}<span class="ot">${esc(e.jp)}</span><button type="button" class="own-lv11-btn ${on11 ? "on" : ""}" data-ownk="${esc(e.k)}" aria-pressed="${on11 ? "true" : "false"}" title="Lv11ワンタップ切替">11</button><select class="own-lv-sel" data-ownlevel="${esc(e.k)}" aria-label="${esc(e.jp)}のレベル">${opts}</select></div>`;
+  }).join("");
+  if (g.querySelectorAll) {
+    g.querySelectorAll("[data-ownk]").forEach(b => b.addEventListener("click", () => { toggleOwn(b.dataset.ownk); renderOwnGrid(); }));
+    g.querySelectorAll("[data-ownlevel]").forEach(sel => sel.addEventListener("change", () => {
+      setOwnLevel(sel.dataset.ownlevel, sel.value);
+      renderProfileLine(); renderCsBar(); renderOwnGrid(); renderAll();
+      if (typeof window.renderRankedGuide === "function") window.renderRankedGuide();
+    }));
+  }
+  const c = document.getElementById("ownCount");
+  if (c) c.textContent = "現在 #" + activeTag() + "：Lv11 " + ownCount() + " / " + ROSTER.length + "体（検索表示 " + list.length + "体・自動保存）";
 }
 function openOwnModal() { renderProfileLine(); renderOwnGrid(); const m = document.getElementById("ownModal"); if (m) m.hidden = false; }
 function closeOwnModal() { const m = document.getElementById("ownModal"); if (m) m.hidden = true; }
@@ -8103,8 +8479,12 @@ document.addEventListener("click", function(ev) {
   const ownBtnS = document.getElementById("ownEditBtnS"); if (ownBtnS) ownBtnS.addEventListener("click", openOwnModal);
   const ownC = document.getElementById("ownClose"); if (ownC) ownC.addEventListener("click", closeOwnModal);
   const ownM = document.getElementById("ownModal"); if (ownM) ownM.addEventListener("click", e => { if (e.target && e.target.id === "ownModal") closeOwnModal(); });
-  const ownClr = document.getElementById("ownClear"); if (ownClr) ownClr.addEventListener("click", () => { ROSTER.forEach(e => setOwnState(e.k, 0)); renderCsBar(); renderOwnGrid(); renderAll(); });
+  const ownClr = document.getElementById("ownClear"); if (ownClr) ownClr.addEventListener("click", () => { setOwnList([]); renderProfileLine(); renderCsBar(); renderOwnGrid(); renderAll(); if (typeof window.renderRankedGuide === "function") window.renderRankedGuide(); });
   const ownTagBtn = document.getElementById("ownTagLoad"); if (ownTagBtn) ownTagBtn.addEventListener("click", playerTagLoad);
+  const ownBuiltin = document.getElementById("ownBuiltinBtn"); if (ownBuiltin) ownBuiltin.addEventListener("click", () => { const inp = document.getElementById("ownTagInput"); if (inp) inp.value = "#2QCYQYGRY0"; playerTagLoad(); });
+  const ownImp = document.getElementById("ownImportBtn"); if (ownImp) ownImp.addEventListener("click", ownImport);
+  const ownExp = document.getElementById("ownExportBtn"); if (ownExp) ownExp.addEventListener("click", ownExport);
+  const ownSrch = document.getElementById("ownSearch"); if (ownSrch) ownSrch.addEventListener("input", e => { ownSearchText = (e && e.target && e.target.value) || ""; renderOwnGrid(); });
   const ownTagInp = document.getElementById("ownTagInput"); if (ownTagInp) ownTagInp.addEventListener("keydown", e => { if (e && e.key === "Enter") { e.preventDefault(); playerTagLoad(); } });
   renderProfileLine();
   /* 2026-12-29 UI整理：Lv11だけ・検索は環境Tier／ソロの両タブ分を同じ状態に同期 */
@@ -8483,9 +8863,9 @@ function extraSourcesHtml() {
   + `<p><strong>📈 育成優先度ランキング（2026-12-29 夜追加）</strong>：総合力（環境Tier総合・ガチ勢の平均）40%＋汎用性（6モード中ガチ勢スコア${PRIO_T}以上のモード数と最低モード）25%＋ソロ適性（ソロ総合）15%＋調整リスク20%の全111体自動計算（手動順位なし）。調整リスクは 12/26 #BPAssemble 予告（未実装・未確定）の強化＋20／新バフィー＋15／弱体化−25と、11/11 バランス調整の実測変化（BrawlZone Patch Impact・2026-10-28〜11-11 vs 11-12〜11-26）の注記。</p>`
   + `<p><strong>🛡️ 役割・対面相性（2026-12-29 追加）</strong>：役割（アタッカー/タンク/スナイパー/グレネーディア/サポート/コントローラー/アサシン）と射程は <strong>GameWith 全キャラ一覧</strong>（gamewith.jp/brawlstars-jp/444455・2026-11-10更新・全111体）。「立ち位置目安」はその射程区分（短射程/普通/長射程/超長射程）から機械的に付けた目安です。対面相性は <strong>BrawlZone「How to counter …」</strong>（brawlzone.net/brawlers/&lt;slug&gt;/counters・ランク戦 直近21日・全ランク・2時間ごと更新・2026-12-29 07:45 JST取得）。上位8体の「そのキャラが相手に勝つ勝率%・予測比Δ・対戦数」と、ランク帯別（ダイヤ以下/ミシック/レジェンド/マスター〜プロ）の上位3体を収録。ルビー・レイは「ランク戦の対戦数がまだ不足」、エリザベスは未掲載のため<strong>未取得</strong>と表示します。既存の COUNTER_DB（brawlstats/DraftMeta/BrawlLab 等の対面メモ）は別枠「相性メモ」として明示的に分けています。</p>`
   + `<p><strong>⏳ 高速鮮度減衰・調整後リセット・📐 パーセンタイル正規化（2026-12-30 v3）</strong>：プロYouTubeは平常時 <code>0.5^(日数/7)</code>（28日超除外）、大規模調整後21日間は <code>0.5^(日数/3.5)</code>（21日超除外）を full-tier 票含む全経路で適用。大規模調整前は0%リセット（大会WF2026含む）・個別小調整前(同日含)は×0.10。調整直後は30d/14d/7d統計も経過比率で自動縮小し直近データへ素早く切り替えます。動画Tier表は固定ラベルをやめ、全行の人数・並びから順位パーセンタイルで採点（新キャラ追加時も同じ）。統計クロスは直近ウィンドウ（BS PICK 24h・BZ 7日）をやや厚く（SP 3→5・BZ 5→6・HQ 4→3）。</p>`
-  + `<p><strong>🧪 調整後の実力寄り補正（2026-12-29 夜②）</strong>：直近指数（BZ7日35%＋BS PICK 24h35%＋最新YT鮮度減衰30%・順位パーセンタイル）− 30日アンカー（BIガチ70%＋BIマルチ30%）の差 |Δ|≥${RECENT_ADJ.th} で ±${RECENT_ADJ.min}〜${RECENT_ADJ.max}点の補正（ガチ勢のみ）＋根拠1行。全111体を毎回スキャンし、12/26 #BPAssemble 予告（未実装）は本体スコアに混ぜません。</p>`
-  + `<p><strong>⚖️ 常時自動補正・⚖️ 2キャラVS比較・🎲 今日のおすすめピック（2026-12-29 夜③）</strong>：🎯 常時職人補正（使用率スコア≤${BIAS.art.pickSMax}×勝率スコア≥${BIAS.art.wrSMin}の上振れを−${BIAS.art.min}〜−${BIAS.art.max}点・プロ公認は緩和）／📈 人気偏重補正（高使用率×実測勝率中位以下×BI主軸が実力以上 → −${BIAS.pop.min}〜−${BIAS.pop.max}点）／🚫 感情BAN補正（BAN順位が実力より+${BIAS.ban.gapMin}以上高い過剰BAN → −${BIAS.ban.min}〜−${BIAS.ban.max}点）を全111体共通の統計式で常時適用します。データ不足のキャラは判定保留（0点）。該当キャラと点数は🧮スコア式・各キャラ詳細シートに表示。VS比較は総合・ガチ勢・ソロ・6モード別・BAN率・実測の直接対面（上位帯 Brawl Meta／全ランク BrawlZone）・苦手・ビルド・調整リスク・自動補正を2カラム表示。今日のおすすめは開催中マップ×Lv11（0体なら全111体）から上位8体の重み付き抽選で1〜3体。いずれも実測値そのまで創作なし。</p>`
-  + `<p><strong>🏆 ソロ「今日のマップ」画像・勝率（2026-12-29 夜②）</strong>：今日のソロマップ（${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.jp) || "—")}）の公式マップ画像（assets/maps/${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.id) || "")}.webp）と、ソロ全体の参考上位10体（BTNソロ トロフィー30d 勝率%・BrawlMetrics TOP4%・Brawl Planet 平均順位・合成点・JST終了時刻。マップ固有の実測は未取得）を大きく表示します。データキーは <code>MAP_DATA.active.solo</code>（毎朝の自動更新・🗺️今日のマップ1時間更新と同一構造）。</p>`
+  + `<p><strong>🧪 旧・直近補正（総合では非適用・参考診断値のみ）</strong>：直近指数と30日アンカーの差による総合スコア加減点は二重補正・平均回帰を招くため廃止（<code>recAdj = 0</code>）。現在は鮮度半減期（平常7日／調整後3.5日）とMasters 7d vs Diamond 7dのV2抑制で反映します。</p>`
+  + `<p><strong>⚖️ 実適用バイアス抑制（2026-12-31 監査同期）・VS比較・今日のおすすめ</strong>：<b>3v3総合</b>では旧3補正（<code>biasOf</code>）と汎用性補正（<code>versAdj</code>）を非適用（<code>0点</code>・診断参考のみ）とし、<b>Masters 7d vs Diamond 7d のV2抑制（<code>biasV2Of</code>）＋確度◎○△縮小（<code>confOf</code>）</b>のみを実適用しています。<b>モード別</b>では <code>biasModeOf</code> を適用、<b>ソロ</b>では5ソース中央値±25pt基準＋BI/GW比重低下済＋人気罠上限−4pt＋大標本整合特化緩和を適用。ダイヤ以下・全帯混在はメイン評価に使用しません。VS比較・今日のおすすめも同一ソースで同期。</p>`
+  + `<p><strong>🏆 ソロ「今日のマップ」画像・勝率（2026-12-29 夜②）</strong>：今日のソロマップ（${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.jp) || "—")}）の公式マップ画像（assets/maps/${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.id) || "")}.webp）と、ソロ全体参考TOP10に加え、Starfruit Supernovaでは上位150人実測（Mobalyst 12/10–24）と全帯混在の参考値（BTN・BrawlHub＝参考・不安定／メイン評価非使用）を分離表示します。データキーは <code>MAP_DATA.active.solo</code>（毎朝の自動更新・🗺️今日のマップ1時間更新と同一構造）。</p>`
 }
 
 
@@ -8501,7 +8881,7 @@ const REPORT_TYPES = {
 };
 let reportType = "bug";
 
-function reportTabLabel() { return currentTab === "solo" ? "🏆 ソロバトロワ" : "📊 環境Tier"; }
+function reportTabLabel() { return currentTab === "solo" ? "🏆 ソロバトロワ" : (currentTab === "ranked" ? "⚔️ ガチバトル攻略" : "📊 環境Tier"); }
 function reportBuildText() {
   const t = REPORT_TYPES[reportType] || REPORT_TYPES.bug;
   const memoEl = document.getElementById("reportMemo");
@@ -8900,12 +9280,21 @@ function closeReport() {
       origSoloToday();
       const body = document.getElementById("soloTodayBody");
       const curId = (active.solo && active.solo.id) || "";
+      if (body && curId === "15001216" && typeof document.createElement === "function" && !body.querySelector?.(".solo-sep-ref")) {
+        const refBox = document.createElement("div");
+        refBox.className = "sm-extra-card solo-sep-ref";
+        refBox.innerHTML = '<h5>🎯 Starfruit Supernova（ID 15001216）独立ソース分離確認（12/31点検）</h5>'
+          + '<p style="margin:3px 0"><b>上位帯（Mobalyst 12/24更新・12/10–24 上位150人）</b>：レイ <b>83戦・TOP4 82%</b> ／ ボニー <b>54戦</b>（勝率値非公開・他キャラの架空値なし）。<a href="https://mobalyst.com/brawl-stars/guides/showdown-meta" target="_blank" rel="noopener noreferrer">Mobalyst ↗</a></p>'
+          + '<p style="margin:3px 0;color:#fde68a"><b>⚠ 参考・不安定（初心者帯含む全帯混在・メイン評価に非使用）</b>：BTN 12/31（12/9以降約1.5M・0–3000+混在）上位＝ミコ60.1%・スターノヴァ59.3%・ダミアン58.7%・ルビー58.4%・ジャネット58.4%／BrawlHub 12/31 02:01 UTC（30日1,518,069戦・上位半分勝率・BTN重複可能性）上位＝サンダーフロッグ62%・ミコ60%・ダミアン59%・ルビー59%。<a href="https://brawltime.ninja/tier-list/mode/solo-showdown/map/Starfruit-Supernova" target="_blank" rel="noopener noreferrer">BTN ↗</a> ・ <a href="https://brawlhub.gg/maps/starfruit-supernova/" target="_blank" rel="noopener noreferrer">BrawlHub ↗</a></p>'
+          + '<p style="margin:3px 0"><b>定義差・期間注意</b>：BrawlMetrics（2,437,152戦・12/31確認・期間不明）／Brawlytix（直近7日149,976戦・1位率定義差のため合算不可）／2026年12月後半の最新ソロ専用YTティア表は一次確認不可（Ash 2026-04-07・SnakeThug 2024-05-23は古く除外）。</p>';
+        body.appendChild(refBox);
+      }
       appendSoloBpRef(body, curId);
       const n = document.getElementById("soloTodayNote");
       if (n) {
         const next = active.solo && active.solo.upcoming;
         const upTxt = next && next.jp ? ("。次のソロ予定（予測・未確認）は「" + next.jp + "」（開始目安 " + (next.startJst || fmtJstShort(next.startUtc)) + (next.startApproximate ? "頃" : "") + " JST、終了時刻未確認）です") : "";
-        n.textContent = "現在のソロマップは「" + ((active.solo && active.solo.jp) || "") + "」です。上段TOP10行はソロ全体参考（BTN 12/1〜12/29・BP 12/30 04:5x・BM 12/16）で、下段の折りたたみ表がBrawl Planet（panel-solo）取得のマップ固有実測（全111体・観測窓不明）です" + upTxt + "。ライブAPIはCORS制約のため未接続です。";
+        n.textContent = "現在のソロマップは「" + ((active.solo && active.solo.jp) || "") + "」です。上位150人マップ実測（Mobalyst 12/24更新・12/10–24：レイ83戦 TOP4 82%・ボニー54戦）と、全帯混在の参考データ（BTN 12/31 約1.5M・BrawlHub 12/31 02:01 UTC 1,518,069戦・重複可能性＝参考・不安定／メイン評価に非使用）を分離しています。BM(2,437,152戦)は期間不明・Brawlytix(7d 149,976戦)は1位率定義差のため合算しません。2026年12月後半の最新ソロ専用YouTubeティア表は一次内容未検証のため非採用" + upTxt + "。";
       }
     } else if (inPrediction) {
       const legacy = active.solo || {};
@@ -8958,6 +9347,252 @@ function closeReport() {
   window.__rotationLive = rotations;
 })();
 
+</script>
+<script>
+(function () {
+  "use strict";
+  function escH(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var MODE_ORDER = ["brawl_ball", "gem_grab", "heist", "bounty", "knockout", "hot_zone"];
+  var MODE_PHASES = {
+    brawl_ball: [
+      ["序盤（開始〜60秒）", "壁を壊しすぎる前に中央ラインと左右サイドの有利を取り、相手タンク・アサシンの押し込みを止める。"],
+      ["中盤（有利展開〜ウルト循環）", "人数有利または相手ウルト消費のタイミングでボールを前進させ、単独ドリブルではなくカバー付きでゴール前へ詰める。"],
+      ["終盤（延長・決着）", "延長で壁が消えたら射程有利が支配。ボールを敵側へ押し出して時間を削り、焦って前線へ突っ込まず確定シュートを狙う。"]
+    ],
+    gem_grab: [
+      ["序盤（1〜4個目）", "ジェム運搬役（ミッド）を中央に残し、両サイドで相手サイドを下げて視界と回復位置を確保する。"],
+      ["中盤（5〜9個目）", "中央の主導権を維持し、裏取りや飛び込みのウルトを事前にチェック。無理な交換より生存とリスポーン合わせを重視。"],
+      ["終盤（カウントダウン）", "10個所持後は自陣後方の安全な壁裏へ下がり、味方は前で時間を稼ぐ。ジェム役が落ちないよう退路を確保して守り切る。"]
+    ],
+    heist: [
+      ["序盤（初動の駆け引き）", "全員突撃は危険。防衛1〜2枠で敵の高速削り役を止めつつ、レーン勝利後に金庫へのルートを開く。"],
+      ["中盤（削りレース）", "リスポーンズレを見て攻守を切替。金庫ダメージ効率の高いウルト/ハイパーチャージは確実に当てられる局面で温存解放する。"],
+      ["終盤（ダメージ差管理）", "リード時は防衛寄りにして逆転リスクを潰し、ビハインド時は味方全員の生存タイミングを合わせて同時ラッシュを仕掛ける。"]
+    ],
+    bounty: [
+      ["序盤（青星確保）", "中央の青星は引き分け勝ちの権利。無理に拾って落ちるより、相手より先に削って安全に引く判断を優先する。"],
+      ["中盤（星差と射線管理）", "高賞金を持つ味方を守る配置を維持。角待ち・ブッシュ奇襲を警戒し、遠距離の有利射線から削り切る。"],
+      ["終盤（残り30秒）", "リード時は全員で下がって交換を避ける。追う側は1人を狙い撃ちする連携に絞り、高賞金ターゲットだけを狙う。"]
+    ],
+    knockout: [
+      ["序盤（配置と初手削り）", "復帰がないため初動の被弾が致命傷。ウルトを溜めつつ相手の位置を特定し、不用意な顔出しを避ける。"],
+      ["中盤（毒ガス縮小）", "ガスが狭まる前に中央の有利カバーへ移動。人数有利を作ったら無理に詰めず、ガス圧で相手を追い出す。"],
+      ["終盤（クラッチ戦）", "1v1/2v1ではスキル・ガジェット残数を意識し、先に不利な交換をしない。最終円の遮蔽と射程差が勝敗を決める。"]
+    ],
+    hot_zone: [
+      ["序盤（初動の陣取り）", "ゾーン踏みを急ぎすぎず、先に有利な遮蔽とサイドを取って敵を弾き出してから占有を開始する。"],
+      ["中盤（複数ゾーン配分）", "2ゾーンマップは両方を均等に追わず、固めやすい1ゾーン＋妨害1枠のように役割分担して効率よく%を積む。"],
+      ["終盤（90%以降）", "リード時は無理なキル狙いよりゾーン内生存と時間稼ぎを優先。再進入は単独突入を避け、味方と同時に入る。"]
+    ]
+  };
+  var modeFilter = "all";
+  function rankedKeys() {
+    var cat = (typeof MAP_DATA !== "undefined" && MAP_DATA.maps) ? MAP_DATA.maps : {};
+    return Object.keys(cat).filter(function (k) { return cat[k] && cat[k].scope === "ranked"; }).sort(function (a, b) {
+      var A = cat[a], B = cat[b];
+      var ma = MODE_ORDER.indexOf(A.mode), mb = MODE_ORDER.indexOf(B.mode);
+      if (ma !== mb) return (ma < 0 ? 99 : ma) - (mb < 0 ? 99 : mb);
+      return String(A.jp || a).localeCompare(String(B.jp || b), "ja");
+    });
+  }
+  function compAdvice(cls, terrain, mode) {
+    var parts = [];
+    if (terrain && terrain.bushPct >= 20) parts.push("草地が多め（" + terrain.bushPct + "%）のため索敵役を1枠確保し、近接奇襲の抜け道を潰す");
+    if (terrain && terrain.wallPct >= 25) parts.push("壁が多め（" + terrain.wallPct + "%）のため壁裏への圧力（投げ/貫通）か壁破壊役を1枠入れると進行が安定");
+    if (terrain && terrain.openPct >= 55) parts.push("開けた地形（" + terrain.openPct + "%）のため長射程メイン＋壁破壊/対スナイパーの機動枠で射線優位を取る");
+    if (terrain && terrain.waterPct >= 8) parts.push("水タイルあり（" + terrain.waterPct + "%）のため水上移動キャラへの対策射線を意識する");
+    if (cls === "mix" || !parts.length) parts.push("バランス地形のため「前線圧力1＋ミッド安定1＋カウンター/柔軟枠1」の役割分担を基本にする");
+    if (mode === "heist") parts.push("金庫削り専だけで固めず、少なくとも1枠は防衛・制圧できるキャラを残す");
+    if (mode === "brawl_ball") parts.push("ノックバック/減速/スタンなどボールを止められる行動阻害を1枠以上確保する");
+    return parts;
+  }
+  function buildSwapTips(terrain) {
+    var tips = [];
+    if (terrain && terrain.bushPct >= 18) tips.push("草地が多いため「視界ギア」または索敵ガジェットへの差し替えを優先検討");
+    if (terrain && terrain.openPct >= 55) tips.push("遠距離の削り合いになりやすいため「シールドギア＋ダメージギア」が安定");
+    if (terrain && terrain.wallPct >= 25) tips.push("壁越しの駆け引きが多いため「壁破壊ガジェット／機動強化」や「ガジェットチャージギア」が有効");
+    if (terrain && terrain.waterPct >= 8) tips.push("水辺では射線が固定されやすいため、回復・シールドで耐久ラインを維持する");
+    if (!tips.length) tips.push("相手編成の射程と草地の量に応じてギア（視界・シールド・スピード）を1枠入れ替える");
+    return tips;
+  }
+  function ownBadge(k) { return (typeof isOwn === "function" && isOwn(k)) ? '<span class="rg-own">Lv11所持</span>' : ""; }
+  function renderRankedGuide() {
+    var sel = document.getElementById("rankedMapSelect");
+    var out = document.getElementById("rankedGuideContent");
+    var note = document.getElementById("rankedCaveat");
+    var mbar = document.getElementById("rankedModeBar");
+    if (!sel || !out || !note || typeof MAP_DATA === "undefined" || !MAP_DATA.maps) return;
+    var cat = MAP_DATA.maps;
+    var allKeys = rankedKeys();
+    note.textContent = "2026-12-31照合：シーズン52（2026-12-17〜2027-01-20）固定プール24マップ（6モード×4）。BrawlZone・BTN Ranked・MAP_DATA(scope=ranked)が完全一致・マップ画像24/24件収録済。上位帯・プロ評価を主軸にし、ダイヤ以下/全帯混在はメイン評価に非使用。GameWithの追加掲載は対象シーズン明記なしのため不採用。";
+    if (mbar) {
+      var btns = [{ id: "all", label: "全24" }].concat(MODE_ORDER.map(function (m) {
+        return { id: m, label: (MODES[m] && MODES[m].label) || m };
+      }));
+      mbar.innerHTML = btns.map(function (b) {
+        return '<button type="button" class="rg-mode-btn' + (modeFilter === b.id ? " active" : "") + '" data-rgmode="' + escH(b.id) + '">' + escH(b.label) + '</button>';
+      }).join("");
+      if (mbar.querySelectorAll) mbar.querySelectorAll("[data-rgmode]").forEach(function (btn) {
+        btn.addEventListener("click", function () { modeFilter = btn.dataset.rgmode || "all"; renderRankedGuide(); });
+      });
+    }
+    var keys = modeFilter === "all" ? allKeys : allKeys.filter(function (k) { return cat[k].mode === modeFilter; });
+    var prevVal = sel.value;
+    if (typeof sel.replaceChildren === "function") sel.replaceChildren(); else sel.innerHTML = "";
+    var groups = {};
+    keys.forEach(function (k) { var m = cat[k].mode || "other"; (groups[m] || (groups[m] = [])).push(k); });
+    Object.keys(groups).forEach(function (m) {
+      var og = document.createElement("optgroup");
+      og.label = (MODES[m] && MODES[m].label) || m;
+      groups[m].forEach(function (k) {
+        var o = document.createElement("option");
+        o.value = k;
+        o.textContent = (cat[k].jp || k) + "（" + ((MODES[m] && MODES[m].label) || m) + "）";
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+    if (keys.indexOf(prevVal) >= 0) sel.value = prevVal;
+    else if (keys.length) sel.value = keys[0];
+
+    var key = sel.value, m = cat[key];
+    if (!m) { out.innerHTML = '<div class="rg-empty">対象マップが見つかりません。</div>'; return; }
+    var terrain = (typeof MAP_TERRAIN_STATS !== "undefined" && MAP_TERRAIN_STATS[key]) || null;
+    var terrainCls = (terrain && terrain.cls) || m.cls || (typeof MAP_TERRAIN !== "undefined" && MAP_TERRAIN[key]) || "mix";
+    var terrainName = (typeof MAP_TERRAIN_JP !== "undefined" && MAP_TERRAIN_JP[terrainCls]) || terrainCls;
+    var terrainText = terrain ? (terrainName + "｜開け " + terrain.openPct + "% / 草 " + terrain.bushPct + "% / 壁 " + terrain.wallPct + "% / 水 " + terrain.waterPct + "% / 直通レーン " + (terrain.lanes == null ? "—" : terrain.lanes)) : (terrainName + "（タイル割合未計測）");
+    var rows = [];
+    try { rows = (typeof mapRankedList === "function" ? mapRankedList(key) : []) || []; } catch (e) { rows = []; }
+    rows = rows.filter(function (r) { return r && r.e && r.e.k && r.ms && Number.isFinite(Number(r.ms.score)); });
+    var stats = (typeof mapStatsOf === "function") ? mapStatsOf(key) : null;
+
+    function roleList(role) {
+      return rows.map(function (r) {
+        var p = null; try { p = charProfileOf(r.e.k, m.mode, key); } catch (e) {}
+        return { r: r, p: p };
+      }).filter(function (x) { return x.p && x.p.pickType === role; }).slice(0, 3);
+    }
+    var first = roleList("初手おすすめ");
+    var late = roleList("後手おすすめ");
+
+    // True strong BANs: do NOT exclude pickType === "初手おすすめ"! Only require realBanProt && !hateBan (plus measured map BAN).
+    var rawBans = (typeof MAP_BANS !== "undefined" && Array.isArray(MAP_BANS[key])) ? MAP_BANS[key] : [];
+    var trueBans = [], hateBans = [];
+    rawBans.forEach(function (b) {
+      if (!Array.isArray(b) || !b[0] || !Number.isFinite(Number(b[1]))) return;
+      var k = b[0], pct = Number(b[1]);
+      var g = null; try { g = (typeof biasModeOf === "function") ? biasModeOf(m.mode, k) : null; } catch (e) {}
+      var r = rows.find(function (x) { return x.e.k === k; });
+      if (!r || !stats || !stats[k]) return;
+      if (g && g.hateBan) { hateBans.push({ k: k, pct: pct, g: g }); return; }
+      if (g && g.realBanProt) trueBans.push({ k: k, pct: pct, g: g, r: r });
+    });
+    // Fallback if a map has strong top picks marked realBanProt in biasV2Of when mode-level guard isn't hit
+    if (!trueBans.length) {
+      rawBans.forEach(function (b) {
+        if (!Array.isArray(b) || !b[0] || !Number.isFinite(Number(b[1]))) return;
+        var k = b[0], pct = Number(b[1]);
+        if (hateBans.some(function (h) { return h.k === k; })) return;
+        var bv = (typeof biasV2Of === "function") ? biasV2Of(k) : null;
+        var g = (typeof biasModeOf === "function") ? biasModeOf(m.mode, k) : null;
+        var r = rows.find(function (x) { return x.e.k === k; });
+        if (r && bv && bv.realBanProt && !(bv.hateBan || (g && g.hateBan))) trueBans.push({ k: k, pct: pct, g: bv, r: r });
+      });
+    }
+    trueBans = trueBans.slice(0, 3);
+    hateBans = hateBans.slice(0, 3);
+
+    // NG / popularity trap candidates on this map (measured high-use x low-win, or mode popTrap)
+    var traps = rows.filter(function (r) {
+      var raw = (r.ms && r.ms.raw) || {};
+      var u = Number(raw.hqMapUse), w = Number(raw.hqMapWin);
+      var bv = (typeof biasV2Of === "function") ? biasV2Of(r.e.k) : null;
+      return (Number.isFinite(u) && Number.isFinite(w) && u >= 1.8 && w < 49) || (bv && bv.popTrap);
+    }).slice(0, 3);
+
+    function renderPickCard(list, isLate) {
+      if (!list.length) return '<div class="rg-empty">該当する既存マップ別推奨なし（不足を架空補完しません）。</div>';
+      return '<div class="rg-picks">' + list.map(function (x) {
+        var r = x.r, p = x.p, raw = r.ms.raw || {};
+        var u = Number(raw.hqMapUse), w = Number(raw.hqMapWin), n = Number(raw.hqMapN);
+        var flags = [];
+        if (Number.isFinite(u) && Number.isFinite(w) && u >= 2 && w < 49) flags.push("人気罠注意");
+        if (Number.isFinite(u) && Number.isFinite(w) && u < 0.7 && w >= 53 && Number.isFinite(n) && n >= 2000) flags.push("職人候補");
+        if (Number.isFinite(n) && n < 2000) flags.push("少標本n=" + n + "・縮小適用");
+        var traits = [p.playstyle, p.wb >= 2 ? "壁破壊" : "", p.scout >= 3 ? "草索敵" : "", p.water ? "水上移動" : "", p.mob >= 3 ? "高機動" : "", p.surv >= 2 ? "耐久" : "", p.syn >= 2 ? "支援/制圧" : ""].filter(Boolean).join("・");
+        var ctr = "";
+        if (isLate && typeof counterInfoOf === "function") {
+          try {
+            var ci = counterInfoOf(r.e.k);
+            if (ci && ci.fav && ci.fav.length) ctr = "有利例: " + ci.fav.slice(0, 2).map(function (f) { return jpOf(f.k || f); }).join("・");
+          } catch (e) {}
+        }
+        return '<div class="rg-pick"><span class="rg-rank">#' + escH(r.ms.rank == null ? "—" : r.ms.rank) + " · " + escH(Number(r.ms.score).toFixed(1)) + '点</span><div><b>' + escH(r.e.jp || r.e.k) + '</b>' + ownBadge(r.e.k) + (flags.length ? '<span class="rg-warn">' + escH(flags.join("/")) + '</span>' : '') + '<p>' + escH(p.pickReason || "") + (ctr ? " / " + escH(ctr) : "") + '</p><p class="rg-small">' + escH(traits || "特性情報なし") + (Number.isFinite(w) && Number.isFinite(u) ? "｜使用" + u.toFixed(1) + "%・勝率" + w.toFixed(1) + "%" : "") + '</p></div></div>';
+      }).join("") + '</div>';
+    }
+
+    var banHtml = trueBans.length
+      ? '<div class="rg-picks">' + trueBans.map(function (b) {
+          return '<div class="rg-pick"><span class="rg-rank">BAN ' + escH(b.pct.toFixed(1)) + '%</span><div><b>' + escH(jpOf(b.k)) + '</b>' + ownBadge(b.k) + '<p>強BAN保護（上位帯の実力裏付けあり・初手最強枠も除外せず選出）。</p></div></div>';
+        }).join("") + '</div>'
+      : '<div class="rg-empty">強BAN保護を通過したマップBAN候補なし（推測BANは行いません）。</div>';
+    if (hateBans.length) {
+      banHtml += '<p class="rg-small" style="margin-top:7px;color:#fcd34d">🚫 <b>嫌われBAN（別注記・真の強BANと分離）</b>：' + hateBans.map(function (h) { return escH(jpOf(h.k)) + " " + escH(h.pct.toFixed(1)) + "%"; }).join("・") + '（実測勝率に比べBAN率のみ過大な枠）</p>';
+    }
+
+    var trapHtml = traps.length
+      ? '<div class="rg-picks">' + traps.map(function (r) {
+          var raw = r.ms.raw || {};
+          var u = Number(raw.hqMapUse), w = Number(raw.hqMapWin);
+          return '<div class="rg-pick"><span class="rg-rank">⚠ 注意</span><div><b>' + escH(r.e.jp || r.e.k) + '</b><p class="rg-small">' + (Number.isFinite(u) && Number.isFinite(w) ? ("マップ使用" + u.toFixed(1) + "%・勝率" + w.toFixed(1) + "%（人気罠注意）") : "上位帯で人気偏重ガード対象") + '</p></div></div>';
+        }).join("") + '</div>'
+      : '<div class="rg-empty">顕著な人気罠（高使用×低勝率）該当なし。</div>';
+
+    var phases = MODE_PHASES[m.mode] || [["序盤", "中央と有利サイドの主導権を取る。"], ["中盤", "人数有利を作ってオブジェクト進行。"], ["終盤", "無理な交換を避けリードを守り切る。"]];
+    var buildTargets = first.concat(late).slice(0, 3);
+    var buildHtml = buildTargets.length
+      ? buildTargets.map(function (x) {
+          var b = (typeof buildSummaryObj === "function") ? buildSummaryObj(x.r.e.k) : {};
+          return '<p><b>' + escH(b.jp || x.r.e.jp || x.r.e.k) + '</b>' + ownBadge(x.r.e.k) + '：' + escH(b.summaryLine || "ビルド未登録") + (b.nt ? ' <span class="rg-small">(' + escH(b.nt) + ')</span>' : '') + '</p>';
+        }).join("")
+      : '<p class="rg-small">おすすめ候補不足のためビルド省略。</p>';
+
+    var imgWrap = document.createElement("div"); imgWrap.className = "rg-map-frame";
+    var img = document.createElement("img");
+    img.src = m.img || ("assets/maps/" + (m.id || "") + ".webp");
+    img.alt = (m.jp || key) + " 公式マップ画像";
+    img.loading = "lazy";
+    img.className = "rg-map-image";
+    imgWrap.appendChild(img);
+    if (typeof out.replaceChildren === "function") out.replaceChildren(imgWrap); else { out.innerHTML = ""; out.appendChild(imgWrap); }
+
+    var modeLabel = (MODES[m.mode] && MODES[m.mode].label) || m.mode || "モード不明";
+    var html = '<div class="rg-grid">'
+      + '<section class="rg-card"><h3>🗺️ 地形・勝ち筋</h3><p>' + escH(terrainText) + '</p><p>' + escH(m.tip || m.trait || "マップ固有メモなし。") + '</p><p class="rg-small">モード：' + escH(modeLabel) + '（単一ソース: MAP_TERRAIN_STATS / MAP_DATA）</p></section>'
+      + '<section class="rg-card"><h3>🚫 最優先BAN（嫌われBAN分離）</h3>' + banHtml + '</section>'
+      + '<section class="rg-card"><h3>🎯 初手おすすめ TOP3</h3>' + renderPickCard(first, false) + '</section>'
+      + '<section class="rg-card"><h3>🛡️ 後手・カウンター TOP3</h3>' + renderPickCard(late, true) + '</section>'
+      + '<section class="rg-card"><h3>🧩 役割配分・編成のコツ</h3><ul>' + compAdvice(terrainCls, terrain, m.mode).map(function (t) { return '<li>' + escH(t) + '</li>'; }).join("") + '</ul></section>'
+      + '<section class="rg-card"><h3>⚠️ 避けたいNG・人気罠枠</h3>' + trapHtml + '</section>'
+      + '<section class="rg-card rg-full"><h3>⏱️ 序盤・中盤・終盤の立ち回り要点</h3><div class="rg-phase">' + phases.map(function (ph) { return '<div><b>' + escH(ph[0]) + '</b>：' + escH(ph[1]) + '</div>'; }).join("") + '</div></section>'
+      + '<section class="rg-card rg-full"><h3>🔧 ビルド＆地形差し替え注意点</h3>' + buildHtml + '<ul>' + buildSwapTips(terrain).map(function (t) { return '<li>' + escH(t) + '</li>'; }).join("") + '</ul></section>'
+      + '</div>'
+      + '<p class="rg-source"><b>出典・ルール同期：</b>'
+      + '<a href="https://brawlzone.net/ranked" target="_blank" rel="noopener noreferrer">BrawlZone Ranked（Season 52）↗</a> ・ '
+      + '<a href="https://brawltime.ninja/tier-list/ranked" target="_blank" rel="noopener noreferrer">BrawlTime Ninja Ranked ↗</a>。<br>'
+      + '確度◎=実測十分・○=部分データ・△=暫定/少標本（n/(n+140)縮小）。ダイヤ以下/全帯混在はメイン評価・初手/後手・BANに一切不使用。強BAN保護(realBanProt)を通過した枠のみ表示し、嫌われBAN(hateBan)は別注記。全評価はページ内単一ソース（MAP_DATA / mapRankedList / mapStatsOf / MAP_BANS / MAP_TERRAIN_STATS / charProfileOf / counterInfoOf / buildSummaryObj / isOwn）と完全同期。GameWithは対象シーズン明記がないため非採用。</p>';
+    var holder = document.createElement("div"); holder.innerHTML = html;
+    while (holder.firstChild) out.appendChild(holder.firstChild);
+  }
+  window.renderRankedGuide = renderRankedGuide;
+  function initRankedGuide() {
+    var sel = document.getElementById("rankedMapSelect");
+    if (sel && !sel.dataset.rgBound) { sel.dataset.rgBound = "1"; sel.addEventListener("change", renderRankedGuide); }
+    renderRankedGuide();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initRankedGuide, { once: true });
+  else initRankedGuide();
+})();
 </script>
 </body>
 </html>
