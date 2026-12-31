@@ -178,7 +178,7 @@ const report = vm.runInContext(`(() => {
 
   // 5. 急上昇候補（総合→モード、モード→固定マップ）。マップ値は実測と誤認させない。
   const sixModes = Object.keys(MODES).filter(mode => mode !== "all");
-  const modeRankMaps = {}, modeJumps = [], mapJumps = [];
+  const modeRankMaps = {}, modeJumps = [], mapJumps = [], mapUnscored = [];
   sixModes.forEach(mode => {
     const list = rankedList("all", mode).filter(r => !(r.s && r.s.holdRanked) && r.s && r.s.total != null);
     const ranks = {}; list.forEach((r, i) => { ranks[r.e.k] = i + 1; });
@@ -189,13 +189,16 @@ const report = vm.runInContext(`(() => {
       if (jump < 20) return;
       const l = BZ_HIGH_7D.leg[mode].r[k], m = BZ_HIGH_7D.mas[mode].r[k];
       modeJumps.push({ mode, k, jp: jpOf(k), overallRank: rankByK[k], modeRank: ranks[k], jump,
-        decidedBattles: (l ? l[3] : 0) + (m ? m[3] : 0), confidence: confOf(k, mode).lvl });
+        decidedBattles: (l ? l[3] : 0) + (m ? m[3] : 0), confidence: confOf(k, "mode:" + mode).score == null ? "未算定" : confOf(k, "mode:" + mode).lvl });
     });
   });
   Object.keys(MAP_DATA.maps).forEach(mapKey => {
     const M = MAP_DATA.maps[mapKey], mode = M.mode;
     if (!M || M.scope !== "ranked" || !modeRankMaps[mode]) return;
-    const stats = mapStatsOf(mapKey), list = mapRankedList(mapKey).filter(r => r.ms && r.ms.score != null);
+    const stats = mapStatsOf(mapKey), allRows = mapRankedList(mapKey);
+    const missing = allRows.filter(r => !r.ms || r.ms.score == null || !Number.isFinite(r.ms.score));
+    if (missing.length) mapUnscored.push({ map: M.jp || mapKey, mapKey, brawlers: missing.map(r => r.e.jp || r.e.k) });
+    const list = allRows.filter(r => r.ms && Number.isFinite(r.ms.score));
     const ranks = {}; list.forEach((r, i) => { ranks[r.e.k] = i + 1; });
     Object.keys(ranks).forEach(k => {
       const modeRank = modeRankMaps[mode][k];
@@ -210,38 +213,19 @@ const report = vm.runInContext(`(() => {
   modeJumps.sort((a, b) => b.jump - a.jump || a.jp.localeCompare(b.jp, "ja"));
   mapJumps.sort((a, b) => b.jump - a.jump || a.map.localeCompare(b.map, "ja"));
 
-  // 6. バイアス V2 チェック（総合3v3 + ソロ）
+  // 6. バイアス V2 チェック（総合3v3のみ）
   const bv = biasV2Index();
   const bvSummary = {
     protectedStrongBan: Object.keys(bv).filter(k => bv[k].realBanProt && bv[k].mBan >= 20).map(k => ({ k, jp: jpOf(k), mBan: bv[k].mBan, adj: bv[k].delta })),
     hateBanSuppressed: Object.keys(bv).filter(k => bv[k].hateBan).map(k => ({ k, jp: jpOf(k), adj: bv[k].hateAdj, reason: bv[k].hateReason })),
     popTrapSuppressed: Object.keys(bv).filter(k => bv[k].popTrap).map(k => ({ k, jp: jpOf(k), adj: bv[k].popAdj, reason: bv[k].popReason }))
   };
-  const sm = soloModel();
-  const sbi = soloBiasIndex(sm.rows);
-  const soloPopCheck = ["edgar", "mortis", "colt", "buzz", "shelly", "thunder_frogs", "vince", "rey", "ruby"].map(k => {
-    const r = sm.byK[k];
-    const b = sbi[k] || null;
-    return {
-      k, jp: r ? r.jp : k,
-      rank: r ? r.scores.all.rank : null,
-      score: r ? r.scores.all.total : null,
-      pickS: b && b.pickS != null ? Math.round(b.pickS) : null,
-      wrS: b && b.wrS != null ? Math.round(b.wrS) : null,
-      popAdj: b ? b.popAdj : 0,
-      artAdj: b ? b.artAdj : 0,
-      conf: r && r.conf ? r.conf.lvl : null
-    };
-  });
-  const soloRankTop10 = sm.rows.slice().sort((a, b) => a.scores.all.rank - b.scores.all.rank).slice(0, 10)
-    .map(r => ({ rank: r.scores.all.rank, k: r.k, jp: r.jp, score: r.scores.all.total, conf: r.conf ? r.conf.lvl : null }));
-
   // 7. 確度◎/○/△分布
   const confAll = { "◎": 0, "○": 0, "△": 0 };
-  const confSolo = { "◎": 0, "○": 0, "△": 0 };
+  let soloHeldCount = 0;
   ROSTER.forEach(e => {
     confAll[confOf(e.k, "all").lvl]++;
-    confSolo[confOf(e.k, "solo").lvl]++;
+    if (confOf(e.k, "solo").score == null) soloHeldCount++;
   });
 
   // 8. ビルド監査（低採用ギア<20%残存・rey・Buffie）
@@ -271,11 +255,11 @@ const report = vm.runInContext(`(() => {
     bzSanitizedAnomalies, bzResidualAnomalies,
     outliers,
     modeJumpCount: modeJumps.length, modeTopJumps: modeJumps.slice(0, 12),
-    mapJumpCount: mapJumps.length, mapTopJumps: mapJumps.slice(0, 12),
+    mapJumpCount: mapJumps.length, mapTopJumps: mapJumps.slice(0, 12), mapUnscored,
     bvSummary,
-    soloPopCheck,
-    soloRankTop10,
-    confAll, confSolo,
+    soloHeldCount,
+    confAll,
+    mapUnscoredCount: mapUnscored.reduce((n, x) => n + x.brawlers.length, 0),
     lowGears, buffieYes, buffieNo,
     reyBuild: { sp: reyBuild.sp && reyBuild.sp[0], gd: reyBuild.gd && reyBuild.gd[0], bf: reyBuild.bf },
     sourceAuditCounts: SOURCE_AUDIT.reduce((a, s) => { a[s.status] = (a[s.status] || 0) + 1; return a; }, {}),
@@ -306,7 +290,8 @@ const mpHash = crypto.createHash("sha256").update(mpLine, "utf8").digest("hex");
 
 console.log("=== ブロスタ分析サイト 自動採点ベンチマーク (2027-01-01 JST) ===");
 console.log(`ロード＆初回描画時間: ${loadMs} ms`);
-console.log(`対象キャラ数: ${report.rosterCount}（算定保留: ${report.heldKs.join(", ") || "なし"}）`);
+console.log(`対象キャラ数: ${report.rosterCount}（総合の算定保留: ${report.heldKs.join(", ") || "なし"}）`);
+console.log("ソロ順位・確度は全キャラ保留。比較に用いたYTはモデル入力のため独立ベンチマークではありません。");
 console.log(`MAP_DATA: ${report.mapDataCount} / MAP_TERRAIN: ${report.mapTerrainCount}`);
 console.log(`MY_PROFILE SHA-256: ${mpHash}`);
 console.log(`情報元監査件数:`, JSON.stringify(report.sourceAuditCounts));
@@ -331,6 +316,8 @@ console.log("\n[3b] 総合→モード・モード→固定マップ 急上昇�
 console.log(`  総合→モード候補=${report.modeJumpCount}`, report.modeTopJumps.map(x => `${x.jp}/${x.mode} ${x.overallRank}→${x.modeRank}(+${x.jump}, ${x.decidedBattles}判定戦, 確度${x.confidence})`).join(" / ") || "なし");
 console.log(`  モード→固定マップ候補=${report.mapJumpCount}`, report.mapTopJumps.map(x => `${x.jp}/${x.map} ${x.modeRank}→${x.mapRank}(+${x.jump}, mapN=${x.mapSampleN ?? "未計測"}, ${x.dataStatus || "status未記載"})`).join(" / ") || "なし");
 console.log("  マップ行はMapStatsの出典/サンプル状態を併記。mapN未計測はモード土台＋地形の推定として扱う。");
+console.log("  固定マップの未採点キャラ行:", JSON.stringify(report.mapUnscored));
+console.log(`  未採点キャラ行合計: ${report.mapUnscoredCount}件（該当マップ${report.mapUnscored.length}/24。上記にマップ名とキャラ名を列挙）`);
 
 console.log("\n[4] 大きな外れキャラ TOP10 (現行順位 - YT統合順位):");
 report.outliers.forEach(o => {
@@ -342,15 +329,11 @@ console.log(`  強BAN保護 (${report.bvSummary.protectedStrongBan.length}体):`
 console.log(`  嫌われBAN抑制 (${report.bvSummary.hateBanSuppressed.length}体):`, report.bvSummary.hateBanSuppressed.map(x => `${x.jp}(${x.adj})`).join(", ") || "なし");
 console.log(`  人気罠抑制 (${report.bvSummary.popTrapSuppressed.length}体):`, report.bvSummary.popTrapSuppressed.map(x => `${x.jp}(${x.adj})`).join(", ") || "なし");
 
-console.log("\n[6] ソロ 人気使用バイアス点検:");
-report.soloPopCheck.forEach(x => {
-  console.log(`  ${x.jp}(${x.k}): ${x.rank}位(${x.score},${x.conf}) pickS=${x.pickS} wrS=${x.wrS} popAdj=${x.popAdj} artAdj=${x.artAdj}`);
-});
-console.log("  ソロ TOP10:", report.soloRankTop10.map(x => `${x.rank}.${x.jp}(${x.score},${x.conf})`).join("  "));
+console.log(`\n[6] ソロ: 主順位・確度保留 ${report.soloHeldCount}/${report.rosterCount}体。旧補助計算値は診断・順位出力に使用しません。`);
 
 console.log("\n[7] 確度 ◎/○/△ 分布:");
 console.log(`  総合: ◎${report.confAll["◎"]} / ○${report.confAll["○"]} / △${report.confAll["△"]}`);
-console.log(`  ソロ: ◎${report.confSolo["◎"]} / ○${report.confSolo["○"]} / △${report.confSolo["△"]}`);
+console.log(`  ソロ: 全${report.soloHeldCount}体未算定（◎/○/△を付与しない）`);
 
 console.log("\n[8] ビルド監査:");
 console.log(`  低採用ギア(<20%)残存: ${report.lowGears.length}件`, report.lowGears.slice(0, 10));
@@ -368,5 +351,5 @@ if (fails.length) {
   console.error("\n[WARN/FAIL]", fails.join(" / "));
   process.exitCode = 1;
 } else {
-  console.log("\n[PASS] 自動採点ベンチマーク主要ゲート全クリア。");
+  console.log(`\n[PASS] 構文・プロフィール・データ構造・異常値ゲート通過。固定24マップの未採点キャラ行${report.mapUnscoredCount}件は明示済み。スコアの独立した正解ラベル検証は未実施です。`);
 }

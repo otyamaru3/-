@@ -1,0 +1,276 @@
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const crypto = require("crypto");
+
+const candidatePath = process.argv[2] || path.join(__dirname, "..", "index.html");
+const html = fs.readFileSync(candidatePath, "utf8");
+
+// 1. MY_PROFILE SHA-256 exact check
+const mpLine = html.split("\n").find(l => l.startsWith("const MY_PROFILE"));
+const mpHash = crypto.createHash("sha256").update(mpLine, "utf8").digest("hex");
+const EXPECTED_MP = "9931b67b1da90afdadd344785a3d5ce5a92d864a8cb10c52acdf65cc6cd19c07";
+if (mpHash !== EXPECTED_MP) throw new Error(`MY_PROFILE hash mismatch! ${mpHash}`);
+console.log("[PASS] MY_PROFILE SHA-256 exact match:", mpHash);
+
+// 2. Extract inline scripts
+const scripts = [];
+html.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi, (_, code) => { scripts.push(code); });
+if (!scripts.length) throw new Error("No inline scripts found");
+
+// Minimal DOM stub
+const els = new Map();
+function makeEl(id = "") {
+  return {
+    id, innerHTML: "", textContent: "", hidden: false, value: "", style: {}, dataset: {},
+    classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } },
+    addEventListener(){}, removeEventListener(){}, setAttribute(){}, getAttribute(){ return null; },
+    appendChild(){}, removeChild(){}, querySelector(){ return null; }, querySelectorAll(){ return []; },
+    closest(){ return null; }, scrollIntoView(){}
+  };
+}
+const document = {
+  getElementById(id) { if (!els.has(id)) els.set(id, makeEl(id)); return els.get(id); },
+  querySelector() { return null; },
+  querySelectorAll() { return []; },
+  createElement(tag) { return makeEl(tag); },
+  addEventListener(){},
+  body: makeEl("body"),
+  documentElement: makeEl("html"),
+};
+const sandbox = {
+  console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, Set, Map,
+  isFinite, isNaN, parseInt, parseFloat, encodeURIComponent, decodeURIComponent,
+  setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {},
+  fetch: () => Promise.reject(new Error("no network in node test")),
+  localStorage: { getItem: () => null, setItem(){}, removeItem(){} },
+  sessionStorage: { getItem: () => null, setItem(){}, removeItem(){} },
+  window: null, document, navigator: { userAgent: "node-verify" },
+  location: { href: "https://otyamaru3.github.io/-/", hash: "", search: "" },
+  history: { replaceState(){} },
+  URL,
+};
+sandbox.window = sandbox;
+
+vm.createContext(sandbox);
+for (let i = 0; i < scripts.length; i++) {
+  vm.runInContext(scripts[i], sandbox, { filename: `inline_${i}.js` });
+}
+console.log("[PASS] All inline scripts parsed & initialized with 0 exceptions.");
+
+function assert(cond, msg) { if (!cond) throw new Error("[FAIL] " + msg); }
+function noBad(val, ctx) {
+  if (typeof val === "number") assert(Number.isFinite(val), `Non-finite number in ${ctx}: ${val}`);
+  if (typeof val === "string") assert(!/\bNaN\b/.test(val) && !/\bundefined\b/.test(val) && !/\bInfinity\b/.test(val), `Bad string in ${ctx}: ${val.slice(0,180)}`);
+}
+
+// 3. Roster coverage
+const keys = vm.runInContext("ROSTER.map(e => e.k)", sandbox);
+assert(keys.length === 111, `Expected 111 ROSTER, got ${keys.length}`);
+assert(vm.runInContext("Object.keys(SOLO_ROSTER).length", sandbox) === 111, "SOLO_ROSTER != 111");
+assert(vm.runInContext("Object.keys(ROLE_DATA).length", sandbox) === 111, "ROLE_DATA != 111");
+assert(vm.runInContext("Object.keys(CHAR_TRAITS).length", sandbox) === 111, "CHAR_TRAITS != 111");
+const EXPECTED_MAP_TERRAIN_COUNT = 42; // current candidate schema: terrain classification includes 3v3 + registered Solo maps
+assert(vm.runInContext("Object.keys(MAP_TERRAIN).length", sandbox) === EXPECTED_MAP_TERRAIN_COUNT, `MAP_TERRAIN != ${EXPECTED_MAP_TERRAIN_COUNT}`);
+const EXPECTED_TERRAIN_STATS_COUNT = 44; // 42 classified maps plus 2 dedicated Solo map keys
+assert(vm.runInContext("Object.keys(MAP_TERRAIN_STATS).length", sandbox) === EXPECTED_TERRAIN_STATS_COUNT, `MAP_TERRAIN_STATS != ${EXPECTED_TERRAIN_STATS_COUNT}`);
+const terrainStatsOnly = vm.runInContext("Object.keys(MAP_TERRAIN_STATS).filter(k => !Object.prototype.hasOwnProperty.call(MAP_TERRAIN, k)).sort()", sandbox);
+assert(JSON.stringify(terrainStatsOnly) === JSON.stringify(["solo:15001012", "solo:15001216"]), `Unexpected terrain stats-only keys: ${JSON.stringify(terrainStatsOnly)}`);
+assert(vm.runInContext("SOLO_META.bm_total", sandbox) === 2645409, "SOLO_META.bm_total mismatch");
+assert(vm.runInContext("SOLO_META.bm_mean", sandbox) === 66.05, "SOLO_META.bm_mean mismatch");
+assert(vm.runInContext("PRO_YT_LATEST.videos.filter(v => v.scope === 'solo').length", sandbox) === 2, "Solo YT count should stay 2 (no duplicate nave1226)");
+console.log(`[PASS] Data coverage & Dec31 sync (111 brawlers, ${EXPECTED_MAP_TERRAIN_COUNT} terrain classifications, ${EXPECTED_TERRAIN_STATS_COUNT} terrain stats including 2 Solo-only keys, BM 2,645,409, solo YT 2 unique).`);
+
+// 4. Overall + 6 modes
+const modes = vm.runInContext("PRIO_MODES", sandbox);
+const ovList = vm.runInContext('rankedList("all", "all")', sandbox);
+assert(ovList.length === 111, "rankedList overall length != 111");
+ovList.forEach(r => { if (r.s.total != null) noBad(r.s.total, `overall:${r.e.k}`); });
+modes.forEach(m => {
+  const ml = vm.runInContext(`rankedList("legend", ${JSON.stringify(m)})`, sandbox);
+  assert(ml.length === 111, `mode ${m} length != 111`);
+  ml.forEach(r => { if (r.s.total != null) noBad(r.s.total, `mode:${m}:${r.e.k}`); });
+});
+console.log("[PASS] Overall + all 6 modes computed cleanly (0 NaN/Infinity).");
+
+// 5. Solo model + eff sum + surge corroboration
+const sm = vm.runInContext("soloModel()", sandbox);
+assert(sm.rows.length === 111, "soloModel rows != 111");
+let maxEffErr = 0, corroborated = 0;
+sm.rows.forEach(r => {
+  ["all", "top4", "win"].forEach(m => {
+    const sc = r.scores[m];
+    noBad(sc.total, `solo:${m}:${r.k}`);
+    noBad(sc.exact, `solo_exact:${m}:${r.k}`);
+    const effSum = Object.values(r.parts[m].eff).reduce((a, b) => a + b, 0);
+    const err = Math.abs(effSum - 1.0);
+    if (err > maxEffErr) maxEffErr = err;
+  });
+  if (r.soloAudit.surge.all.detected && r.soloAudit.surge.all.independentSupporters >= 2) corroborated++;
+});
+assert(maxEffErr < 0.001, `solo eff weights sum error too high: ${maxEffErr}`);
+console.log(`[PASS] Legacy Solo helper weights checked (effSum max err=${maxEffErr.toExponential(2)}, corroborated surges=${corroborated}); diagnostic only, not used as a published ranking.`);
+
+// 6. All current 41 map entries: 39 scored maps + 2 explicitly uncomputed maps
+const mapKeys = vm.runInContext("Object.keys(MAP_DATA.maps)", sandbox);
+const EXPECTED_MAP_DATA_COUNT = 41;
+const UNCOMPUTED_MAPS = ["basket_brawl:ball_hog", "brawl_ball:bustling_business"];
+assert(mapKeys.length === EXPECTED_MAP_DATA_COUNT, `MAP_DATA.maps != ${EXPECTED_MAP_DATA_COUNT}, got ${mapKeys.length}`);
+assert(UNCOMPUTED_MAPS.every(k => mapKeys.includes(k)), "Known uncomputed map entries missing from MAP_DATA");
+mapKeys.forEach(mk => {
+  const ml = vm.runInContext(`mapRankedList(${JSON.stringify(mk)})`, sandbox);
+  if (UNCOMPUTED_MAPS.includes(mk)) {
+    assert(ml.length === 0, `Uncomputed map ${mk} unexpectedly has scored rows`);
+    return;
+  }
+  assert(ml.length === 111, `map ${mk} length != 111`);
+  ml.forEach(r => {
+    noBad(r.ms.score, `map:${mk}:${r.e.k}`);
+    assert(r.ms.tAdj >= -4 * 1.5 && r.ms.tAdj <= 4 * 1.5, `tAdj out of range on ${mk}:${r.e.k}: ${r.ms.tAdj}`);
+  });
+  const th = vm.runInContext(`terrainTagsHtml(${JSON.stringify(mk)}, true)`, sandbox);
+  assert(th.includes("公式v70.892.1"), `terrainTagsHtml missing version on ${mk}`);
+  noBad(th, `terrainTagsHtml:${mk}`);
+});
+console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} map entries checked: ${EXPECTED_MAP_DATA_COUNT-UNCOMPUTED_MAPS.length} scored maps computed cleanly; ${UNCOMPUTED_MAPS.length} known maps remain uncomputed with no guessed rows.`);
+
+// 7. Solo map reference HTML (15001012, 15001216, unknown)
+["15001012", "15001216", "15001087", "99999999"].forEach(mid => {
+  const h = vm.runInContext(`soloMapReferenceHtml(${JSON.stringify(mid)})`, sandbox);
+  noBad(h, `soloMapRef:${mid}`);
+  if (mid === "15001012") assert(h.includes("DraftMeta") && h.includes("BrawlSignal"), "Crystal Eye Castle missing extra sources");
+  if (mid === "15001216") assert(h.includes("Mobalyst") && h.includes("BrawlSignal"), "Starfruit missing extra sources");
+  if (mid === "15001087") assert(h.includes("BrawlSignal") && h.includes("BrawlPlanet"), "Truth missing BrawlSignal/BrawlPlanet");
+});
+assert(vm.runInContext('MAP_TERRAIN["solo:15001087"]', sandbox) === "mix", "MAP_TERRAIN solo:15001087 != mix");
+console.log("[PASS] Solo map reference HTML verified (Crystal Eye Castle, Starfruit Supernova, Truth + mix terrain, unknown fallback).");
+
+// 8. Priority model + holdRanked separation + single-source consistency
+const prRows = vm.runInContext("priorityModel()", sandbox);
+const heldP = prRows.filter(r => r.holdRanked);
+heldP.forEach(r => assert(r.total === null && r.rank === null, `Held brawler ${r.k} leaked into priority ranking!`));
+prRows.forEach(r => {
+  assert(r.solo === null, `Held Solo score leaked into priority for ${r.k}: ${r.solo}`);
+  if (!r.holdRanked) noBad(r.total, `prio:${r.k}`);
+  const bh = vm.runInContext(`prioBasisHtml(${JSON.stringify(r)})`, sandbox);
+  assert(!/\bnull\b/.test(bh), `null literal leaked in prioBasisHtml(${r.k}): ${bh}`);
+  noBad(bh, `prioBasisHtml:${r.k}`);
+});
+console.log(`[PASS] Priority model verified (live=${prRows.length - heldP.length}, held separated=${heldP.length}, Solo contribution null for all ${prRows.length} rows, 0 null leaks).`);
+
+// 9. VS comparison + single-source rank/tier consistency + conflict detection
+const vsIdx = vm.runInContext("vsRankIndex()", sandbox);
+const ovLive = ovList.filter(r => !(r.s && r.s.holdRanked));
+ovLive.forEach((r, i) => {
+  assert(vsIdx[r.e.k].rank === i + 1, `VS rank mismatch for ${r.e.k}: ${vsIdx[r.e.k].rank} vs ${i+1}`);
+});
+const testPairs = [["chester","mandy"],["surge","melodie"],["edgar","shelly"],["thunder_frogs","vince"],["chester","chester"],["eve","mortis"],["colt","brock"]];
+testPairs.forEach(([a,b]) => {
+  vm.runInContext(`vsA=${JSON.stringify(a)}; vsB=${JSON.stringify(b)}; renderVs();`, sandbox);
+  const h = els.get("vsBody").innerHTML;
+  assert(h.length > 500, `VS render too short for ${a}/${b}`);
+  noBad(h, `renderVs:${a}/${b}`);
+  if (a !== b) {
+    assert(h.includes("構造プロファイル比較（ドラフト勝率・対面結果未検証）"), `VS missing unverified-structure notice for ${a}/${b}`);
+    const banRows = h.split('<div class="vs-tr">').filter(row => row.includes("BAN率 "));
+    assert(banRows.length === 2 && banRows.every(row => !row.slice(0, row.indexOf("</div>")).includes('aria-label="優位"')), `VS BAN frequency must not display a strength arrow for ${a}/${b}`);
+  }
+});
+console.log("[PASS] VS comparison verified (100% rank parity, 7 pairs rendered, BAN frequency neutral, structural draft labels unverified, 0 NaN/undefined).");
+
+// 10. All 111 CHAR_TRAITS / charProfileOf / sheetHtml (sample + held + new)
+keys.forEach(k => {
+  const p = vm.runInContext(`charProfileOf(${JSON.stringify(k)})`, sandbox);
+  assert(p.pickType && typeof p.playstyle === "string" && p.playstyle.length > 0, `Bad profile for ${k}`);
+  if (p.fpSafety != null) noBad(p.fpSafety, `fpSafety:${k}`);
+});
+["chester","shelly","colt","eve","thunder_frogs","rey","ruby","vince"].forEach(k => {
+  const sh = vm.runInContext(`sheetHtml(${JSON.stringify(k)})`, sandbox);
+  assert(sh.includes("多角プロファイル"), `sheetHtml missing profile for ${k}`);
+  noBad(sh, `sheetHtml:${k}`);
+});
+console.log("[PASS] All 111 charProfileOf + sheetHtml verified (0 NaN/undefined).");
+
+// 11. Render all major views (Meta, Solo, Map, Priority, SoloToday)
+vm.runInContext("renderAll();", sandbox);
+vm.runInContext('currentMode="bounty"; currentMap="bounty:layer_cake"; renderMapView(); renderMapTiers(mapRankedList(currentMap));', sandbox);
+assert(els.get("mapView").innerHTML.includes("公式v70.892.1"), "mapView missing v70.892.1");
+noBad(els.get("mapView").innerHTML, "mapView:layer_cake");
+noBad(els.get("metaTierRows").innerHTML, "metaTierRows");
+noBad(els.get("soloTierRows").innerHTML, "soloTierRows");
+const soloReferences = els.get("soloSources").innerHTML;
+assert(soloReferences.includes('id="soloReferenceScope"') && soloReferences.includes('id="soloReferenceValues"'), "Solo source-specific scope/value panels missing");
+assert(soloReferences.includes("個別値一覧は名前順") && soloReferences.includes("個別n未取得"), "Solo source values lack rank-order or unknown-sample labeling");
+noBad(soloReferences, "soloSources");
+noBad(els.get("prioBody").innerHTML, "prioBody");
+console.log("[PASS] Full render cycle verified (Meta, Map, Solo hold + source-separated references, Priority, VS) with 0 errors and 0 NaN/undefined.");
+
+// 12. New Dec31 features: Search-first build UI, Rank tier switch, Conf ◎/○/△, BiasV2, SOURCE_AUDIT
+["masters", "legendary", "mythic", "diamond", "pro"].forEach(rt => {
+  vm.runInContext(`currentMode="all"; currentMap="all"; currentRankTier=${JSON.stringify(rt)}; renderAll();`, sandbox);
+  noBad(els.get("metaTierRows").innerHTML, `rankTier:${rt}:tiers`);
+  noBad(els.get("rankTierNote").innerHTML, `rankTier:${rt}:note`);
+  if (rt === "mythic" || rt === "legendary") {
+    assert(els.get("rankTierNote").innerHTML.includes("調整前"), `${rt} missing pre-patch warning`);
+  }
+});
+// Search-first build UI & single-source parity
+vm.runInContext('buildSearchQ=""; buildRoleF="all"; buildChipF="all"; buildSelK="rey"; renderBuilds();', sandbox);
+const bbRey = els.get("buildBody").innerHTML;
+noBad(bbRey, "buildBody:rey");
+assert(bbRey.includes("クイーンズ・ギャンビット") && bbRey.includes("アンパッサン"), "rey build missing corrected SP/Gadget");
+assert(bbRey.includes("バフィー未実装") || bbRey.includes("未実装"), "rey missing Buffie-unreleased marker");
+assert(!bbRey.includes("bd-rank"), "legacy build ranking list should be removed");
+// Alias search check
+vm.runInContext('buildSearchQ="パイパー"; renderBuilds();', sandbox);
+assert(els.get("buildBody").innerHTML.includes("エリザベス"), "alias search パイパー failed");
+vm.runInContext('buildSearchQ="8ビット"; renderBuilds();', sandbox);
+assert(els.get("buildBody").innerHTML.includes("8ビット"), "alias search 8ビット failed");
+// Low-adoption gear check across all 111
+const lowGearCnt = vm.runInContext(`Object.keys(BUILDS).reduce((s,k)=>s+((BUILDS[k]&&!BUILDS[k].miss&&BUILDS[k].gr)?BUILDS[k].gr.filter(g=>g[1]!=null&&g[1]<20).length:0),0)`, sandbox);
+assert(lowGearCnt === 0, `low adoption gears remain: ${lowGearCnt}`);
+// Source audit UI check
+assert(els.get("metaSources").innerHTML.includes("src-audit") && els.get("soloSources").innerHTML.includes("src-audit"), "SOURCE_AUDIT UI missing");
+assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 31, "SOURCE_AUDIT length != 31");
+const auditStatusCounts = vm.runInContext("SOURCE_AUDIT.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1,a),{})", sandbox);
+assert(auditStatusCounts.reference === 1 && auditStatusCounts.active === 11 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
+const auditUi = els.get("metaSources").innerHTML + els.get("soloSources").innerHTML;
+assert(auditUi.includes("BrawlZone 7dモード別上位帯") && auditUi.includes("参考") && !/undefined/.test(auditUi), "SOURCE_AUDIT reference row label/content failed");
+assert(els.get("metaSources").innerHTML.includes("outlier-audit"), "ル2 outlier-audit UI missing");
+// Round2 checks: rey/ruby provisional resolved, Heist evidence scoped per brawler, 新3/改2/ル2
+const ovAll = vm.runInContext(`rankedList("all","all")`, sandbox);
+assert(ovAll.filter(r => r.s.holdRanked).length === 0, "overall still has held brawlers");
+["rey","ruby"].forEach(k => {
+  const row = ovAll.find(r => r.e.k === k);
+  assert(row && row.s.provisional && !row.s.holdRanked && Number.isFinite(row.s.total), k + " provisional failed");
+});
+const heistAll = vm.runInContext(`rankedList("all","heist")`, sandbox);
+const heistHeld = heistAll.filter(r => r.s.holdRanked);
+const geneHeist = heistAll.find(r => r.e.k === "gene");
+const ollieHeist = heistAll.find(r => r.e.k === "ollie");
+assert(geneHeist && geneHeist.s.holdRanked && geneHeist.s.holdNote && geneHeist.s.holdNote.includes("BrawlMetrics Heist"), "Gene Heist hold/reference note missing");
+assert(ollieHeist && !ollieHeist.s.holdRanked && Number.isFinite(ollieHeist.s.total), "Ollie Heist captured-row model result missing");
+const ollieHeistAudit = vm.runInContext('MODE_HOLD_NOTES["heist:ollie"]', sandbox);
+assert(ollieHeistAudit.includes("判定20戦") && ollieHeistAudit.includes("BrawlMetrics Heist 110位/111体") && !ollieHeistAudit.includes("BrawlZone/BrawlUp未掲載"), "Ollie Heist sample caveat is stale");
+const hcCount = vm.runInContext(`Object.keys(hiddenCraftIndex()).length`, sandbox);
+assert(hcCount >= 4 && hcCount <= 12, "hiddenCraft count unexpected: " + hcCount);
+vm.runInContext(`renderSplit();`, sandbox);
+assert(els.get("splitBody").innerHTML.includes("split-card") && !/\bNaN\b/.test(els.get("splitBody").innerHTML), "splitBody render failed");
+const winsorCnt = ovAll.reduce((a, r) => a + ((r.s.ytCuts || []).filter(c => c.kind === "winsor").length), 0);
+assert(winsorCnt >= 10 && winsorCnt <= 45, "winsorCnt unexpected: " + winsorCnt);
+assert(vm.runInContext(`sheetHtml("rey").includes("暫定") && sheetHtml("pierce").includes("ル2") && sheetHtml("chuck").includes("隠れ職人")`, sandbox), "sheetHtml badges missing");
+vm.runInContext(`renderPriority();`, sandbox);
+assert(els.get("prioBody").innerHTML.includes("暫") && !/\bNaN\b/.test(els.get("prioBody").innerHTML), "prioBody provisional mark missing");
+console.log("[PASS] Dec31 round2 verified (rey/ruby provisional resolved, Gene Heist held, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=31 [active=11, ref=7, reference=1, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
+
+// Current-score explanations must not describe retired weights or stale inputs as active.
+vm.runInContext('currentMode="bounty"; currentMap="bounty:layer_cake";', sandbox);
+const currentMapBreakdown = vm.runInContext('mapBreakdownHtml(mapRankedList(currentMap)[0])', sandbox);
+assert(currentMapBreakdown.includes('モード別スコア土台') && currentMapBreakdown.includes('基準値'), 'map base must be labeled as a baseline');
+assert(!currentMapBreakdown.includes('モード別スコア土台（加算基準）') && !currentMapBreakdown.includes('合意(BTN22+SP18+BP30+BM30)'), 'retired map weights displayed');
+vm.runInContext('currentMode="all"; currentMap="all";', sandbox);
+const overallExplanation = vm.runInContext('breakdownHtml(rankedList("all", "all")[0])', sandbox);
+assert(overallExplanation.includes('基本配点はYT') && overallExplanation.includes('主得点に不使用'), 'overall weight or reference separation missing');
+assert(!html.includes('重み55%で採用') && !html.includes('＋GameWith最強＝アンカー'), 'retired overall weights shown as active');
+assert(html.includes('保存版が期限外なら不使用') && html.includes('Brawl Time Ninjaの保存数値は現行ページとの不一致'), 'stale-source handling notes missing');
+console.log('[PASS] Current map baseline, YouTube weights, source separation and stale-source caveats are consistent with the candidate.');
