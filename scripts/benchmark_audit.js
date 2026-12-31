@@ -1,0 +1,311 @@
+#!/usr/bin/env node
+/**
+ * ブロスタ分析サイト 自動採点ベンチマーク＆監査スクリプト
+ * 公開用（シークレット・APIキー不要）。Node.js でそのまま実行可能:
+ *   node scripts/benchmark_audit.js
+ *
+ * 検証内容:
+ *  1. PRO_YT_RAW_FULL 全クリエイターとの順位相関（Spearman ρ）
+ *  2. 上位10体・20体一致率（YT平均・BZ Masters 7d）
+ *  3. 高BAN・高勝率一致（BZ Masters 7d 実測照合）
+ *  4. 大きな外れキャラ TOP10（現行総合 vs YT統合/BZ Masters）
+ *  5. 嫌われBAN・人気使用バイアス誤抑制/検知チェック（総合3v3＋ソロ）
+ *  6. 確度◎/○/△ 分布・縮小動作（総合・ソロ）
+ *  7. ビルド監査（低採用ギア<20%残存数・Buffie有無・rey逆転修正）
+ *  8. 情報元監査サマリー・MAP_TERRAIN/MAP_DATA 件数・MY_PROFILE 保護
+ */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const crypto = require("crypto");
+
+const HTML_PATH = path.resolve(__dirname, "..", "index.html");
+const html = fs.readFileSync(HTML_PATH, "utf8");
+
+function makeEl(id = "") {
+  return {
+    id, innerHTML: "", textContent: "", hidden: false, value: "", style: {}, dataset: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    addEventListener() {}, removeEventListener() {}, setAttribute() {}, getAttribute() { return null; },
+    appendChild() {}, removeChild() {}, querySelector() { return null; }, querySelectorAll() { return []; },
+    closest() { return null; }, scrollIntoView() {}
+  };
+}
+const els = new Map();
+const document = {
+  getElementById(id) { if (!els.has(id)) els.set(id, makeEl(id)); return els.get(id); },
+  querySelector() { return null; },
+  querySelectorAll() { return []; },
+  createElement: makeEl,
+  addEventListener() {},
+  body: makeEl("body"),
+  documentElement: makeEl("html")
+};
+const sandbox = {
+  console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, Set, Map,
+  isFinite, isNaN, parseInt, parseFloat, encodeURIComponent, decodeURIComponent,
+  setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {},
+  fetch: () => Promise.reject(new Error("offline benchmark")),
+  localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  window: null, document, navigator: { userAgent: "benchmark-audit" },
+  location: { href: "https://otyamaru3.github.io/-/", hash: "", search: "" },
+  history: { replaceState() {} },
+  URL
+};
+sandbox.window = sandbox;
+vm.createContext(sandbox);
+
+const scripts = [];
+html.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi, (_, code) => { scripts.push(code); });
+const t0 = Date.now();
+scripts.forEach((c, i) => vm.runInContext(c, sandbox, { filename: `inline_${i}.js` }));
+const loadMs = Date.now() - t0;
+
+const report = vm.runInContext(`(() => {
+  function rankArr(values) {
+    const idx = values.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+    const r = new Array(values.length);
+    for (let i = 0; i < idx.length; ) {
+      let j = i;
+      while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++;
+      const avg = (i + j) / 2 + 1;
+      for (let k = i; k <= j; k++) r[idx[k][1]] = avg;
+      i = j + 1;
+    }
+    return r;
+  }
+  function spearman(xs, ys) {
+    if (xs.length < 5) return null;
+    const rx = rankArr(xs), ry = rankArr(ys);
+    const n = xs.length;
+    const mx = rx.reduce((a, b) => a + b, 0) / n;
+    const my = ry.reduce((a, b) => a + b, 0) / n;
+    let num = 0, dx = 0, dy = 0;
+    for (let i = 0; i < n; i++) {
+      const a = rx[i] - mx, b = ry[i] - my;
+      num += a * b; dx += a * a; dy += b * b;
+    }
+    return (dx > 0 && dy > 0) ? (num / Math.sqrt(dx * dy)) : null;
+  }
+
+  // 1. 現行総合スコア
+  const ov = rankedList("all", "all");
+  const liveOv = ov.filter(r => !(r.s && r.s.holdRanked) && r.s && r.s.total != null);
+  const rankByK = {}, scoreByK = {}, exactByK = {};
+  liveOv.forEach((r, i) => {
+    rankByK[r.e.k] = i + 1;
+    scoreByK[r.e.k] = r.s.total;
+    exactByK[r.e.k] = r.s.exact;
+  });
+  const heldKs = ov.filter(r => r.s && r.s.holdRanked).map(r => r.e.k);
+
+  // 2. PRO_YT_RAW_FULL 各クリエイターとの相関
+  const ytCorrs = {};
+  const ytRankAvg = {};
+  Object.keys(PRO_YT_RAW_FULL).forEach(cid => {
+    const raw = PRO_YT_RAW_FULL[cid];
+    if (!raw || !Array.isArray(raw.tiers)) return;
+    const xs = [], ys = [];
+    const total = raw.tiers.reduce((s, t) => s + (t.keys ? t.keys.length : 0), 0);
+    let pos = 0;
+    raw.tiers.forEach(t => {
+      const ks = t.keys || [];
+      const mid = pos + (ks.length - 1) / 2;
+      ks.forEach((k, idx) => {
+        if (rankByK[k] == null) return;
+        const rPct = raw.ordered ? (pos + idx) / Math.max(1, total - 1) : mid / Math.max(1, total - 1);
+        const yScore = 100 - rPct * 100;
+        xs.push(exactByK[k]);
+        ys.push(yScore);
+        if (!ytRankAvg[k]) ytRankAvg[k] = [];
+        ytRankAvg[k].push(yScore);
+      });
+      pos += ks.length;
+    });
+    const rho = spearman(xs, ys);
+    if (rho != null) ytCorrs[cid] = { n: xs.length, rho: Number(rho.toFixed(4)) };
+  });
+
+  // 3. YT統合平均との比較・TOP10/20一致・外れ値
+  const ytKeys = Object.keys(ytRankAvg).filter(k => rankByK[k] != null);
+  const ytAvgByK = {};
+  ytKeys.forEach(k => { ytAvgByK[k] = ytRankAvg[k].reduce((a, b) => a + b, 0) / ytRankAvg[k].length; });
+  const ytSorted = ytKeys.slice().sort((a, b) => ytAvgByK[b] - ytAvgByK[a]);
+  const ytRankMap = {}; ytSorted.forEach((k, i) => { ytRankMap[k] = i + 1; });
+  const ovTop10 = liveOv.slice(0, 10).map(r => r.e.k);
+  const ovTop20 = liveOv.slice(0, 20).map(r => r.e.k);
+  const ytTop10 = ytSorted.slice(0, 10);
+  const ytTop20 = ytSorted.slice(0, 20);
+  const top10HitYT = ovTop10.filter(k => ytTop10.includes(k)).length;
+  const top20HitYT = ovTop20.filter(k => ytTop20.includes(k)).length;
+  const ytAvgRho = spearman(ytKeys.map(k => exactByK[k]), ytKeys.map(k => ytAvgByK[k]));
+
+  // 4. BZ Masters 7d 照合（高BAN・高勝率・TOP10/20）
+  const mz = (BZ_RANKS_7D && BZ_RANKS_7D.ranks && BZ_RANKS_7D.ranks.masters) ? BZ_RANKS_7D.ranks.masters.rows : {};
+  const mzKeys = Object.keys(mz).filter(k => rankByK[k] != null);
+  const mzWrArr = mzKeys.map(k => mz[k][2]);
+  const mzBanKeys = mzKeys.filter(k => mz[k][4] != null && isFinite(mz[k][4]));
+  const mzTop10Ban = mzBanKeys.slice().sort((a, b) => mz[b][4] - mz[a][4]).slice(0, 10);
+  const mzTop10Wr = mzKeys.filter(k => mz[k][5] >= 5000).sort((a, b) => mz[b][2] - mz[a][2]).slice(0, 10);
+  const mzTop20Wr = mzKeys.filter(k => mz[k][5] >= 5000).sort((a, b) => mz[b][2] - mz[a][2]).slice(0, 20);
+  const bzBanInTop20 = mzTop10Ban.filter(k => ovTop20.includes(k)).length;
+  const bzWrInTop20 = mzTop10Wr.filter(k => ovTop20.includes(k)).length;
+  const bzWrRho = spearman(mzKeys.map(k => exactByK[k]), mzWrArr);
+  const bzBanRho = spearman(mzBanKeys.map(k => exactByK[k]), mzBanKeys.map(k => mz[k][4]));
+  const bzSanitizedAnomalies = Object.keys(BZ_RANKS_7D.ranks).reduce((sum, rk) => {
+    const rows = BZ_RANKS_7D.ranks[rk].rows;
+    return sum + Object.keys(rows).filter(k => rows[k][4] === null && rows[k][3] <= 0.5).length;
+  }, 0);
+  const bzResidualAnomalies = Object.keys(BZ_RANKS_7D.ranks).reduce((sum, rk) => {
+    const rows = BZ_RANKS_7D.ranks[rk].rows;
+    return sum + Object.keys(rows).filter(k => rows[k][4] != null && Math.abs(rows[k][4] - rows[k][2]) < 0.001 && rows[k][3] <= 0.5).length;
+  }, 0);
+
+  // 5. 大きな外れキャラ TOP10（現行順位 vs YT統合順位）
+  const outliers = ytKeys.map(k => ({
+    k, jp: jpOf(k),
+    curRank: rankByK[k], curScore: scoreByK[k],
+    ytRank: ytRankMap[k], ytN: ytRankAvg[k].length,
+    diff: rankByK[k] - ytRankMap[k],
+    absDiff: Math.abs(rankByK[k] - ytRankMap[k]),
+    mWr: mz[k] ? mz[k][2] : null,
+    mBan: mz[k] ? mz[k][4] : null
+  })).sort((a, b) => b.absDiff - a.absDiff).slice(0, 10);
+
+  // 6. バイアス V2 チェック（総合3v3 + ソロ）
+  const bv = biasV2Index();
+  const bvSummary = {
+    protectedStrongBan: Object.keys(bv).filter(k => bv[k].realBanProt && bv[k].mBan >= 20).map(k => ({ k, jp: jpOf(k), mBan: bv[k].mBan, adj: bv[k].delta })),
+    hateBanSuppressed: Object.keys(bv).filter(k => bv[k].hateBan).map(k => ({ k, jp: jpOf(k), adj: bv[k].hateAdj, reason: bv[k].hateReason })),
+    popTrapSuppressed: Object.keys(bv).filter(k => bv[k].popTrap).map(k => ({ k, jp: jpOf(k), adj: bv[k].popAdj, reason: bv[k].popReason }))
+  };
+  const sm = soloModel();
+  const sbi = soloBiasIndex(sm.rows);
+  const soloPopCheck = ["edgar", "mortis", "colt", "buzz", "shelly", "thunder_frogs", "vince", "rey", "ruby"].map(k => {
+    const r = sm.byK[k];
+    const b = sbi[k] || null;
+    return {
+      k, jp: r ? r.jp : k,
+      rank: r ? r.scores.all.rank : null,
+      score: r ? r.scores.all.total : null,
+      pickS: b && b.pickS != null ? Math.round(b.pickS) : null,
+      wrS: b && b.wrS != null ? Math.round(b.wrS) : null,
+      popAdj: b ? b.popAdj : 0,
+      artAdj: b ? b.artAdj : 0,
+      conf: r && r.conf ? r.conf.lvl : null
+    };
+  });
+  const soloRankTop10 = sm.rows.slice().sort((a, b) => a.scores.all.rank - b.scores.all.rank).slice(0, 10)
+    .map(r => ({ rank: r.scores.all.rank, k: r.k, jp: r.jp, score: r.scores.all.total, conf: r.conf ? r.conf.lvl : null }));
+
+  // 7. 確度◎/○/△分布
+  const confAll = { "◎": 0, "○": 0, "△": 0 };
+  const confSolo = { "◎": 0, "○": 0, "△": 0 };
+  ROSTER.forEach(e => {
+    confAll[confOf(e.k, "all").lvl]++;
+    confSolo[confOf(e.k, "solo").lvl]++;
+  });
+
+  // 8. ビルド監査（低採用ギア<20%残存・rey・Buffie）
+  const lowGears = [];
+  Object.keys(BUILDS).forEach(k => {
+    const b = BUILDS[k];
+    if (!b || b.miss) return;
+    (b.gr || []).forEach(g => {
+      if (g[1] != null && g[1] < 20) lowGears.push({ k, jp: jpOf(k), gear: g[0], pct: g[1] });
+    });
+  });
+  const buffieYes = Object.keys(BUILDS).filter(k => BUILDS[k].bf === 1).length;
+  const buffieNo = Object.keys(BUILDS).filter(k => BUILDS[k].bf === 0).length;
+  const reyBuild = buildSummaryObj("rey");
+
+  return {
+    rosterCount: ROSTER.length,
+    heldKs,
+    top12: liveOv.slice(0, 12).map((r, i) => ({ rank: i + 1, k: r.e.k, jp: r.e.jp, score: r.s.total, conf: confOf(r.e.k, "all").lvl })),
+    ytCorrs,
+    ytAvgRho: ytAvgRho != null ? Number(ytAvgRho.toFixed(4)) : null,
+    top10HitYT, top20HitYT,
+    bzBanInTop20, bzWrInTop20,
+    bzWrRho: bzWrRho != null ? Number(bzWrRho.toFixed(4)) : null,
+    bzBanRho: bzBanRho != null ? Number(bzBanRho.toFixed(4)) : null,
+    mzTop10Ban: mzTop10Ban.map(k => ({ k, jp: jpOf(k), ban: mz[k][4], wr: mz[k][2], curRank: rankByK[k] })),
+    bzSanitizedAnomalies, bzResidualAnomalies,
+    outliers,
+    bvSummary,
+    soloPopCheck,
+    soloRankTop10,
+    confAll, confSolo,
+    lowGears, buffieYes, buffieNo,
+    reyBuild: { sp: reyBuild.sp && reyBuild.sp[0], gd: reyBuild.gd && reyBuild.gd[0], bf: reyBuild.bf },
+    sourceAuditCounts: SOURCE_AUDIT.reduce((a, s) => { a[s.status] = (a[s.status] || 0) + 1; return a; }, {}),
+    mapTerrainCount: Object.keys(MAP_TERRAIN).length,
+    mapDataCount: Object.keys(MAP_DATA.maps).length
+  };
+})()`, sandbox);
+
+const mpLine = html.split("\n").find(l => l.startsWith("const MY_PROFILE"));
+const mpHash = crypto.createHash("sha256").update(mpLine, "utf8").digest("hex");
+
+console.log("=== ブロスタ分析サイト 自動採点ベンチマーク (2026-12-31) ===");
+console.log(`ロード＆初回描画時間: ${loadMs} ms`);
+console.log(`対象キャラ数: ${report.rosterCount}（算定保留: ${report.heldKs.join(", ") || "なし"}）`);
+console.log(`MAP_DATA: ${report.mapDataCount} / MAP_TERRAIN: ${report.mapTerrainCount}`);
+console.log(`MY_PROFILE SHA-256: ${mpHash}`);
+console.log(`情報元監査件数:`, JSON.stringify(report.sourceAuditCounts));
+console.log("\n[1] 総合 TOP12:");
+console.log(" ", report.top12.map(x => `${x.rank}.${x.jp}(${x.score},${x.conf})`).join("  "));
+
+console.log("\n[2] プロYT相関 (Spearman ρ):");
+Object.entries(report.ytCorrs).forEach(([cid, v]) => {
+  console.log(`  - ${cid}: ρ=${v.rho} (n=${v.n})`);
+});
+console.log(`  => YT統合平均相関: ρ=${report.ytAvgRho} | TOP10一致: ${report.top10HitYT}/10 | TOP20一致: ${report.top20HitYT}/20`);
+
+console.log("\n[3] BrawlZone Masters 7d 照合:");
+console.log(`  => 勝率相関: ρ=${report.bzWrRho} | BAN相関: ρ=${report.bzBanRho}`);
+console.log(`  => 高BAN TOP10 のうち現行TOP20入り: ${report.bzBanInTop20}/10`);
+console.log(`  => 高勝率(n>=5000) TOP10 のうち現行TOP20入り: ${report.bzWrInTop20}/10`);
+console.log(`  => 異常値サニタイズ済(null): ${report.bzSanitizedAnomalies} / 残存異常値: ${report.bzResidualAnomalies}`);
+console.log("  Masters 高BAN TOP10:", report.mzTop10Ban.map(x => `${x.jp}(BAN${x.ban}%/勝${x.wr}%→${x.curRank}位)`).join(", "));
+
+console.log("\n[4] 大きな外れキャラ TOP10 (現行順位 - YT統合順位):");
+report.outliers.forEach(o => {
+  console.log(`  ${o.jp}(${o.k}): 現行${o.curRank}位(${o.curScore}) vs YT統合${o.ytRank}位(n=${o.ytN}) [差=${o.diff > 0 ? "+" : ""}${o.diff}] M勝${o.mWr ?? "—"}%/BAN${o.mBan ?? "—"}%`);
+});
+
+console.log("\n[5] バイアス V2 点検（3v3）:");
+console.log(`  強BAN保護 (${report.bvSummary.protectedStrongBan.length}体):`, report.bvSummary.protectedStrongBan.map(x => `${x.jp}(${x.mBan}%,adj=${x.adj})`).join(", ") || "なし");
+console.log(`  嫌われBAN抑制 (${report.bvSummary.hateBanSuppressed.length}体):`, report.bvSummary.hateBanSuppressed.map(x => `${x.jp}(${x.adj})`).join(", ") || "なし");
+console.log(`  人気罠抑制 (${report.bvSummary.popTrapSuppressed.length}体):`, report.bvSummary.popTrapSuppressed.map(x => `${x.jp}(${x.adj})`).join(", ") || "なし");
+
+console.log("\n[6] ソロ 人気使用バイアス点検:");
+report.soloPopCheck.forEach(x => {
+  console.log(`  ${x.jp}(${x.k}): ${x.rank}位(${x.score},${x.conf}) pickS=${x.pickS} wrS=${x.wrS} popAdj=${x.popAdj} artAdj=${x.artAdj}`);
+});
+console.log("  ソロ TOP10:", report.soloRankTop10.map(x => `${x.rank}.${x.jp}(${x.score},${x.conf})`).join("  "));
+
+console.log("\n[7] 確度 ◎/○/△ 分布:");
+console.log(`  総合: ◎${report.confAll["◎"]} / ○${report.confAll["○"]} / △${report.confAll["△"]}`);
+console.log(`  ソロ: ◎${report.confSolo["◎"]} / ○${report.confSolo["○"]} / △${report.confSolo["△"]}`);
+
+console.log("\n[8] ビルド監査:");
+console.log(`  低採用ギア(<20%)残存: ${report.lowGears.length}件`, report.lowGears.slice(0, 10));
+console.log(`  Buffie明記: 実装済(bf=1)=${report.buffieYes}体 / 未実装(bf=0)=${report.buffieNo}体`);
+console.log(`  レイ修正後:`, JSON.stringify(report.reyBuild));
+
+// 異常があれば終了コード1（CI用途にも利用可）
+const fails = [];
+if (report.bzResidualAnomalies > 0) fails.push(`BZ残存異常値 ${report.bzResidualAnomalies}件`);
+if (report.lowGears.length > 0) fails.push(`低採用ギア(<20%)残存 ${report.lowGears.length}件`);
+if (report.mapDataCount !== 39) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待39)`);
+if (report.mapTerrainCount !== 40) fails.push(`MAP_TERRAIN件数=${report.mapTerrainCount} (期待40)`);
+if (fails.length) {
+  console.error("\n[WARN/FAIL]", fails.join(" / "));
+  process.exitCode = 1;
+} else {
+  console.log("\n[PASS] 自動採点ベンチマーク主要ゲート全クリア。");
+}
