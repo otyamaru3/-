@@ -6177,7 +6177,7 @@ function renderMetaTiers(list) {
           ${heldRows.map(chip).join("")}
         </div>
       </div>
-      <div class="brk-note">⏳ <b>判定保留${isModeView ? "（モード実測不足）" : "（ランク戦未計測）"}</b>：${isModeView ? "モード主軸実測（BIガチ同モード・BZモード実測）の両方がまだ無いキャラは、モード別スコアを保留にしてこの帯に分離しています（TOP圏には入れません）。" : "ランク戦上位帯アンカー実測がまだ無いキャラを分離しています。"}${heldDetail}</div>` : "";
+      <div class="brk-note">⏳ <b>判定保留${isModeView ? "（モード実測不足）" : "（ランク戦未計測）"}</b>：${isModeView ? "必要な総合土台またはモード別上位帯実測が不足するキャラは、モード別スコアを保留にしてこの帯に分離しています（TOP圏には入れません）。" : "ランク戦上位帯アンカー実測がまだ無いキャラを分離しています。"}${heldDetail}</div>` : "";
   document.getElementById("metaTierRows").innerHTML = ((metaTraitFilter === "hc" ? hcStrip : "") + html + (metaTraitFilter !== "hc" ? hcStrip : "") + heldHtml) || `<div class="empty">当てはまるキャラが見つかりませんでした</div>`;
   lastMetaHits = TIER_DEFS.reduce((n, df) => n + ((tiers[df.k] || []).filter(r => matchQ(metaSearchBlob(r)) && favPass(r.e.k) && traitPass(r.e.k, metaTraitFilter, currentMode, null)).length), 0) + heldRows.length;
 }
@@ -6197,8 +6197,8 @@ function statLine(r) {
   const mp = isMode ? ((BI_MP_MODE[key] || {})[e.k]) : BI_MP_OVERALL[e.k];
   let x = "";
   if (isMode) {
-    const ms = MODE_STATS[currentMode] && MODE_STATS[currentMode][e.k];
-    x = ms ? `BZ ${MODES[currentMode].label} ${ms[0].toFixed(1)}%（n≈${fmtNum(ms[3])}）・使用${ms[1]}%・BAN ${ms[2]}%` : "モード別実測 未取得（BrawlZone未評価）";
+    const ms = v4BzBlend(currentMode, e.k);
+    x = ms ? `BZ上位帯7日 ${MODES[currentMode].label} ${ms.w.toFixed(1)}%（決着戦 ${fmtNum(ms.nTot)}）・採用${ms.p.toFixed(1)}%・BAN ${ms.b.toFixed(1)}%` : "モード別上位帯実測 未取得（BrawlZone未評価）";
   } else {
     const hq = HQ_OVERALL[e.k], sp = SP_OVERALL[e.k], bs = bscOf(e.k), st = BSC_STATS[e.k];
     const seg = [];
@@ -6212,7 +6212,7 @@ function statLine(r) {
 }
 function sourceChipText(r) {
   const isMode = currentMode !== "all";
-  if (isMode) return `実測: BrawlZone ${MODES[currentMode].label} ランク戦7日＋Brawl Insights（ガチ・マルチ 同モード）＋GameWith最強（全体）＋モード別プロYouTube（じぇね12/19初手・Ash12/23キャリー）`;
+  if (isMode) return `モード評価: 総合パワー土台＋BrawlZone ${MODES[currentMode].label} 上位帯7日差分＋対象モード動画補正。BI・GameWithは比較参考。Brawl HQ保存版は鮮度基準外。`;
   return "実測: Brawl HQ レジェ+・Brawl Meta レジェ+（勝率・採用率・BAN率）＋GameWith最強＝アンカー／Brawl Insights ガチ・マルチ・BrawlZone・BS PICK・DraftMeta BAN＝クロス／最新プロYouTube＋プロ推薦コンセンサス（滑らかカーブ）＋🌐汎用性（6モード実測・総合のみ）";
 }
 /* 照合ライン（Brawl Insights／GameWith）：スコアの主軸。生の数値と本表順位との比較目安を並記する。 */
@@ -6281,8 +6281,8 @@ function modeBreakdownNote(r) {
   if (!r || !r.s) return "";
   const s = r.s, notes = [];
   if (s.modeSmallN) notes.push(`⚠️ BZモード実測は対戦数 ${s.modeBzN != null ? fmtNum(s.modeBzN) : "—"} 戦（<${fmtNum(BIAS.mode.minGames)}）で標本小のためクロスから除外し、残りの重みで再正規化しました。`);
-  if (s.yt && s.yt.n) notes.push(`📺 モード別プロYouTube（ユニーククリエイター1票・${s.yt.uN}人/${s.yt.n}本）: ${esc((s.yt.tags || []).join("・"))}／重み ${s.ytW}%`);
-  notes.push("モード別は全体Tier表のYouTube・プロ推薦コンセンサス・🌐汎用性・直近補正を使わず、モード固有の実測（BIガチ/BIマルチ同モード・BZモード）とモード固有の検証済み動画だけで計算しています（GameWith初心者おすすめは0%）。");
+  if (s.yt && s.yt.n) notes.push(`📺 モード別プロYouTube（ユニーククリエイター1票・${s.yt.uN}人/${s.yt.n}本）: ${esc((s.yt.tags || []).join("・"))}（条件を満たす場合のみ補正）`);
+  notes.push("モード別は総合パワーを土台に、上位帯のモード差分と対象動画の補正を適用します。BI・GameWithは比較参考です。");
   return `<div class="brk-note">${notes.join("<br>")}</div>`;
 }
 function breakdownHtml(r) {
@@ -6304,8 +6304,15 @@ function breakdownHtml(r) {
   if (s.holdRanked) {
     const isModeNow = !!(currentMode && currentMode !== "all");
     return isModeNow
-      ? `<div class="brk-note">⏳ <b>判定保留（モード実測不足）</b>：モード主軸実測（BIガチ同モード・BZモード実測）の両方が未計測のため、モード別スコアを保留しています（TOP圏には入れません）。実測が取得でき次第、自動で通常の順位へ入ります。</div>`
+      ? `<div class="brk-note">⏳ <b>判定保留（モード実測不足）</b>：必要な総合土台またはBrawlZone・有効なHQのモード別上位帯実測が不足しているため、モード別スコアを保留しています（TOP圏には入れません）。実測が取得でき次第、自動で通常の順位へ入ります。</div>`
       : `<div class="brk-note">⏳ <b>判定保留（ランク戦未計測）</b>：ランク戦上位帯アンカー実測（Brawl HQ レジェンド以上・Brawl Meta レジェンド以上）の両方が未計測のため、総合スコアを保留しています（TOP圏には入れません）。実測が取得でき次第、自動で通常の順位へ入ります。</div>`;
+  }
+  if (s.v4Mode) {
+    const it = v4ModeIndex(currentMode)[r.e.k];
+    const applied = it && it.ov != null && it.final != null ? it.final - it.ov : null;
+    const yt = it && it.ytObj && it.ytObj.n ? `📺 対象モード動画: ${esc((it.ytObj.tags || []).join("・"))}（急上昇抑制時は加点上限あり）<br>` : "";
+    const jump = it && it.jumpReason ? ` ${esc(it.jumpReason)}。` : "";
+    return `<div class="brk-note">総合パワー土台 ${it && it.ov != null ? Math.round(it.ov) : "—"}点 → モード最終 ${it && it.final != null ? Math.round(it.final) : "—"}点${applied != null ? `（差 ${applied >= 0 ? "+" : ""}${applied.toFixed(1)}点）` : ""}。<br>${yt}BrawlZone上位帯7日差分と動画補正を使用。Brawl HQ保存版は鮮度基準外。${jump}</div>`;
   }
   const fl = s.yt ? ytFlagText(s.yt) : "";
   const recNote = s.recAdj ? `<div class="brk-note">🧪 直近補正: ${esc(recentWhy(r.e.k))}</div>` : (s.recHold ? `<div class="brk-note">🧪 直近補正: 判定保留（データ不足）のため0点</div>` : "");
@@ -6484,7 +6491,7 @@ function renderFormula() {
   const wLm = BAND_W_MODE.legend;
   const cwA = CROSS_W.legendAll, cwM = CROSS_W.legendMode;
   const anchorSum = wL.hqW + wL.hqP + wL.bscW + wL.bscP + wL.bscB;
-  const eqL = `現行総合 ＝ <span class="w">検証済みプロYT全キャラTier表 × ${YT_FULL_W}%</span>＋<span class="w">BSC WF2026大会P+B × ${BSC_WF_W}%</span>＋<span class="w">HQ/Brawl Meta上位帯アンカー × ${100-YT_FULL_W-BSC_WF_W}%</span>。GameWith（対象帯不明）と全ランク混在crossは参考のみ・主得点0%。未計測は残存根拠で再正規化、上位帯未計測新キャラは検証済みYTがあればYT単独暫定、無ければ保留。※鮮度半減期${YT_FRESH.halfLifeDays}日（${YT_FRESH.maxAgeDays}日超除外・大規模調整後${YT_FRESH.postPatchWindowDays}日間は半減期${YT_FRESH.postPatchHalfLifeDays}日＆${YT_FRESH.postPatchMaxAgeDays}日超除外）／大規模調整前は0%リセット・小調整(12/9ウェンディ)以前の評価は×0.10`;
+  const eqL = `現行総合 ＝ <span class="w">検証済みプロYT全キャラTier表 × ${YT_FULL_W}%</span>＋<span class="w">BSC WF2026大会P+B × ${BSC_WF_W}%</span>＋<span class="w">HQ/Brawl Meta上位帯アンカー × ${100-YT_FULL_W-BSC_WF_W}%</span>。GameWith（対象帯不明）と全ランク混在crossは参考のみ・主得点0%。未計測は残存根拠で再正規化、上位帯未計測新キャラは検証済みYTがあればYT単独暫定、無ければ保留。※鮮度半減期${YT_FRESH.halfLifeDays}日（${YT_FRESH.maxAgeDays}日超除外・大規模調整後${YT_FRESH.postPatchWindowDays}日間は半減期${YT_FRESH.postPatchHalfLifeDays}日＆${YT_FRESH.postPatchMaxAgeDays}日超除外）／大規模調整前は0%リセット・小調整(11/12ウェンディ修正)以前の評価は×0.10`;
   const consDist = (() => { const ix = proConsensusIndex(); const c = {}; Object.keys(ix.n).forEach(k => { c[ix.n[k]] = (c[ix.n[k]] || 0) + 1; }); return Object.keys(c).map(Number).sort((a, b) => a - b).map(n => `${n}本${c[n]}体→${smoothConsScore(n)}点`).join("／"); })();
   const vlist = versListText();
   const vcnt = versIndex(); const vN = Object.keys(vcnt).filter(k => !vcnt[k].hold).length, vHold = Object.keys(vcnt).filter(k => vcnt[k].hold).length;
@@ -6494,7 +6501,7 @@ function renderFormula() {
   const vidCons = vidRanked.filter(v => v.kind !== "full-tier");
   document.getElementById("formulaBody").innerHTML = `
     <div class="formula-eq">
-      ${isMode ? `モード別（${esc((MODES[currentMode] || {}).label || currentMode)}・v4）＝ <span class="w">総合パワー</span> ＋ <span class="w">モード差分</span>（BZ直近7日${Math.round(V4_CFG.modeBzShare * 100)}%・HQ直近7日/半減期3日${Math.round(V4_CFG.modeHqShare * 100)}%：採用・BAN・勝率、片方欠損時は取得分を使用）＋モード動画補正。突出した特化キャラを保護し、急上昇は実測を検証。` : eqL}
+      ${isMode ? `モード別（${esc((MODES[currentMode] || {}).label || currentMode)}・v4）＝ <span class="w">総合パワー</span> ＋ <span class="w">モード差分</span>（BZ直近7日${Math.round(V4_CFG.modeBzShare * 100)}%・HQ直近7日${Math.round(V4_CFG.modeHqShare * 100)}%：採用・BAN・勝率。片方欠損時は取得分を使用、HQ保存版は鮮度基準外）＋モード動画補正。突出した特化キャラを保護し、急上昇は実測を検証。` : eqL}
     </div>
     <p>・<strong>過去の方式の変更履歴（2026-12-30 夜時点。現行式は上記参照）</strong>：①<strong>プロYT統合の抜本修正</strong>：同一クリエイターが全キャラ比較Tier表（<code>full-tier</code>）を持つ場合はその評価だけを採用し、別テーマ動画（初手/TOP10/育成/tips/実戦1試合）による「選ばれると下がる／1試合出ただけの中低評価が上がる」歪みを解消。さらに<code>full-tier</code>が2人以上揃うキャラ（現在全111体）は、じぇね下端欠落24体だけが重み半減で浮上しないよう一律<strong>55%</strong>で合成。②<strong>プロ推薦コンセンサス別枠加算を廃止（18%→0%）</strong>：未選出の強キャラに20〜42点を掛け続ける欠損罰と二重計上を解消。③<strong>実測アンカーの重みを適正化（45%分）</strong>：上位帯でプロ評価と相関が極めて高い採用率・BAN率・BIガチ順位（<code>bscP</code> ${wL.bscP}・<code>bscB</code> ${wL.bscB}・<code>hqP</code> ${wL.hqP}・<code>ban</code> ${cwA.ban}・<code>biR</code> ${cwA.biR}・<code>biMP</code> ${cwA.biMP}）を中心にし、ノイズの大きい勝率（<code>hqW</code> ${wL.hqW}・<code>bscW</code> ${wL.bscW}・<code>bzW</code> ${cwA.bzW}・<code>spW</code> ${cwA.spW}）と環境遅れがあるGW最強（${wL.gwStr}）を適正配分へ。④<strong>総合の逆転補正3種（汎用性/常時自動/直近）を停止（0点）</strong>：人気強キャラを一律−6点・弱キャラを+2〜+5点押し上げていた平均への回帰を除去（参考診断値としては保持）。${isMode ? "※現在のモード別は上記v4式。" : ""}</p>
     <p>・<strong>2026-12-30 昼② 改定（昼夜からの変更）</strong>：①<b>プロYouTubeを総合の主役級へ</b>：ユニーククリエイター人数 uN で 5人以上=${ytWeight(5)}%／3〜4人=${ytWeight(3)}%／2人=${ytWeight(2)}%／1人=${ytWeight(1)}%／0人0%。<b>同一クリエイターの複数動画は鮮度加重平均で1票</b>（本数の重複カウント廃止＝例：じぇね4本→1票／Sou2本→1票）。1人だけは控えめ、複数プロが一致する評価を強く反映。②<b>プロ推薦コンセンサスはユニーク推薦クリエイター人数 recU の滑らかなカーブ（${PRO_CONS_W}%固定）へ</b>：<code>20＋80×(1−0.72^recU)</code>（同一クリエイターは1票。1人で跳ねず、複数人の合意でしっかり上がる。下の分布参照）。③<b>1人の外れ評価対策</b>：ユニーククリエイター3人以上のキャラは各クリエイター票を中央値±${YT_WINSOR}点で丸めてから平均（極端な1人の影響を抑制）。動画間の幅・標準偏差・日系↔海外の温度差は注記表示。④<b>強キャラ保護</b>は複数プロ合意（recU≥${BIAS.ban.protRecU} または uN≥${BIAS.ban.protYtU}かつプロYT平均≥${BIAS.ban.protYtScore}）のときだけ感情BAN補正を半減。⑤<b>🌐汎用性ルール</b>を総合（全モード平均）に追加。⑥<b>完成版スクショで全数修正</b>：Achapi 12/15 全111体8段階Tier表を追加、じぇね12/17を完成版の可視80体で再配置。⑦<b>検証済み${vidRanked.length + vidSolo.length + vidCtx.length}本</b>＝ガチ勢${vidRanked.length}・ソロ${vidSolo.length}・速報${vidCtx.length}（${esc(PRO_YT_LATEST.window)}）。⑧<b>モード別は2026-12-30 昼④で最新ルールへ統一</b>（モード固有の実測・モード別プロYouTube uN1票・BZ nゲート。詳細は下のモード別ルール）。</p>
@@ -6509,10 +6516,10 @@ function renderFormula() {
       ・<strong>🚫 感情BAN補正</strong>＝BAN順位（DraftMeta・BZ全体・BZモード最大・マップ別平均 のパーセンタイル平均）が <code>0.5×wrS＋0.25×上位帯BSC順位＋0.25×プロ評価</code> より <code>+${BIAS.ban.gapMin}</code> 以上高く、絶対BAN率も高いキャラだけ −${BIAS.ban.min}〜−${BIAS.ban.max}点。該当：${biasListText("banAdj")}<br>
       ・<strong>データ不足（判定保留・補正0）</strong>：${biasHoldText()}<br>
       ※データ不足キャラ（elig=false）は新3補正・直近補正ともに0（判定保留）。補正の点数と根拠は各カードの内訳・詳細シート・VS比較に表示します。</p>
-    <p>・<strong>🎯 モード別6種のルール（2026-12-30 昼④ 最新ルールへ統一）</strong>：モード別は <strong>BIガチ・同モード ${wLm.biR}% ＋ BIマルチ・同モード ${wLm.biMP}% ＋ GameWith最強 ${wLm.gwStr}%（全体評価）＝アンカー${wLm.biR + wLm.biMP + wLm.gwStr} ／ BZモード実測クロス ${wLm.cross}%（BrawlZone ランク戦7日・勝率${cwM.bzW}＋採用率${cwM.bzP}＋BAN率${cwM.ban}・合意±${OUTLIER.sub}・合成±${OUTLIER.total}） ／ モード別プロYouTube 0〜${ytWeight(5)}%</strong> で計算します（BIモード別順位は109体基準・BZモードは109体・ルビー/レイは未計測）。<b>モード固有の実測を主役にしたまま、総合と同じ最新ルールへ統一</b>：①<b>モード別プロYouTubeは「モード固有の検証済み動画」だけ</b>を使い、<b>総合と同じユニーククリエイター1票化</b>（同一クリエイターの複数動画は鮮度加重平均 <code>0.5^(日数/14)</code> で1票・3人以上は中央値±${YT_WINSOR}点・重みは同じ ytWeight(uN)＝5人以上${ytWeight(5)}%／3〜4人${ytWeight(3)}%／2人${ytWeight(2)}%／1人${ytWeight(1)}%／0人0%）。いまの検証済みモード動画は <b>じぇね 12/19「全6モード最強初手ピック TOP5×6」（<code>jene1219</code>・slot1〜5＝100−5×(slot−1)点）</b>と <b>Ash 12/23「モード別キャリー6選」（<code>ash1222</code>・エメハン=サージ／強奪=ノリ／賞金・ノックアウト=マンディ・ヴィンス／ブロスト=エル・プリモ／ホットゾーン=チャック＝均一85点）</b>の2人分（現在の実上限は2人=${ytWeight(2)}%）。<b>全体Tier表の動画（full-tier）はモード別に使わない</b>（総合の全モード平均の評価であり、モード別の強さではないため）。<b>プロ推薦コンセンサス（18%）は総合専用</b>なのでモード別には適用しません。②<b>BZモード実測は対戦数 n ≥ ${fmtNum(BIAS.mode.minGames)} のマスだけ採用</b>（n が小さいマスは勝率・使用率・BAN率がぶれるため「標本小」として除外し、残りの重みで再正規化＝低標本ノイズで順位が跳ばない）。勝率は総合と同じベイズ補正（m=${fmtNum(SHRINK.bzMode)}）＋同じ正規化レンジ（<code>SRC_POOL.bzMode</code>）。③<b>GameWith最強は総合と同じ全体評価を同水準で使用</b>。④使用率は直接加点せずクロスのみ（モードBZ使用率${cwM.bzP}%）。⑤<b>GameWith初心者おすすめは 0%（不使用）</b>・AppTopic等の初心者/トロ帯専用ソースも不使用。⑥<b>🌐汎用性・直近補正（全体）・プロ推薦コンセンサスは総合専用</b>のためモード別は対象外（モード別の自動補正＝常時職人・人気偏重・感情BANだけはモード実測の別エンジンで適用）。⑦<b>モード別の判定保留</b>＝主軸実測（BIガチ同モード・BZモード実測）の両方が未計測のキャラ（ルビー・レイ）はスコアを保留し一覧末尾へ分離（総合の判定保留と同じ考え方）。<b>Brawl HQ・Brawl Meta にはモード別（上位帯）の公開実測が無い</b>ため、総合のHQ/BSCアンカーに相当するものはモード別に存在しません（データ源の制約であり、創作しないため代替値も置きません）。モードタブ・TOP8カード・詳細シートの6モード表・VS比較の6モード行はすべて同じ <code>computeScore(e,"legend",mode)</code> の値です。</p>
+    <p>・<strong>🎯 現行モード別v4</strong>：総合パワーにBrawlZone上位帯の直近7日モード対全体差分を加え、対象モードの検証済み動画だけを補正。鮮度基準を満たすHQ 7日窓がある場合のみ差分に追加し、現在の保存版は除外します。特化を保護し、急上昇は標本と複数ソースで検証します。BIやGameWithは比較参考です。</p>
     <p>・<strong>🎯 モード別 自動補正（実適用）</strong>：6モードの通常表示は <code>computeBand</code> が先に <code>v4ModeIndex</code> を返すため、<code>biasModeOf</code> の全帯BI由来補正はv4モード得点にもマップ評価にも適用されません。<code>biasModeOf</code> は詳細診断表示とv4未生成時の旧式フォールバックに限られます（この補正値をv4/マップに流用しません）。</p>
     <p>・<strong>🛡 BAN率の扱い（2026-12-30 昼 明文化）</strong>：BAN率は上位帯でのドラフト圧力を示すモデル入力の一つで、<b>単独の強さ判定には使いません</b>（アンカーに Brawl Meta レジェ+ BAN率 ${wL.bscB}%、クロスに DraftMeta Masters+ BAN ${cwA.ban}%、モード別クロスに BZモードBAN ${cwM.ban}%）。そのうえで<b>感情BAN（嫌い・ウザいだけで実力以上にBANされている）だけ</b>を「BAN順位 − 実力（0.5×勝率＋0.25×上位帯BSC順位＋0.25×プロ評価）≥ ${BIAS.ban.gapMin}」の式で除去（−${BIAS.ban.min}〜−${BIAS.ban.max}点）。<b>強キャラ保護は「複数プロの合意」ベース（2026-12-30 昼②）：ユニーク推薦クリエイター人数 recU ≥ ${BIAS.ban.protRecU}、または uN ≥ ${BIAS.ban.protYtU} かつプロYT平均 ≥ ${BIAS.ban.protYtScore} のときだけこの補正を半減（最大−3点）</b>し、実力でBANされる強キャラを誤って削りすぎない（実測アンカー合意だけでは保護しない＝人気・嫌われだけで高BANのキャラにはブレーキが効く）。該当：${biasListText("banAdj")}。BAN順位は他の勝率/採用/プロ評価と組み合わせ、嫌われBANだけを補正します。VS比較のBAN率は<b>強さの優位矢印を付けず</b>頻度情報として別々に表示します。</p>
-    <p>・<strong>使っていない情報（意図的）</strong>：GameWith 初心者おすすめ（初心者帯のプレイ寄り）／AppTopic（トロ上げ帯・完全除外）／公開日や出典を確認できない手動プロ評価・14日より前のYouTube動画／Brawl Planet（60体分のみ）／使用率・採用率・BAN率の過大な加点（人気要因は10へ半減し、使用率は控えめなブレーキとしてのみ使用）／<b>モード別では全体Tier表のプロYouTube・プロ推薦コンセンサス・🌐汎用性・直近補正（全体）</b>（モード固有の実測・動画だけを使う）。</p>
+    <p>・<strong>使っていない情報（意図的）</strong>：初心者帯の統計、鮮度基準外のマップ統計、対象帯未確認のBS PICKマップ値。BIやGameWithは比較参考でモードv4の直接入力ではありません。</p>
     <p>・<strong>📊 前回比（PREV_SNAPSHOT）</strong>：前回公開版の順位・スコアと現在値の差を機械計算し、対応するTierチップと急上昇/急落欄に表示します。ソロは主順位を保留しているため、前回比の対象外です。差分は実ファイル由来で、推測・手入力はしません。※モード別の前回比は前回公開版のモード別スコア（旧式で計算された画面の実値）との差です。</p>
     <p>・<strong>データ取得（2026-12-29 18:03〜18:20 JST）</strong>：Brawl HQ 12/29 8:49更新（124,076戦・106体）／Brawl Meta レジェ+ 12/29（6,288,155戦・109体・採用率・BAN率含む）／Brawl Insights ガチ・マルチ 12/29 18:04〜18:15／BrawlZone 12/29・109体／BS PICK 12/29 18:03・8,823,558戦・109体／DraftMeta 12/29・111体／GameWith最強 12/22 13:43。詳細な監査は work/overhaul-1230/REPORT.md。</p>
     <p>・<strong>バッジ</strong>：穴場＝実測クロスで勝率65以上＆使用率30以下／過大評価＝使用率85以上＆勝率40以下／BAN常連＝DraftMeta BAN率40%以上／新キャラ＝実装45日以内／判定保留＝ランク戦上位帯実測が両方未計測／一部未取得＝主軸・クロスにnullあり。</p>
@@ -7727,7 +7734,7 @@ function renderAll() {
   document.getElementById("bandNote").textContent = mapObj
     ? `${mapObj.jp}（${mapObj.en}）：サイト内モデル出力・マップ専用確度は未算定｜マップ別スコア v4（${mapObj.scope === "ranked" ? "モードv4土台＋適合するHQ 7d差分（現保存版は除外）＋地形（BS PICK不使用）｜ガチバトル固定プール" : "モードv4土台＋地形のみ暫定（HQマップ未計測・旧30dトロフィー不使用）｜通常ローテ"}）${mapIsToday(currentMap) ? "・今日" : ""}`
     : (isMode
-      ? `${m.label} v4・サイト内モデル出力・専用確度未算定：総合パワー土台＋BrawlZone直近7日・Brawl HQ直近7日/半減期3日の採用・BAN・勝率差分｜特化保護・急上昇検証｜モード動画は対象がある場合のみ補正`
+      ? `${m.label} v4・サイト内モデル出力・専用確度未算定：総合パワー土台＋BrawlZone直近7日上位帯の採用・BAN・勝率差分｜Brawl HQ保存版は鮮度基準外｜特化保護・急上昇検証｜対象動画のみ補正`
       : `総合モデル配点：YouTube ${YT_FULL_W}%＋World Finals大会 ${BSC_WF_W}%＋Brawl HQ/Brawl Meta Legendary+アンカー ${100-YT_FULL_W-BSC_WF_W}%。GameWithと帯不明crossは主得点0%。総合確度は参照状況に基づく目安で、校正済み的中確率ではありません。`);
   document.getElementById("topTitle").textContent = mapObj ? `${mapObj.jp} モデル上位8の根拠` : `${isMode ? m.label + " " : ""}モデル上位8の根拠`;
   document.getElementById("topNote").textContent = mapObj ? `${m.label}・${mapObj.jp} のモデル出力上位8体・マップ別内訳（独立Top8ではありません）` : `${b.label}${isMode ? "・" + m.label : ""} のモデル出力上位8体・スコア内訳（独立順位ではありません）`;
