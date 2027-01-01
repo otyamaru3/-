@@ -2922,15 +2922,15 @@ function v4ModeIndex(modeId) {
     const provEv = (typeof NEW_PROVISIONAL_EVIDENCE !== "undefined") ? NEW_PROVISIONAL_EVIDENCE[k] : null;
     const holdKey = modeId + ":" + k;
     const holdNote = (typeof MODE_HOLD_NOTES !== "undefined") ? (MODE_HOLD_NOTES[holdKey] || null) : null;
-    if (!bzM && !hqM && provEv && !ov.hold[k] && ovSc != null) {
+    if (!bzM && !hqM && !ov.hold[k] && ovSc != null) {
       const pScore = ovSc;
-      const modeNote = (provEv.modeNotes && provEv.modeNotes[modeId]) || provEv.reason || "帯域別のモード実測が未確認";
+      const modeNote = holdNote || (provEv && provEv.modeNotes && provEv.modeNotes[modeId]) || (provEv && provEv.reason) || "当該モードの上位帯実測が未取得";
       info[k] = {
-        k: k, holdRanked: false, provisional: true, provReason: "モード順位の変化は保留（全帯混在主評価禁止）。YouTube全体土台のみ暫定。根拠: " + modeNote,
+        k: k, holdRanked: false, provisional: true, modelFallback: true, provReason: "モード実測なし。総合v4を中立土台にした未校正モデル推定△。対象帯の根拠があれば別途帯補正を適用。" + modeNote,
         ov: ovSc, ovRank: ovRk, bzM: null, bzA: null, hqM: null, hqA: null,
         bzDiff: 0, hqDiff: 0, delta: 0, bzPickRatio: 1, bzBanDiff: 0, bzWinDiff: 0,
         hqUseRatio: 1, hqWinDiff: 0, isSpecialist: false, isDeadInMode: false,
-        ytObj: modeYtOf(k, modeId), ytBonus: 0, presScore: pScore, prov: pScore, final: pScore
+        ytObj: null, ytBonus: 0, presScore: pScore, prov: pScore, final: pScore
       };
       return;
     }
@@ -3164,14 +3164,14 @@ const RECENT_ADJ = { th: 28, base: 20, div: 4, min: 3, max: 6, wBz: 0.35, wSp: 0
 
 /* ==== 2026-12-31 第2パッチ：BrawlZone 4ランク帯・ソース監査・確度◎○△・バイアス抑制 ==== */
 const BZ_RANKS_7D = {"d":"2026-12-30","w":"7d (12/23–12/30)","ranks":{"diamond":{"n":578550,"m":96425,"rows":{"bo":["S",9.3,54.8,3,15.6,17136],"bibi":["S",8.9,56.4,2.4,15.8,14165],"mr_p":["S",8.9,57.5,0.6,2.7,3323],"chuck":["S",8.4,54.6,0.3,8.5,1993],"bolt":["S",8.4,58.7,0.2,2.6,1358],"hank":["S",8.2,58.6,0.2,1.6,973],"mico":["S",8.1,57.8,0.7,13.9,4194],"juju":["S",7.8,57.1,0.2,0.8,1027],"jessie":["S",7.7,53.3,2,11,11741],"damian":["S",7.6,57.4,0.3,2.5,1515],"thunder_frogs":["S",7.6,55.1,1.6,26.2,9014],"edgar":["A",7.3,51.6,6.4,68.3,36894],"bull":["A",7.2,53.6,1.3,11.5,7487],"emz":["A",7.1,50.2,3.8,18.1,21769],"doug":["A",7.1,55.9,0.6,5.1,3756],"surge":["A",7,51.5,2.4,8.3,13825],"nita":["A",6.9,52.4,0.9,2.7,5247],"el_primo":["A",6.6,51.3,0.8,2.8,4749],"rt":["B",6.4,57,0.1,null,659],"tick":["B",6.3,52.8,2.4,31.4,13667],"carl":["B",6.2,53.1,0.6,1.7,3715],"grom":["B",6.2,52.5,0.9,6.4,5293],"brock":["B",6.1,50.9,3.8,15.8,22141],"jacky":["B",6.1,53.4,0.3,2.2,1831],"melodie":["B",6.1,52.4,0.6,3.8,3239],"leon":["B",6,49.9,1.3,4.9,7784],"mortis":["B",5.8,51.9,1.9,13.4,10917],"griff":["B",5.8,51,3.8,16.6,22045],"nori":["B",5.8,49.8,1.5,11.8,8613],"rico":["B",5.5,49.9,3.2,12.4,18513],"frank":["B",5.5,48.9,1.2,9.8,7023],"8bit":["B",5.5,48.4,1.1,4.2,6416],"chester":["B",5.5,51.1,1,2.5,5949],"starr_nova":["B",5.5,51,0.8,2.8,4716],"najia":["C",5.4,53.2,0.4,2.3,2569],"colette":["C",5.3,48,1.5,5.1,8896],"pearl":["C",5.3,50.9,0.3,0.9,1939],"belle":["C",5.2,52.1,0.5,1.8,2786],"mandy":["C",5.2,48.3,2.8,16.8,16040],"vince":["C",5.2,51.6,0.4,1.8,2053],"elizabeth":["C",5.1,50,2.3,13.7,13034],"sprout":["C",5.1,52.6,0.3,1.9,1913],"trunk":["C",5.1,51.7,0.2,1.1,909],"penny":["C",5,51.1,1,4.8,5649],"bea":["C",5,50.6,0.7,2.4,3850],"buster":["C",5,55,0.1,0.9,543],"colt":["C",4.9,48.1,3.2,8.7,18705],"nani":["C",4.9,50.8,0.5,2.2,2895],"ash":["C",4.9,51.1,0.2,1.2,882],"angelo":["C",4.9,51,0.2,1.6,1441],"lou":["C",4.7,47.7,0.7,3.8,3924],"janet":["C",4.7,48.4,1.1,2,6222],"spike":["C",4.6,47,2.2,4.8,12914],"willow":["C",4.6,50.6,0.2,0.9,1414],"tara":["C",4.5,46.5,0.6,1.8,3204],"gale":["C",4.5,49.7,0.8,2.7,4628],"eve":["C",4.5,50.4,0.2,0.6,1066],"clancy":["C",4.5,49.8,1.1,2,6199],"sirius":["C",4.5,48.6,0.7,4,3991],"meeple":["C",4.4,51.7,0.3,1.1,1758],"ollie":["C",4.4,51.2,0.1,0.9,294],"gus":["C",4.3,49.9,0.8,2.6,4710],"lily":["C",4.3,49.4,0.7,4.6,4068],"fang":["C",4.2,48.2,1.2,2.9,6852],"gray":["C",4.1,50.1,0.4,1.6,2056],"kenji":["C",4,48.4,0.6,1.8,3509],"sandy":["D",3.9,46.3,1.2,2.1,6797],"cordelius":["D",3.9,49.2,0.5,2.4,2883],"larry":["D",3.9,47.3,0.2,0.8,1313],"mina":["D",3.8,49.5,0.4,1,2255],"crow":["D",3.7,46.7,1.6,5.4,9061],"squeak":["D",3.7,46.3,2.1,8.1,12111],"sam":["D",3.7,51.1,0,0.9,257],"pam":["D",3.6,44.6,1,1.8,5885],"amber":["D",3.6,47.1,0.6,3.5,3358],"stu":["D",3.6,48.1,0.7,2.6,3977],"poco":["D",3.5,47.2,0.6,1.3,3242],"darryl":["D",3.5,46.4,0.5,1.6,2625],"rosa":["D",3.5,44.3,0.3,1.6,1452],"moe":["D",3.5,50.6,0.1,0.5,486],"buzz":["D",3.4,48.1,0.7,3.2,4289],"ziggy":["D",3.4,48.4,0.2,0.9,880],"alli":["D",3.3,47.6,0.3,2.3,1455],"pierce":["D",3.3,48.4,0.7,3.1,4051],"dynamike":["D",3.1,47,1.9,10.1,11060],"draco":["D",3.1,44.5,0.8,1.8,4882],"shelly":["D",3,42.1,1,0,6013],"otis":["D",3,48.2,0.4,1,2136],"gigi":["E",2.9,48.2,0.3,1.8,1531],"wendy":["E",2.9,50.5,0.1,1.1,467],"barley":["E",2.7,45.4,0.4,1.7,2126],"byron":["E",2.5,46,1,3.4,5808],"lola":["E",2.5,46.8,0.1,0.4,661],"shade":["E",2.5,46.7,0.8,7.6,4421],"jae_yong":["E",2.5,47.7,0,0.4,212],"finx":["E",2.3,46.3,0.1,0.5,546],"ruffs":["E",2.2,47.4,0.1,0.6,573],"lumi":["E",2,47.1,0.1,0.6,799],"glowy":["E",2,44.1,0.1,0.6,687],"max":["F",1.9,43.7,0.3,0.8,1640],"kit":["F",1.9,45.4,0.7,3,3996],"bonnie":["F",1.8,43.7,0.1,0.5,561],"cosmo":["F",1.8,45.1,0.1,0.7,762],"kaze":["F",1.7,43,0.3,1.3,1654],"berry":["F",1.3,37.8,0.5,1.8,2654],"meg":["F",1.2,37.4,0.4,1.6,2211],"gene":["F",0.9,42.4,0.2,0.7,1197],"maisie":["F",0.9,43,0.2,0.8,1265],"charlie":["F",0.6,34.6,0.1,0.5,711]}},"mythic":{"n":1532808,"m":255468,"rows":{"mr_p":["S",9.5,58.1,1.7,10.7,26671],"bo":["S",9.2,54.3,3.5,15.8,53341],"chuck":["S",8.5,54.1,0.6,10,9357],"bolt":["S",8.4,55.2,0.2,2.2,3637],"edgar":["S",8,54.3,3.2,59.9,48348],"emz":["S",7.8,52.6,2.6,11.3,39739],"bibi":["S",7.7,53.7,1.5,8,22810],"juju":["S",7.7,55.9,0.3,1.7,4968],"hank":["S",7.6,55.3,0.2,1.9,3334],"surge":["A",7.4,51.9,4.2,16.4,65060],"melodie":["A",7.2,54.6,1.1,6.9,17005],"nita":["A",7.1,53.7,0.6,1.6,8732],"jessie":["A",6.9,51.9,1.1,5.2,17177],"tara":["A",6.9,53.5,0.5,2.1,8172],"el_primo":["A",6.7,52.1,0.6,2,9774],"8bit":["A",6.7,51.8,1.2,6.6,19131],"pearl":["A",6.7,53.4,1,2.1,15100],"rosa":["A",6.5,53.2,0.2,1.7,3514],"mico":["A",6.5,52.8,1,14.7,15292],"thunder_frogs":["B",6.4,51.1,2,52.5,30291],"carl":["B",6.3,52.2,1.2,2.2,18586],"bull":["B",6.1,50.7,1.1,7.5,16184],"eve":["B",6.1,54.3,0.3,null,4609],"brock":["B",6,50.4,4.9,17.6,74416],"lou":["B",6,50.2,1.6,10.2,23946],"nori":["B",5.9,49.8,1.8,16.9,28104],"leon":["B",5.8,49.6,1,2.8,15283],"colette":["B",5.7,48.7,2.2,6.3,33505],"ash":["B",5.7,53.2,0.2,1.2,2477],"rt":["B",5.6,53.2,0.3,1.3,4042],"angelo":["B",5.6,51.8,0.6,3.2,8571],"ollie":["B",5.5,53.8,0.1,null,1291],"rico":["C",5.4,49.5,3.2,15.9,49562],"jacky":["C",5.4,52.4,0.2,1.5,2452],"mandy":["C",5.4,48.9,2.8,16.4,43596],"griff":["C",5.3,49.5,4.3,15.9,65700],"janet":["C",5.3,50.1,1.1,2.3,17468],"chester":["C",5.3,49.5,1.9,4.8,29475],"vince":["C",5.3,50,1.5,9.6,22249],"starr_nova":["C",5.2,50.3,0.8,2.4,12114],"mortis":["C",5.1,49.8,1.9,8.7,29866],"doug":["C",5.1,50.6,0.5,3.7,7807],"larry":["C",5.1,51,0.2,1,3386],"colt":["C",5,48.3,3.1,6.2,47395],"spike":["C",5,48.3,2.1,3.1,32715],"willow":["C",5,51.1,0.3,1.6,5219],"damian":["C",5,50.6,0.1,1.4,2234],"bonnie":["C",4.9,52.7,0.1,0.6,1514],"shelly":["C",4.8,48.6,0.4,0,6803],"tick":["C",4.8,49.1,1.6,20.3,24144],"kenji":["C",4.8,51.6,0.3,1.2,4711],"trunk":["C",4.8,51.5,0.1,0.9,1575],"frank":["C",4.6,48.6,0.3,2.6,4465],"sandy":["C",4.6,49.3,0.6,1.4,9599],"grom":["C",4.6,48.1,0.7,4.7,10690],"sprout":["C",4.5,50,0.6,3.4,8830],"elizabeth":["C",4.3,47.8,2.1,9.2,31512],"darryl":["C",4.3,49.3,0.3,1.1,5149],"bea":["C",4.3,48.6,0.6,2.6,9544],"gale":["C",4.3,48.4,1.2,4.5,18304],"nani":["C",4.3,48.4,0.8,3,12107],"amber":["C",4.3,48.4,0.9,6.5,14142],"clancy":["C",4.3,49.3,1.1,1.9,16313],"gray":["C",4.2,49.2,0.8,2.1,12312],"belle":["C",4.1,48.2,0.7,2,10647],"gus":["C",4.1,48.5,1.4,2.8,21946],"sirius":["C",4.1,47.8,0.5,2.5,7624],"najia":["C",4.1,48.5,0.9,5.2,13814],"pam":["D",3.9,46.9,0.5,1.3,7484],"alli":["D",3.9,48.4,0.4,3.5,6470],"penny":["D",3.8,47.4,1,3.7,14751],"lily":["D",3.8,48,0.6,3.5,9446],"otis":["D",3.7,49.1,0.9,1.5,13042],"barley":["D",3.6,48,0.3,1.4,5199],"mina":["D",3.6,47.9,0.7,1.6,11073],"poco":["D",3.5,48.1,0.3,0.8,4645],"fang":["D",3.5,46.7,0.7,1.7,11209],"stu":["D",3.4,47,0.9,2.3,13430],"squeak":["D",3.4,45.9,1.5,5.2,23330],"gigi":["D",3.4,48.8,0.5,3,7299],"charlie":["D",3.3,47.8,0.1,0.5,1457],"buster":["D",3.2,49.5,0.1,0.7,1755],"cordelius":["D",3.2,46.8,0.5,1.7,8081],"max":["D",3,46.8,0.3,0.9,4435],"lola":["D",3,49.4,0.1,0.5,904],"draco":["D",3,46.2,0.2,1,3404],"sam":["E",2.9,48.9,0,0.7,416],"kaze":["E",2.7,46.5,0.2,1.2,3021],"moe":["E",2.6,46.8,0.2,0.7,2401],"meeple":["E",2.6,45.8,0.5,1.3,7481],"crow":["E",2.5,44.5,0.6,2.1,9169],"gene":["E",2.5,47.2,0.4,1,5482],"glowy":["E",2.5,45.5,0.1,0.6,1848],"cosmo":["E",2.5,47.2,0.1,0.8,1753],"buzz":["E",2.4,45.9,0.4,1.6,6865],"byron":["E",2.3,45.4,1.1,3.1,16481],"maisie":["E",2.3,47.8,0.2,0.7,2763],"dynamike":["E",2.2,45.3,0.9,4,14231],"ziggy":["E",2.1,44.7,0.1,0.8,2158],"pierce":["E",2.1,44.6,0.9,4.4,14165],"meg":["E",2,43.7,0.1,0.9,1648],"berry":["F",1.9,44.9,0.4,1.6,5643],"finx":["F",1.9,45.3,0.1,0.5,1233],"ruffs":["F",1.8,45.3,0.2,0.7,2633],"jae_yong":["F",1.5,44.7,0,0.4,559],"shade":["F",1.3,42.6,0.5,6.3,7590],"kit":["F",1.1,43.1,0.3,1.5,5112],"lumi":["F",0.7,41,0.2,0.8,2572],"wendy":["F",0.1,40.1,0,0.9,720]}},"legendary":{"n":3038244,"m":506374,"rows":{"chuck":["S",9.2,55.8,1.2,11.5,35684],"bolt":["S",8.4,53.4,0.2,1.3,7491],"mr_p":["S",8.3,53.3,1.9,15.6,57972],"hank":["S",8,55.6,0.4,1.3,10980],"bo":["S",7.8,51.3,1.7,5.5,50833],"emz":["S",7.6,52.6,1.8,4.3,54661],"surge":["S",7.6,52.3,5,24,153156],"el_primo":["S",7.5,54,0.7,1.4,22289],"edgar":["A",7.3,52.2,3.1,49.6,94723],"bibi":["A",7,53,0.6,1.4,17337],"melodie":["A",7,52.6,2.5,14.2,77197],"lou":["A",6.9,52,2.9,22.3,88950],"bea":["A",6.8,56.3,0.5,2.5,16249],"juju":["A",6.8,53.1,0.4,1.9,11394],"8bit":["A",6.7,51.8,1.3,6.8,39282],"colette":["A",6.5,51,2.2,6.6,66359],"rosa":["B",6.3,52.6,0.2,1.1,7503],"nita":["B",6.1,52,0.2,0.7,7308],"nori":["B",6.1,50.5,1.7,21.8,51180],"pearl":["B",6,51.1,1.2,2.1,36878],"angelo":["B",5.9,51.2,1.4,6.5,42162],"thunder_frogs":["B",5.9,50.2,1.5,74.4,44387],"colt":["B",5.8,50.7,3.3,5.6,98801],"brock":["B",5.8,49.7,4.5,17.4,138047],"spike":["B",5.8,50.5,2.2,2.7,68261],"ash":["B",5.8,52.6,0.3,1.1,9703],"shelly":["B",5.7,52.3,0.2,0,6752],"janet":["B",5.7,50.8,1.6,2.9,49670],"chester":["B",5.7,50.2,2.8,5.7,83609],"mandy":["B",5.7,49.8,3,17.9,90389],"ollie":["B",5.7,53.2,0.2,null,5371],"vince":["B",5.7,49.7,3.7,43.8,111981],"bull":["B",5.6,50.1,0.6,2.1,17922],"larry":["B",5.6,52.1,0.2,0.9,7414],"rico":["B",5.5,49.8,3.3,16.3,101148],"mortis":["C",5.4,50.3,2.8,6.8,84511],"tara":["C",5.4,50.2,0.3,1,8815],"charlie":["C",5.3,52.9,0.2,0.6,5113],"starr_nova":["C",5.3,50.2,0.9,1.8,28218],"carl":["C",5.2,49.5,1,1.2,29405],"amber":["C",5.2,49.7,2.3,12.8,68709],"willow":["C",5.2,51.4,0.4,2,12733],"trunk":["C",5.2,52.8,0.1,0.7,3275],"sirius":["C",5,50.4,0.5,2,14843],"leon":["C",4.9,48.2,0.4,1,12903],"doug":["C",4.9,50.2,0.4,1.5,12626],"damian":["C",4.9,51.4,0.1,0.7,2225],"gray":["C",4.8,49.6,2,3.5,59805],"elizabeth":["C",4.7,48.4,2.6,5.5,78090],"sprout":["C",4.7,50.5,0.7,3.6,19838],"mico":["C",4.5,47.9,0.6,4.7,16953],"alli":["C",4.5,49.1,1,8.5,29305],"barley":["C",4.4,50.3,0.4,1,10680],"belle":["C",4.4,48.8,0.8,1.3,25273],"jessie":["C",4.3,47,0.2,0.9,6192],"darryl":["C",4.2,49.5,0.2,0.6,6503],"frank":["C",4.2,48.9,0.1,0.6,3061],"griff":["C",4.2,47,2.5,6.1,75749],"eve":["C",4.2,49,0.2,1,7275],"mina":["C",4.2,48.9,1.2,2.1,37835],"najia":["C",4.2,48.1,1.2,7.9,37501],"stu":["C",4.1,48.2,1.4,1.6,43344],"kenji":["C",4.1,49.9,0.2,0.8,7470],"gale":["C",4,47.5,1.1,3.7,33196],"nani":["C",4,47.5,0.9,2.3,26556],"rt":["C",4,48.2,0.3,1.3,9482],"glowy":["C",4,49.3,0.2,0.6,5524],"gus":["D",3.9,47.7,1.5,1.5,46824],"clancy":["D",3.9,49.2,0.6,0.9,17241],"kaze":["D",3.9,48.8,0.5,1.3,13935],"max":["D",3.8,48.3,0.5,1,15925],"moe":["D",3.7,48.6,0.4,0.8,12833],"sandy":["D",3.6,47.5,0.3,0.6,8396],"pam":["D",3.5,46.8,0.2,0.7,6752],"penny":["D",3.5,47.5,0.6,1.3,17106],"draco":["D",3.5,48.4,0.2,0.6,4678],"pierce":["D",3.4,48,1.2,5.2,37370],"squeak":["D",3.3,46.7,0.7,2,22007],"grom":["D",3.1,46.4,0.1,1,3863],"lily":["D",3.1,47,0.3,1.3,9572],"jacky":["D",3,47.3,0,0.7,1359],"meg":["E",2.7,46.8,0.1,0.6,1687],"otis":["E",2.7,46.2,0.8,1.3,24997],"finx":["E",2.7,47.1,0.1,0.5,3195],"ziggy":["E",2.7,47.1,0.1,0.6,3277],"gene":["E",2.6,46.8,0.6,0.9,16721],"buzz":["E",2.6,46.9,0.4,0.8,10700],"fang":["E",2.6,45.6,0.3,0.7,8834],"buster":["E",2.6,47.8,0.1,0.6,3260],"tick":["E",2.5,44.6,0.3,3.5,10155],"lola":["E",2.5,47.8,0.1,0.5,1888],"bonnie":["E",2.4,46.1,0.1,0.6,1970],"gigi":["E",2.4,45.6,0.6,3.5,18160],"poco":["E",2.3,46,0.1,0.6,3512],"meeple":["E",2.2,44.8,0.4,0.9,11575],"jae_yong":["E",2.2,46.4,0.1,0.5,1576],"cosmo":["E",2.1,45.7,0.2,0.9,4662],"byron":["E",2,45,0.8,1.2,23382],"cordelius":["E",2,44.1,0.3,1,9701],"sam":["F",1.9,46.3,0,0.7,819],"crow":["F",1.5,43.9,0.2,0.8,4725],"ruffs":["F",1.5,43.7,0.3,0.6,9384],"maisie":["F",1.3,45.6,0.1,0.6,3279],"dynamike":["F",1.2,44.2,0.3,0.9,7862],"berry":["F",1.2,43.5,0.3,1,8004],"lumi":["F",1.1,43.5,0.3,0.7,7786],"shade":["F",0.9,41.7,0.2,2.1,6803],"kit":["F",0.8,43.9,0.2,0.8,5878],"wendy":["F",0,38.6,0,0.7,540]}},"masters":{"n":1114056,"m":185676,"rows":{"chuck":["S",9.2,54.8,1.4,12.7,15903],"charlie":["S",8.7,61.8,0.4,0.9,4424],"bolt":["S",8.7,52.9,0.5,1.5,5252],"hank":["S",8.4,55.9,0.6,1.3,6947],"bea":["S",8.1,60.5,0.4,1.9,4577],"surge":["A",7.4,51.5,5.5,27.5,61444],"emz":["A",7.2,51.9,1.3,2.1,14945],"mr_p":["A",7,50.4,1.1,9.1,12038],"colette":["A",7,52.3,2.2,6.8,24708],"el_primo":["A",6.9,52.2,0.9,1.5,10142],"lou":["A",6.9,51.6,3.7,27.2,40748],"melodie":["A",6.9,51.8,3.8,20.8,41922],"shelly":["A",6.5,54.7,0.2,0,2526],"edgar":["A",6.5,50.2,2.8,44.3,30685],"rosa":["B",6.4,53.1,0.2,null,2530],"bibi":["B",6.3,52.3,0.2,0.7,2677],"8bit":["B",6.3,50.4,1.3,6.8,14510],"juju":["B",6.3,51.8,0.3,1.4,3847],"nita":["B",6.1,53,0.1,null,1618],"starr_nova":["B",6.1,52.1,1.3,2,14622],"nori":["B",6.1,50.4,1.7,22.6,18913],"chester":["B",5.9,50.2,3.7,5.7,41236],"colt":["B",5.8,50.5,3.1,5.3,34866],"ash":["B",5.8,52.1,0.4,0.8,4593],"janet":["B",5.8,50.7,2.1,3.6,23335],"vince":["B",5.8,49.6,4.1,57.1,46202],"thunder_frogs":["B",5.7,49.8,1.3,76.1,14774],"bull":["B",5.6,51.2,0.3,1.1,3340],"tara":["B",5.6,51.6,0.1,0.6,1607],"belle":["B",5.6,52.1,1,1,10832],"angelo":["B",5.6,49.9,1.9,8.1,21663],"bo":["B",5.5,46.7,0.4,1.2,4452],"sandy":["B",5.5,53.6,0.2,null,2739],"amber":["B",5.5,50.2,3.2,16.8,35557],"rico":["C",5.4,49.3,3.7,13,41358],"mandy":["C",5.4,49,2.7,17.1,29874],"glowy":["C",5.3,52.4,0.3,0.8,2961],"brock":["C",5.2,48,4.1,13.5,45256],"spike":["C",5.2,48.9,1.9,2.4,20804],"mortis":["C",5.2,49.3,3,6.8,33904],"larry":["C",5.2,50.5,0.3,0.8,3213],"leon":["C",5.1,50,0.2,0.7,2443],"carl":["C",5,49.9,0.5,0.7,5658],"bonnie":["C",5,54.2,0,0.6,433],"willow":["C",5,51.1,0.4,1.7,4568],"pearl":["C",5,48.9,0.7,1.3,7801],"clancy":["C",5,52.2,0.6,0.8,6907],"pierce":["C",5,52.4,1.3,5.2,14328],"kaze":["C",4.9,50.4,0.9,1.6,9502],"sirius":["C",4.9,49.7,0.6,2.9,6725],"doug":["C",4.8,49.9,0.4,1.7,4550],"alli":["C",4.8,49.7,1.1,15.8,12463],"jessie":["C",4.7,50.1,0.1,0.7,565],"elizabeth":["C",4.7,48.5,2.4,4.1,26444],"gray":["C",4.7,48.9,2.7,5.9,30374],"sprout":["C",4.6,50.4,0.5,3.6,6064],"draco":["C",4.6,51,0.2,0.6,2256],"mina":["C",4.6,49.5,1.8,2.5,19980],"pam":["C",4.4,49.9,0.2,0.8,1719],"najia":["C",4.4,48.4,1.5,10.1,16703],"damian":["C",4.4,50.4,0.1,0.7,561],"darryl":["C",4.3,50,0.2,0.6,2156],"max":["C",4.3,49.1,0.8,1.2,9075],"ollie":["C",4.3,49.2,0.2,0.7,1990],"frank":["C",4.2,49.3,0.1,0.5,895],"meg":["C",4.2,50.9,0.1,0.6,828],"rt":["C",4.1,48.9,0.3,0.9,3004],"stu":["C",4,47.6,1.9,1.2,21590],"griff":["C",4,47.4,1.3,2,14631],"gus":["C",4,48.1,1.7,1,18551],"barley":["D",3.9,49,0.3,1.1,3792],"gale":["D",3.9,47.7,0.8,2.6,9449],"kenji":["D",3.9,49.5,0.2,0.7,2461],"trunk":["D",3.9,49.5,0.1,0.5,789],"nani":["D",3.8,47.3,0.6,1.4,6221],"moe":["D",3.7,48.1,0.6,0.9,6618],"finx":["D",3.7,49.4,0.2,0.5,1757],"squeak":["D",3.4,48,0.4,1,4186],"lily":["D",3.4,48.1,0.3,0.8,3070],"penny":["D",3.3,47.2,0.4,0.7,4990],"lumi":["D",3.2,49.2,0.4,0.6,4141],"ziggy":["D",3.2,48.2,0.1,0.7,1210],"mico":["E",2.8,44.4,0.2,1.4,1994],"lola":["E",2.7,48.5,0.1,0.5,750],"fang":["E",2.7,46.9,0.2,0.6,1865],"meeple":["E",2.7,47.1,0.2,0.6,2655],"eve":["E",2.6,45.9,0.1,0.7,1204],"byron":["E",2.5,46.8,0.6,0.7,6499],"gene":["E",2.4,46.6,0.5,0.8,5335],"buster":["E",2.4,47.8,0.1,0.5,925],"maisie":["E",2.4,48.6,0.1,0.6,1081],"cordelius":["E",2.4,46.3,0.2,0.8,2036],"cosmo":["E",2.4,46.1,0.2,1.2,2226],"otis":["E",2.3,45.3,0.6,0.8,6951],"jae_yong":["E",2.2,46.3,0.1,0.5,632],"crow":["E",2.1,46.8,0.1,0.7,933],"ruffs":["E",2.1,45.1,0.3,0.6,3522],"gigi":["F",1.9,44.8,0.3,2.3,3749],"berry":["F",1.8,45.5,0.2,0.7,2350],"poco":["F",1.7,45.3,0.1,0.6,603],"shade":["F",1.7,47,0.1,0.8,1347],"buzz":["F",1.4,43.7,0.3,0.6,3256],"tick":["F",0.8,41.6,0.1,0.9,1015],"jacky":["F",0.8,40.9,0,0.7,187],"kit":["F",0.7,43.5,0.2,0.8,1820],"dynamike":["F",0.6,40.1,0.1,0.7,1534],"grom":["F",0.6,40.9,0,0.5,275],"sam":["F",0,39.8,0,0.7,209],"wendy":["F",0,39.1,0,0.6,111]}}},"auditNote":"banPct==adjWr の空欄誤読7件をnull化済。未掲載2体(ruby/rey)は判定保留。"};
-const SOURCE_AUDIT = [{"name":"BrawlZone 7d 4ランク帯（12/30 snapshot・参考専用）","status":"reference","upd":"2026-12-30","win":"12/23–12/30 (7d)","n":"6,263,658戦","note":"旧12/30の4帯スナップショット。現行v4モード評価には使わず、監査・比較参照のみ。"},{"name":"BrawlZone 個別ビルド・Buffie","status":"active","upd":"2026-12-30〜31","win":"最新パッチ後","n":"重点13体＋新2体検証","note":"Buffie実装済8体・未実装5体(elizabeth/thunder_frogs/vince/ruby/rey)とollie/gene強奪未掲載を確認。"},{"name":"YouTube最新プロティア表＋比較","status":"active","upd":"2026-12-09〜29","win":"完成版8本＋比較/年末2本","n":"31本（ソロ2本）","note":"Blom Probit正規化・半減期7日・ル2外れ値カット（Winsorize±20・1人上限18%）。12/29 Gaebe2026年順位(60FiMkLm3UQ)・なる新2体比較(4KyxZ025r_8)を検証反映。"},{"name":"GameWith JP 最強Tier","status":"active","upd":"2026-12-22","win":"レイ・ルビー実装後","n":"全111体","note":"レイ/ルビーとも最強SS(暫定)・バトロイS+(暫定)を確認。参考照合のみで主得点には不使用。"},{"name":"BrawlPlanet 総合Tier","status":"active","upd":"2026-12-30","win":"直近3か月・調整リセットなし","n":"2,000万戦超","note":"Ruby S#1(64.9%, 25.6万戦)・Rey S#3(63.5%)。新キャラの参考照合のみ（主得点には不使用）。"},{"name":"BrawlUp 総合・強奪","status":"active","upd":"2026-12-30","win":"現行ランク+高トロ","n":"強奪約887戦等","note":"Rey S#1(100)・Ruby S#2(100・強奪#1 56.6%)。参考照合のみ。モード差分は不採用。"},{"name":"DraftMeta Builds","status":"active","upd":"2026-12-30","win":"現行メタ","n":"全111体","note":"低採用ギア13体の修正根拠。jae_yong(759戦)/pam(943戦)は少標本注記。"},{"name":"DraftMeta ダイヤ/マスター帯","status":"active","upd":"2026-12-30","win":"11/12–12/30 (調整後)","n":"4,273万 / 228万戦","note":"11/11大規模調整後のみを含むフレッシュ集計。参考照合に使用。"},{"name":"BrawlMetrics Solo","status":"active","upd":"2026-12-30","win":"現行ソロ","n":"2,645,409戦","note":"ソロ全体の参考照合・人気使用バイアス確認に使用（主軸ではない）。"},{"name":"Mobalyst Solo Meta","status":"active","upd":"2026-12-24","win":"12/10–12/24 (14d)","n":"84,000戦","note":"調整後＆12/12レイ/ルビー込の独立ソロ参照。"},{"name":"BrawlSignal Starfruit Supernova","status":"ref","upd":"2026-12-30 21:00 UTC","win":"直近30日・3ローテ","n":"18,113 decisive battles（全体窓）","note":"マップ表はTOP-4率（勝率・1位率ではない）。公式リーダーボード起点＋選択Mainの観測で高トロ寄り。参考専用、順位・主得点に非使用。"},{"name":"BrawlMetrics Heist","status":"ref","upd":"2026-12-31確認","win":"現行強奪","n":"全111体","note":"Ruby #4(59.1%, 6.5万戦)・Rey #38(50.1%, 4.2万戦)・Ollie #110(23.5%, 4,097戦)・Gene #111(19.9%, 4,766戦)の根拠。"},{"name":"BrawlTime Ninja 個別(新2体)","status":"ref","upd":"2026-12-31確認","win":"28d","n":"Rey 1,200万 / Ruby 900万","note":"Rey WR 56.6%・Ruby WR 57.7%（2000+トロ使用率1.1%/1.2%）。暫定裏付け参照。"},{"name":"Power League Prodigy","status":"ref","upd":"2026-12-12","win":"実装日解説","n":"Rey vs Ruby","note":"Rey=S下位(汎用スナイパー)・Ruby=A下位(HZでS)の評価参照。"},{"name":"BrawlPlanet 真実(Truth)","status":"ref","upd":"2026-12-30確認","win":"集計期間非公開","n":"902,405戦","note":"期間非公開のため参考表示のみ・スコア非使用。エドガー等の人気罠照合に活用。"},{"name":"Outputlag Tier","status":"ref","upd":"2026-12-17確認","win":"11/17–12/15","n":"全帯混在","note":"Rey/Rubyはデータ不足でprovisional扱い。全帯混在(Bo S 3位等)のためスコア非使用。"},{"name":"SeeMeta 30d Tier","status":"warn","upd":"2026-12-30","win":"11/30–12/30 (30d)","n":"全帯混在","note":"低中帯混在＆調整前影響注意（Bo S 52.8% / Doug A 50.8%）。スコア非使用・警告参考のみ。"},{"name":"BTN 旧30日マップ別BAN","status":"warn","upd":"旧30日","win":"調整前混在","n":"マップ別参考","note":"スコア計算非使用・参考表示のみ。"},{"name":"DraftMeta lvl=mythic","status":"excluded","upd":"11/4–11/10","win":"11/11大規模調整前","n":"除外","note":"調整前の古いデータのため帯域切替・スコアから完全除外。"},{"name":"DraftMeta lvl=legendary","status":"excluded","upd":"11/4–11/10","win":"11/11大規模調整前","n":"除外","note":"調整前の古いデータのため帯域切替・スコアから完全除外。"},{"name":"brawlzone.app","status":"excluded","upd":"—","win":"DNSエラー","n":"除外","note":"存在しない旧/誤ドメイン（正ドメインは brawlzone.net）。"},{"name":"brawlstars.pick-rate.com","status":"excluded","upd":"—","win":"DNS不可","n":"除外","note":"到達不能のため除外。"},{"name":"brawlify.com/maps/detail/15001087","status":"excluded","upd":"2026-12-31","win":"HTTP 403","n":"取得不可","note":"Bot遮断のため当日取得不可。地形は既存v70.892.1実測を保持。"},{"name":"draftmeta.com/maps/truth","status":"excluded","upd":"2026-12-31","win":"タイムアウト","n":"取得不可","note":"応答タイムアウトのため未収録（BrawlSignal/BrawlPlanetで代替照合）。"},{"name":"BrawlZone Ranked（Season 52）","status":"active","upd":"2026-12-31確認","win":"Season 52（12/17–1/20）","n":"24マップ","note":"全6モード×4マップがBTN Ranked・MAP_DATA(scope=ranked)と完全一致。ガチバトル攻略タブの正ソース。"},{"name":"Mobalyst Starfruit上位150人","status":"ref","upd":"2026-12-31確認","win":"現行ソロローテ","n":"レイ83戦・ボニー54戦等","note":"上位150人のみだが小標本のため分離参考カード表示（メイン総合順位には非混入）。"},{"name":"BTN / BrawlHub Starfruit（全帯混在）","status":"warn","upd":"2026-12-31確認","win":"全トロ帯混在","n":"約150万 / 1,518,069戦","note":"初心者帯・低トロ帯を含むため参考・不安定表記に分離し、メイン評価には一切不使用。"},{"name":"GameWith ガチバトルマップ一覧","status":"excluded","upd":"2026-12-25","win":"シーズン明記なし","n":"除外","note":"対象シーズン（52）の明記がないため攻略プールから除外し注記で区別。"},{"name":"Ash / SnakeThug 旧ソロ専用YT","status":"excluded","upd":"2026-04 / 2024-05","win":"調整前・古い","n":"除外","note":"2026年12月後半の最新ソロ専用YTティア表ではないため鮮度ルールで除外。"},{"name":"外部プレイヤータグAPI（CORS検証）","status":"excluded","upd":"2026-12-31実検証","win":"GitHub Pages同一Origin","n":"取得不可","note":"公式APIはCORS/403、brawlapi/playersは404、brawltrackはCORS/404。brawlapi/brawlersのみ200。よって端末内登録UIで代替。"},{"name":"BrawlZone 7dモード別上位帯（Legendary／Masters-to-Pro）","status":"active","upd":"2026-12-31","win":"各モード直近7日（ページ表示）","n":"overview Leg 2,828,430・M+ 1,097,106戦。mode別12ページ","note":"Leg/M+を別保持。各ページ114〜115行を検証し、BrawlZoneの20戦未満・未評価行とアプリ対象外キャラは除外。個別行の決着戦数を保持。マップ固有の適合する3〜7日上位帯標本は未確認。"},{"name":"BrawlHub GG 4マップ×3上位帯（別表示）","status":"reference","upd":"2027-01-01 12:48〜13:53 JST","win":"直近30日","n":"各マップ×帯の総試合数を表示","note":"4マップ×エリート・レジェンド・マスター。BrawlHub「ベストピック」各5体の勝率・使用率。キャラ別試合数は未確認。採点せず3日後非表示。"},{"name":"BrawlHub GG メタ・対面・ビルド情報","status":"reference","upd":"2027-01-01確認","win":"メタ11/11〜1/1、対面直近30日","n":"各元ページに表示","note":"メタはエリート以上／マスター以上×モード別。期間が長いため参考のみ。キャラ別の対面はチーム戦だが帯不明。アンロック率はビルド勝率ではない。"}];
+const SOURCE_AUDIT = [{"name":"BrawlZone 7d 4ランク帯（12/30 snapshot・参考専用）","status":"reference","upd":"2026-12-30","win":"12/23–12/30 (7d)","n":"6,263,658戦","note":"旧12/30の4帯スナップショット。現行v4モード評価には使わず、監査・比較参照のみ。"},{"name":"BrawlZone 個別ビルド・Buffie","status":"active","upd":"2026-12-30〜31","win":"最新パッチ後","n":"重点13体＋新2体検証","note":"Buffie実装済8体・未実装5体(elizabeth/thunder_frogs/vince/ruby/rey)とollie/gene強奪未掲載を確認。"},{"name":"YouTube最新プロティア表＋比較","status":"active","upd":"2026-12-09〜29","win":"完成版8本＋比較/年末2本","n":"31本（ソロ2本）","note":"Blom Probit正規化・半減期7日・ル2外れ値カット（Winsorize±20・1人上限18%）。12/29 Gaebe2026年順位(60FiMkLm3UQ)・なる新2体比較(4KyxZ025r_8)を検証反映。"},{"name":"GameWith JP 最強Tier","status":"active","upd":"2026-12-22","win":"レイ・ルビー実装後","n":"全111体","note":"レイ/ルビーとも最強SS(暫定)・バトロイS+(暫定)を確認。参考照合のみで主得点には不使用。"},{"name":"BrawlPlanet 総合Tier","status":"active","upd":"2026-12-30","win":"直近3か月・調整リセットなし","n":"2,000万戦超","note":"Ruby S#1(64.9%, 25.6万戦)・Rey S#3(63.5%)。新キャラの参考照合のみ（主得点には不使用）。"},{"name":"BrawlUp 総合・強奪","status":"active","upd":"2026-12-30","win":"現行ランク+高トロ","n":"強奪約887戦等","note":"Rey S#1(100)・Ruby S#2(100・強奪#1 56.6%)。参考照合のみ。モード差分は不採用。"},{"name":"DraftMeta Builds","status":"active","upd":"2026-12-30","win":"現行メタ","n":"全111体","note":"低採用ギア13体の修正根拠。jae_yong(759戦)/pam(943戦)は少標本注記。"},{"name":"DraftMeta ダイヤ/マスター帯","status":"active","upd":"2026-12-30","win":"11/12–12/30 (調整後)","n":"4,273万 / 228万戦","note":"11/11大規模調整後のみを含むフレッシュ集計。参考照合に使用。"},{"name":"BrawlMetrics Solo","status":"active","upd":"2026-12-30","win":"現行ソロ","n":"2,645,409戦","note":"ソロ全体の参考照合・人気使用バイアス確認に使用（主軸ではない）。"},{"name":"Mobalyst Solo Meta","status":"active","upd":"2026-12-24","win":"12/10–12/24 (14d)","n":"84,000戦","note":"調整後＆12/12レイ/ルビー込の独立ソロ参照。"},{"name":"BrawlSignal Starfruit Supernova","status":"ref","upd":"2026-12-30 21:00 UTC","win":"直近30日・3ローテ","n":"18,113 decisive battles（全体窓）","note":"マップ表はTOP-4率（勝率・1位率ではない）。公式リーダーボード起点＋選択Mainの観測で高トロ寄り。参考専用、順位・主得点に非使用。"},{"name":"BrawlMetrics Heist","status":"ref","upd":"2026-12-31確認","win":"現行強奪","n":"全111体","note":"Ruby #4(59.1%, 6.5万戦)・Rey #38(50.1%, 4.2万戦)・Ollie #110(23.5%, 4,097戦)・Gene #111(19.9%, 4,766戦)の根拠。"},{"name":"BrawlTime Ninja 個別(新2体)","status":"ref","upd":"2026-12-31確認","win":"28d","n":"Rey 1,200万 / Ruby 900万","note":"Rey WR 56.6%・Ruby WR 57.7%（2000+トロ使用率1.1%/1.2%）。暫定裏付け参照。"},{"name":"Power League Prodigy","status":"ref","upd":"2026-12-12","win":"実装日解説","n":"Rey vs Ruby","note":"Rey=S下位(汎用スナイパー)・Ruby=A下位(HZでS)の評価参照。"},{"name":"BrawlPlanet 真実(Truth)","status":"ref","upd":"2026-12-30確認","win":"集計期間非公開","n":"902,405戦","note":"期間非公開のため参考表示のみ・スコア非使用。エドガー等の人気罠照合に活用。"},{"name":"Outputlag Tier","status":"ref","upd":"2026-12-17確認","win":"11/17–12/15","n":"全帯混在","note":"Rey/Rubyはデータ不足でprovisional扱い。全帯混在(Bo S 3位等)のためスコア非使用。"},{"name":"SeeMeta 30d Tier","status":"warn","upd":"2026-12-30","win":"11/30–12/30 (30d)","n":"全帯混在","note":"低中帯混在＆調整前影響注意（Bo S 52.8% / Doug A 50.8%）。スコア非使用・警告参考のみ。"},{"name":"BTN 旧30日マップ別BAN","status":"warn","upd":"旧30日","win":"調整前混在","n":"マップ別参考","note":"スコア計算非使用・参考表示のみ。"},{"name":"DraftMeta lvl=mythic","status":"excluded","upd":"11/4–11/10","win":"11/11大規模調整前","n":"除外","note":"調整前の古いデータのため帯域切替・スコアから完全除外。"},{"name":"DraftMeta lvl=legendary","status":"excluded","upd":"11/4–11/10","win":"11/11大規模調整前","n":"除外","note":"調整前の古いデータのため帯域切替・スコアから完全除外。"},{"name":"brawlzone.app","status":"excluded","upd":"—","win":"DNSエラー","n":"除外","note":"存在しない旧/誤ドメイン（正ドメインは brawlzone.net）。"},{"name":"brawlstars.pick-rate.com","status":"excluded","upd":"—","win":"DNS不可","n":"除外","note":"到達不能のため除外。"},{"name":"brawlify.com/maps/detail/15001087","status":"excluded","upd":"2026-12-31","win":"HTTP 403","n":"取得不可","note":"Bot遮断のため当日取得不可。地形は既存v70.892.1実測を保持。"},{"name":"draftmeta.com/maps/truth","status":"excluded","upd":"2026-12-31","win":"タイムアウト","n":"取得不可","note":"応答タイムアウトのため未収録（BrawlSignal/BrawlPlanetで代替照合）。"},{"name":"BrawlZone Ranked（Season 52）","status":"active","upd":"2026-12-31確認","win":"Season 52（12/17–1/20）","n":"24マップ","note":"全6モード×4マップがBTN Ranked・MAP_DATA(scope=ranked)と完全一致。ガチバトル攻略タブの正ソース。"},{"name":"Mobalyst Starfruit上位150人","status":"ref","upd":"2026-12-31確認","win":"現行ソロローテ","n":"レイ83戦・ボニー54戦等","note":"上位150人のみだが小標本のため分離参考カード表示（メイン総合順位には非混入）。"},{"name":"BTN / BrawlHub Starfruit（全帯混在）","status":"warn","upd":"2026-12-31確認","win":"全トロ帯混在","n":"約150万 / 1,518,069戦","note":"初心者帯・低トロ帯を含むため参考・不安定表記に分離し、メイン評価には一切不使用。"},{"name":"GameWith ガチバトルマップ一覧","status":"excluded","upd":"2026-12-25","win":"シーズン明記なし","n":"除外","note":"対象シーズン（52）の明記がないため攻略プールから除外し注記で区別。"},{"name":"Ash / SnakeThug 旧ソロ専用YT","status":"excluded","upd":"2026-04 / 2024-05","win":"調整前・古い","n":"除外","note":"2026年12月後半の最新ソロ専用YTティア表ではないため鮮度ルールで除外。"},{"name":"外部プレイヤータグAPI（CORS検証）","status":"excluded","upd":"2026-12-31実検証","win":"GitHub Pages同一Origin","n":"取得不可","note":"公式APIはCORS/403、brawlapi/playersは404、brawltrackはCORS/404。brawlapi/brawlersのみ200。よって端末内登録UIで代替。"},{"name":"BrawlZone 7dモード別上位帯（Legendary／Masters-to-Pro）","status":"active","upd":"2026-12-31","win":"各モード直近7日（ページ表示）","n":"overview Leg 2,828,430・M+ 1,097,106戦。mode別12ページ","note":"Leg/M+を別保持。各ページ114〜115行を検証し、BrawlZoneの20戦未満・未評価行とアプリ対象外キャラは除外。個別行の決着戦数を保持。マップ固有の適合する3〜7日上位帯標本は未確認。"},{"name":"BrawlHub GG 4マップ×3上位帯（別表示）","status":"reference","upd":"2027-01-01 12:48〜13:53 JST","win":"直近30日","n":"各マップ×帯の総試合数を表示","note":"4マップ×エリート・レジェンド・マスター。BrawlHub「ベストピック」各5体の勝率・使用率。キャラ別試合数は未確認。採点せず3日後非表示。"},{"name":"BrawlHub GG メタ・対面・ビルド情報","status":"reference","upd":"メタ表示更新 2027-01-01 14:30 JST","win":"メタ 2026-11-11〜2027-01-01、対面直近30日","n":"メタ全モード・エリート以上 約22,249,570戦（ページ全体、キャラ別母数ではない）","note":"メタはエリート以上／マスター以上×モード別を選択可。長期集計のため参考のみ。キャラ別対面はチーム戦だが帯不明。アンロック率はビルド勝率ではない。"}];
 SOURCE_AUDIT.push(
   { name: "DraftMeta Ranked map references (Dry Season / Shooting Star)", status: "reference", upd: "2026-12-31", win: "Masters+ Ranked・2026-12-21以降", n: "Belle 1,003 / Bea 350 (マップ別)", note: "調整勝率/勝率の参考表示のみ。サイト順位・BAN・対面・先後候補の採点には不使用。" },
   { name: "Brawl Lab Ranked map reference (New Horizons)", status: "reference", upd: "2026-12-30 00:51 JST", win: "Elite+ Ranked・直近60日（30日重視）", n: "Piper 1,097件 (マップ別)", note: "サイト内名エリザベスにPiper表記を照合。エリート以上の集計件数。60日窓は調整前を含む可能性があるため参考のみ。"
   }
 );
 const NEW_PROVISIONAL_EVIDENCE = {"rey": {"extRef": 66, "date": "2026-12-31", "reason": "ランク戦集計待ちのため暫定算定（確度△・12%保守縮小）。プロYT完成版7本＋してたんぽ推し＋Gaebe2026年1位(60FiMkLm3UQ)＋GameWith最強SS(暫定,12/22)＋BrawlPlanet S#3(63.5%,12/30)＋BrawlUp S#1(100,12/30)＋BZチーム155万戦＋BTN 28d 1,200万ピック(56.6%)。", "sources": ["プロYT7人+1推し", "GW最強SS(暫定,12/22)", "BrawlPlanet S#3(12/30)", "BrawlUp S#1(12/30)", "BZチーム155万戦", "BTN 1,200万ピック", "Gaebe 2026年#1(12/29)"], "modeDeltas": {"bounty": 3.5, "hot_zone": 2.5, "knockout": 2.0, "gem_grab": 1.0, "brawl_ball": 1.0, "heist": -3.5}, "modeNotes": {"bounty": "BZチーム賞金63.8%(1.7万戦)・PLP S・開けたマップ適性", "hot_zone": "BrawlPlanet #2(67.8%)・BZチーム63.3%", "knockout": "BrawlPlanet #3(64.6%)・BZチーム62.7%(8.7万戦)", "gem_grab": "BrawlPlanet #3(62.3%)・BrawlUp #3(87)", "brawl_ball": "BrawlUp #1(100)・BZチーム61.8%(9.5万戦)", "heist": "BrawlMetrics Heist #38 B(50.1%,4.2万戦)・BrawlUp #7(69)"}}, "ruby": {"extRef": 67, "date": "2026-12-31", "reason": "ランク戦集計待ちのため暫定算定（確度△・12%保守縮小）。プロYT完成版7本＋なる比較『総合推し・強奪壊れ』(4KyxZ025r_8)＋Gaebe2026年5位(60FiMkLm3UQ)＋GameWith最強SS(暫定,12/22)＋BrawlPlanet S#1(64.9%,12/30)＋BrawlUp S#2(100,12/30)＋BZチーム120万戦＋BTN 28d 900万ピック(57.7%)。", "sources": ["プロYT7人", "GW最強SS(暫定,12/22)", "BrawlPlanet S#1(12/30)", "BrawlUp S#2(12/30)", "BrawlMetrics Heist #4", "BZチーム120万戦", "BTN 900万ピック", "なる比較動画"], "modeDeltas": {"heist": 5.5, "hot_zone": 2.5, "knockout": 1.5, "brawl_ball": 1.0, "gem_grab": 0.5, "bounty": -1.5}, "modeNotes": {"heist": "BrawlUp #1(100,56.6%)・BrawlMetrics #4 S(59.1%,6.6万戦)・BZチーム66.5%・なる動画『強奪壊れ』", "hot_zone": "BrawlPlanet #3(67.6%)・BZチーム64.2%・PLP S", "knockout": "BrawlPlanet #4(64.6%)・BZチーム63.0%(3.6万戦)", "brawl_ball": "BrawlPlanet #4(62.7%)・BZチーム62.8%(8.4万戦)", "gem_grab": "BrawlPlanet #2(63.2%)・BZチーム62.2%", "bounty": "BZチーム内最下位モード62.0%(7,196戦)・射程差"}}};
-const MODE_HOLD_NOTES = {"heist:ollie": "ランク戦HeistのBrawlZone 7日窓ではレジェンド帯に判定20戦のみ（表示下限同水準）、マスター〜プロ帯では未掲載。標本が少ないためBrawlMetrics Heist 110位/111体（勝率23.5%・使用0.16%・4,097戦、全帯参考・主得点非使用）も参考欄に分離。", "heist:gene": "ランク戦Heistで採用極少・BrawlZone未掲載（トロ197戦のみ）。参考: BrawlMetrics Heist 111位/111体（勝率19.9%・使用0.19%・4,766戦）のため強奪は実測不足のまま保留（非推奨参考）。"};
+const MODE_HOLD_NOTES = {"heist:ollie": "ランク戦HeistのBrawlZone 7日窓ではレジェンド帯に判定20戦のみ（表示下限同水準）、マスター〜プロ帯では未掲載。標本が少ないためBrawlMetrics Heist 110位/111体（勝率23.5%・使用0.16%・4,097戦、全帯参考・主得点非使用）も参考欄に分離。", "heist:gene": "ランク戦Heistで採用極少・BrawlZone未掲載（トロ197戦のみ）。参考: BrawlMetrics Heist 111位/111体（勝率19.9%・使用0.19%・4,766戦、全帯参考・主得点非使用）。強奪の上位帯実測が不足するため総合土台による未校正推定。"};
 const RANK_TIER_DEFS = {
   pro: { label: "上位帯（総合・プロ）", short: "上位帯プロ", desc: "検証済みプロYouTube・大会・上位帯アンカーによる総合モデル。GameWithは主得点に不使用。" },
   masters: { label: "マスター〜プロ（BZ 7d）", short: "マスター〜プロ", desc: "BrawlZone 7日窓（12/23–12/30・1,114,056戦・109/111体）。DraftMeta masters（11/12–12/30調整後）とも整合確認済。" },
@@ -3316,7 +3316,12 @@ function biasV2MiniHtml(k, isSolo) {
 function confOf(k, scope) {
   const unknown = (reason) => ({ lvl: "—", cls: "", score: null, shrink: 0, battles: null, sources: null, spread: null, reason: reason });
   if (scope === "solo") { const m = soloEstimateModel().byK[k]; return m ? m.confidence : unknown("ソロモデル行がありません。"); }
-  if (scope === "mode" || scope === "map" || (typeof scope === "string" && scope.indexOf("mode:") === 0)) return unknown("このモード／マップ専用の確度は未算定です。総合確度を転用していません。");
+  if (typeof scope === "string" && scope.indexOf("mode:") === 0) {
+    const mode=scope.slice(5), item=v4ModeIndex(mode)[k];
+    if (item && item.modelFallback) return {lvl:"△",cls:"c-lo",score:null,modelOnly:true,reason:"モード実測未取得。総合土台による未校正のモデル推定。"};
+    return unknown("このモード専用の確度は未算定です。総合確度を転用していません。");
+  }
+  if (scope === "mode" || scope === "map") return unknown("このモード／マップ専用の確度は未算定です。総合確度を転用していません。");
   const e = rosterByK()[k];
   const m = (BZ_RANKS_7D && BZ_RANKS_7D.ranks && BZ_RANKS_7D.ranks.masters && BZ_RANKS_7D.ranks.masters.rows) ? BZ_RANKS_7D.ranks.masters.rows[k] : null;
   const n = m ? m[5] : null;
@@ -4168,7 +4173,7 @@ function computeBand(e, bandId, modeId) {
         w: it.bzM ? it.bzM.w : (it.hqM ? it.hqM.rawW : null),
         wAdj: it.bzM ? it.bzM.w : (it.hqM ? it.hqM.adjW : null),
         jumpFlag: it.jumpFlag, jumpReason: it.jumpReason, v4Mode: true,
-        provisional: !!it.provisional, provReason: it.provReason || null, holdNote: it.holdNote || null,
+        provisional: !!it.provisional, modelFallback: !!it.modelFallback, provReason: it.provReason || null, holdNote: it.holdNote || null,
         isSpecialist: !!it.isSpecialist, ovRank: it.ovRank, jumpRank: it.jump
       };
     }
@@ -4348,7 +4353,7 @@ function rankBandModelState() {
   const captureDate = new Date(RANK_MODEL_CAPTURE+9*60*60*1000).toISOString().slice(0,10);
   return patch && patch.date >= captureDate ? "post-patch-expired" : "active";
 }
-function rankBandAdjustment(mode, key, band) {
+function rankBandObservedAdjustment(mode, key, band) {
   if (band !== "legendary" && band !== "mythic") return {delta:0,status:"baseline"};
   const state=rankBandModelState();
   if (state !== "active") return {delta:0,status:state};
@@ -4363,6 +4368,19 @@ function rankBandAdjustment(mode, key, band) {
   const delta=Math.max(-4,Math.min(4,8*diff*sampleWeight*ageWeight*patchWeight));
   return {delta:delta,status:"mode-derived",baseN:baseN,selectedN:selectedN,basePageN:pair.baseline.n,selectedPageN:pair.selected.n,commonN:pair.keys.length,percentileDifference:diff,sampleWeight:sampleWeight,ageWeight:ageWeight};
 }
+// 欠測キャラは同じモード・同じ役割で射程が近い共通掲載キャラの差分平均を縮小。
+// 直接測定ではない、未校正の事前推定。存在しないキーや有効期間外に適用しない。
+function rankBandAdjustment(mode, key, band) {
+  const direct=rankBandObservedAdjustment(mode,key,band);
+  if (direct.status !== "unobserved") return direct;
+  const role=ROLE_DATA[key], pair=rankModePair(mode,band);
+  if (!role || !pair) return direct;
+  const peers=pair.keys.filter(k => k !== key && ROLE_DATA[k] && ROLE_DATA[k][0] === role[0] && Math.abs(ROLE_DATA[k][1]-role[1]) <= 1)
+    .map(k => rankBandObservedAdjustment(mode,k,band)).filter(x=>x.status === "mode-derived");
+  if (peers.length < 3) return {delta:0,status:"neutral-model",confidence:"△",peers:peers.length};
+  const mean=peers.reduce((a,x)=>a+x.delta,0)/peers.length;
+  return {delta:Math.max(-1,Math.min(1,mean*0.5*peers.length/(peers.length+8))),status:"peer-model",confidence:"△",peers:peers.length};
+}
 function rankBandChangeSummary(mode, mapKey) {
   const saved=currentRankTier;
   if (saved!=="legendary" && saved!=="mythic") return "";
@@ -4373,7 +4391,11 @@ function rankBandChangeSummary(mode, mapKey) {
   const moved=selected.reduce((n,r,i)=>n+(before[r.e.k]!==i?1:0),0);
   const top=new Set(base.slice(0,8).map(r=>r.e.k));
   const entering=selected.slice(0,8).filter(r=>!top.has(r.e.k)).length;
-  return "上位帯土台との比較：順位変動 "+moved+"体／TOP8入替 "+entering+"体。";
+  const topOrderChanged=selected.slice(0,8).filter((r,i)=>!base[i] || base[i].e.k!==r.e.k).length;
+  const scoreOf = r => mapKey ? r.ms && r.ms.score : r.s && r.s.total;
+  const scores={}; base.forEach(r=>{scores[r.e.k]=scoreOf(r);});
+  const scored=selected.reduce((n,r)=>n+(Number.isFinite(scoreOf(r)) && scoreOf(r)!==scores[r.e.k]?1:0),0);
+  return "上位帯土台との比較：表示点の変化 "+scored+"体／順位変動 "+moved+"体／TOP8入替 "+entering+"体・並び変化 "+topOrderChanged+"枠。";
 }
 
 function computeScore(e, bandId, modeId) {
@@ -6074,10 +6096,16 @@ const BRAWLHUB_BRAWLER_SLUGS = {"thunder_frogs":"thunder-frogs","ruby":"ruby","r
 function brawlhubBrawlerLink(k) {
   const slug = BRAWLHUB_BRAWLER_SLUGS[k];
   if (!slug) return '';
-  return '<a href="https://brawlhub.gg/ja/brawlers/' + esc(slug) + '/" target="_blank" rel="noopener noreferrer">' + esc(jpOf(k)) + 'のBrawlHub詳細 ↗</a>';
+  return '<a href="https://brawlhub.gg/ja/brawlers/' + esc(slug) + '/" target="_blank" rel="noopener noreferrer">' + esc(jpOf(k)) + 'のBrawlHub能力・統計詳細 ↗</a>';
 }
 // Direction is the named character's own win rate; no rank filter is verified.
-const BRAWLHUB_MATCHUPS_20270101 = {shelly:[['mortis',57,636488],['vince',37,146539]],nori:[['doug',42,107206],['barley',63,82296]]};
+const BRAWLHUB_MATCHUPS_20270101 = {shelly:[['mortis',57,636488],['vince',37,146539]],nori:[['doug',42,107206],['barley',63,82296]],kit:[['shade',53,52436],['wendy',52,11984],['dynamike',51,123523],['barley',51,34975],['ziggy',49,20464],['doug',35,51987],['pearl',37,45216],['jacky',37,21251],['vince',37,100919],['ash',37,23104]],surge:[['shade',60,215886],['wendy',59,24632],['kit',59,186870],['dynamike',57,560533],['crow',57,297763],['chuck',44,190540],['thunder_frogs',45,738788],['ash',45,172227],['mr_p',45,356964],['hank',45,160630]]};
+const BRAWLHUB_MATCHUP_SOURCES_20270101 = {
+  kit: { checked: '2027-01-01T14:51:00+09:00', updated: '2027-01-01T05:24:00Z', updateVerified: true, checkLabel: '1/1 14:51 JST' },
+  surge: { checked: '2027-01-01T14:57:00+09:00', updated: '2027-01-01T05:24:00Z', updateVerified: true, checkLabel: '1/1 14:57 JST' },
+  shelly: { checked: '2027-01-01', updated: null, updateVerified: false },
+  nori: { checked: '2027-01-01', updated: null, updateVerified: false }
+};
 function brawlhubCharacterReferenceHtml(k, opponent, now) {
   const link = brawlhubBrawlerLink(k); if (!link) return '';
   const t = now == null ? Date.now() : Number(now);
@@ -6085,8 +6113,12 @@ function brawlhubCharacterReferenceHtml(k, opponent, now) {
   const start = Date.parse('2027-01-01T00:00:00+09:00');
   const patch = typeof ROSTER !== 'undefined' && ROSTER.some(e => e.patchDate && e.patchDate >= '2027-01-01');
   const rows = (!Number.isFinite(t) || t < start || t > start + 3*86400000 || patch) ? [] : (BRAWLHUB_MATCHUPS_20270101[k] || []).filter(x => !opponent || x[0] === opponent);
-  const values = rows.length ? '<div>' + rows.map(x => esc(jpOf(k)) + '視点 vs ' + esc(jpOf(x[0])) + '：勝率 ' + x[1] + '%（' + x[2].toLocaleString('ja-JP') + '対戦）').join('／') + '</div><div>1/1確認・3日で非表示（同日以降の調整でも停止）。</div>' : '';
-  return '<div class="cs-note" data-brawlhub-character="reference"><b>外部参考：</b>' + link + '<div>対面はチーム戦・直近30日・ランク帯不明。全帯混在の可能性があり主採点・候補選定には不使用。解放率・所持率はビルド勝率ではありません。</div>' + values + '</div>';
+  const src = BRAWLHUB_MATCHUP_SOURCES_20270101[k];
+  const sourceTime = src && src.updateVerified
+    ? '出典の統計概要の更新表示：2027/1/1 14:24 JST（05:24 UTC）。対面欄個別の更新時刻は未確認。ページ確認：' + src.checkLabel + '。'
+    : src ? 'ページ確認：2027/1/1。出典ページの更新時刻は未確認。' : 'このキャラの対面スナップショットは未収録。詳細は出典を参照。';
+  const values = rows.length ? '<div data-brawlhub-matchup-values="true">' + rows.map(x => esc(jpOf(k)) + '視点 vs ' + esc(jpOf(x[0])) + '：勝率 ' + x[1] + '%（' + x[2].toLocaleString('ja-JP') + '対戦）').join('／') + '</div><div>1/1確認スナップショット・3日で非表示（同日以降のバランス調整でも停止）。</div>' : '';
+  return '<div class="cs-note" data-brawlhub-character="reference"><b>外部参考：</b>' + link + '<div>対面はチーム戦・直近30日。勝率は表示キャラ本人視点、括弧内はその対戦数。ランク帯は不明（全帯混在の可能性）。主採点・カウンター候補選定には不使用。解放率・所持率はビルド勝率ではありません。</div><div>' + sourceTime + '</div>' + values + '</div>';
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c])); }
 
@@ -6134,7 +6166,7 @@ function renderRankTierView(overallRank) {
     rtBar.classList.toggle("is-locked", false);
     if (rtBar.querySelectorAll) rtBar.querySelectorAll("[data-rt]").forEach(btn => {
       const active = btn.dataset.rt === currentRankTier;
-      btn.classList.toggle("active", active); btn.disabled = false; btn.setAttribute("aria-disabled", "false");
+      btn.classList.toggle("active", active); btn.disabled = false; btn.setAttribute("aria-disabled", "false"); btn.setAttribute("aria-pressed", String(active));
     });
   }
   if (isSubView) {
@@ -6181,12 +6213,16 @@ function renderRankTierView(overallRank) {
       }
       const diaNote = currentRankTier === "diamond" ? "【参考・不安定／メイン評価に非使用】 " : "";
       const activeBand = currentRankTier === "legendary" || currentRankTier === "mythic";
-      const livePair = activeBand ? rankModePair(modeKey,currentRankTier) : null;
+      const mapBasis = currentMap !== "all" ? rankMapBandBasis(currentMap) : null;
+      const modelMode = mapBasis && mapBasis.mode ? mapBasis.mode : modeKey;
+      const livePair = activeBand ? rankModePair(modelMode,currentRankTier) : null;
       const fresh = rankBandModelState() === "active";
-      const pairText = currentMap !== "all" && MAP_MODEL_ESTIMATE_CONFIG[currentMap] ? "対象マップの帯別補正なし。" : livePair && fresh ? "BrawlZone 1/1取得・直近7日、" + esc(def.short) + "×モード " + fmtNum(livePair.selected.n) + "戦／マスター〜プロ×同モード " + fmtNum(livePair.baseline.n) + "戦、共通掲載 " + livePair.keys.length + "体。" : "対象の帯補正なし（上位帯土台、未掲載、鮮度期限外、または大規模調整により除外）。";
-      const estimate = currentMap !== "all" && MAP_MODEL_ESTIMATE_CONFIG[currentMap] ? "このマップのモデル推定には帯別補正を適用しません" : currentMap !== "all" ? "モードの帯差を半分に縮小したマップ推定（マップ×帯の実測ではない）" : "帯内順位・決着試合数に基づく推定補正（勝率差ではない）";
+      const mapSupportsRank = currentMap === "all" || !!mapBasis;
+      const proxyNote = mapBasis && mapBasis.kind === "proxy-mode" ? "代理ブロストの帯差を1/4へ縮小した未校正の推定△。対象モード・マップの実測ではありません。" : mapBasis && mapBasis.kind === "pooled-mode" ? "6モード帯差の平均を1/4へ縮小した未校正の推定△。対象モード・マップの実測ではありません。" : "";
+      const pairText = proxyNote + (livePair && fresh ? "BrawlZone 1/1取得・直近7日、" + esc(def.short) + "×参照モード " + fmtNum(livePair.selected.n) + "戦／マスター〜プロ×同モード " + fmtNum(livePair.baseline.n) + "戦、共通掲載 " + livePair.keys.length + "体。未掲載キャラは同モードの近い役割・射程の差分を縮小した推定△。" : "帯実測は対象外・未取得・期限切れ等。推定が使える場合のみ適用。");
+      const estimate = !mapSupportsRank ? "このマップのモデル推定には帯別補正を適用しません" : currentMap !== "all" ? (mapBasis.kind === "same-mode" ? "モードの帯差を半分に縮小したマップ推定（マップ×帯の実測ではない）" : "別モード由来の帯差を縮小したマップ推定△（対象マップの実測ではない）") : "帯内順位・決着試合数に基づく推定補正（勝率差ではない）";
       noteEl.innerHTML = "⚠ " + diaNote + "<b>選択帯：「" + esc(def.label) + "」</b>｜「" + scope + "」：" + estimate + "。" + pairText + " " + rankBandChangeSummary(modeKey,currentMap !== "all" ? currentMap : null) + "<br>" + rankRef
-        + '<details class="rt-desc-fold"><summary>帯補正の根拠と限界</summary><div>マスター〜プロを基準とし、両帯に共通掲載されたキャラのみ帯内順位パーセンタイル（表示スコア同点は平均順位）の差を使用。勝敗決定戦数 n/(n+500) の小さい方、取得後の半減期3日、バランス調整窓の係数で縮小し、モードは最大±4点。マップはその半分で最大±2点、地形を含むマップ全体モデルに加える推定です。0〜10指標を帯間で直接引き算せず、推定値を勝率・試合数として表示しません。独立精度検証は未実施。帯補正の期限は2027-01-08 10:30 JST（この時刻を過ぎるとゼロ）。観測日以降の大規模調整が確認された場合も直ちに除外します。未掲載キャラは差分0。マスター〜プロとプロは分離実測がないため共通土台。ダイヤ以下は参考・不安定、採点には不使用。BrawlPickはRankedと通常3v3混在のため採点外（<a href="https://www.brawlpick.app/how-brawlpick-works" target="_blank" rel="noopener noreferrer">集計方法</a>）。</div></details>';
+        + '<details class="rt-desc-fold"><summary>帯補正の根拠と限界</summary><div>マスター〜プロを基準とし、両帯に共通掲載されたキャラのみ帯内順位パーセンタイル（表示スコア同点は平均順位）の差を使用。勝敗決定戦数 n/(n+500) の小さい方、取得後の半減期3日、バランス調整窓の係数で縮小し、モードは最大±4点。マップはその半分で最大±2点、地形を含むマップ全体モデルに加える推定です。0〜10指標を帯間で直接引き算せず、推定値を勝率・試合数として表示しません。独立精度検証は未実施。帯補正の期限は2027-01-08 10:30 JST（この時刻を過ぎるとゼロ）。観測日以降の大規模調整が確認された場合も直ちに除外します。未掲載キャラは同モードの同役割・近い射程の共通掲載3体以上の補正平均を半分以下に縮小し最大±1点とするモデル推定△（3体未満なら中立0）。代理モードマップは差分を1/4、アリーナは6モード平均を1/4に縮小し、いずれも対象モード・マップの実測ではない。マスター〜プロとプロは分離実測がないため共通土台。ダイヤ以下は参考・不安定、採点には不使用。BrawlPickはRankedと通常3v3混在のため採点外（<a href="https://www.brawlpick.app/how-brawlpick-works" target="_blank" rel="noopener noreferrer">集計方法</a>）。</div></details>';
     }
     return false;
   }
@@ -6264,7 +6300,7 @@ function renderMetaTiers(list) {
     if (!r.s.holdRanked) { const pr = scopeDelta(dScope, r.e.k); if (pr.d) tp.push("前回比(" + PREV_SNAPSHOT.label + "版): " + (pr.d.rank > 0 ? "↑" + pr.d.rank + "位" : (pr.d.rank < 0 ? "↓" + Math.abs(pr.d.rank) + "位" : "順位変動なし")) + "・" + dltSign(pr.d.score) + "点（前回 " + pr.d.pr + "位・" + pr.d.ps + "点 → 今回 " + pr.cur[0] + "位・" + pr.cur[1] + "点）"); }
     const mt = tp.length ? ` title="${esc(tp.join(" / "))}"` : "";
     const arrow = r.s.holdRanked ? "" : dltArrowHtml(dScope, r.e.k, rankMap[r.e.k], r.s.total);
-    const pMark = r.s.provisional ? `<span class="jmark prov" title="${esc(r.s.provReason || "ランク戦集計待ちの暫定評価")}">暫</span>` : "";
+    const pMark = r.s.provisional ? `<span class="jmark prov" title="${esc(r.s.provReason || "ランク戦集計待ちの暫定評価")}">${r.s.modelFallback ? "推定△" : "暫"}</span>` : "";
     const jMark = (isModeView && r.s.jumpFlag) ? (r.s.jumpFlag === "verified_specialist" ? `<span class="jmark spec" title="${esc(r.s.jumpReason)}">特</span>` : (r.s.jumpFlag === "verified_fit" ? `<span class="jmark fit" title="${esc(r.s.jumpReason)}">検</span>` : `<span class="jmark damp" title="${esc(r.s.jumpReason)}">抑</span>`)) : "";
     return `<span class="tchip" data-bk="${esc(r.e.k)}"${mt}>${faceHtml(r.e.k, r.e.jp, "sm")}<span class="tname">${esc(r.e.jp)}</span><span class="sc">${r.s.holdRanked ? "保留" : scoreTxt(r.s)}</span>${pMark}${jMark}${arrow}${badgeMini(r.badges, r.e.k)}${confMiniHtml(r.e.k, isModeView ? "mode:" + currentMode : "all")}${currentMode === "all" ? biasV2MiniHtml(r.e.k, false) : ""}${typeof traitMiniBadges === "function" ? traitMiniBadges(r.e.k, r.badges, currentMode, null) : ""}${Object.prototype.hasOwnProperty.call(BUILDS, r.e.k) ? '<span class="bd-dot" title="おすすめビルドあり（タップで詳細）">🧩</span>' : ''}</span>`;
   };
@@ -6325,7 +6361,7 @@ function statLine(r) {
 }
 function sourceChipText(r) {
   const isMode = currentMode !== "all";
-  if (isMode) return `モード評価: 総合パワー土台＋BrawlZone ${MODES[currentMode].label} 上位帯7日差分＋対象モード動画補正＋選択帯の推定差分（対象時のみ）。BI・GameWithは比較参考。Brawl HQ保存版は鮮度基準外。`;
+  if (isMode) return r.s && r.s.modelFallback ? "モード推定△：このキャラのモード上位帯実測は未取得。総合土台＋選択帯の推定差分のみ。未校正。" : `モード評価: 総合パワー土台＋BrawlZone ${MODES[currentMode].label} 上位帯7日差分＋対象モード動画補正＋選択帯の推定差分（対象時のみ）。BI・GameWithは比較参考。Brawl HQ保存版は鮮度基準外。`;
   return "総合モデル出力：検証済みプロTier表・World Finals大会・上位帯アンカーを使用。GameWith・帯不明のクロスは比較参考で主得点に不使用。欠損時は有効な項目を再正規化します。";
 }
 /* 照合ライン（Brawl Insights／GameWith）：スコアの主軸。生の数値と本表順位との比較目安を並記する。 */
@@ -6423,10 +6459,10 @@ function breakdownHtml(r) {
     const it = v4ModeIndex(currentMode)[r.e.k];
     const applied = it && it.ov != null && s.exact != null ? s.exact - it.ov : null;
     const rb = s.rankBand;
-    const rankExplain = rb && rb.status === "mode-derived" ? `選択帯の順位差によるモデル補正 ${(s.rankBandDelta >= 0 ? "+" : "") + s.rankBandDelta.toFixed(2)}点（選択帯 ${fmtNum(rb.selectedN)}・基準帯 ${fmtNum(rb.baseN)} 決着戦、1/1取得直近7日）。` : "選択帯の比較可能な実測がないため帯補正なし。";
+    const rankExplain = rb && rb.status === "mode-derived" ? `選択帯の順位差によるモデル補正 ${(s.rankBandDelta >= 0 ? "+" : "") + s.rankBandDelta.toFixed(2)}点（選択帯 ${fmtNum(rb.selectedN)}・基準帯 ${fmtNum(rb.baseN)} 決着戦、1/1取得直近7日）。` : rb && rb.status === "peer-model" ? `本人の帯実測は未取得。同モードの近い役割・射程${rb.peers}体を使った未校正の推定△ ${(s.rankBandDelta >= 0 ? "+" : "") + s.rankBandDelta.toFixed(2)}点。` : "選択帯の比較可能な根拠がないか期限切れのため中立0。";
     const yt = it && it.ytObj && it.ytObj.n ? `📺 対象モード動画: ${esc((it.ytObj.tags || []).join("・"))}（急上昇抑制時は加点上限あり）<br>` : "";
     const jump = it && it.jumpReason ? ` ${esc(it.jumpReason)}。` : "";
-    return `<div class="brk-note">総合パワー土台 ${it && it.ov != null ? Math.round(it.ov) : "—"}点 → モード最終 ${s.exact != null ? Math.round(s.exact) : "—"}点${applied != null ? `（差 ${applied >= 0 ? "+" : ""}${applied.toFixed(1)}点）` : ""}。<br>${yt}${esc(rankExplain)} BrawlZone上位帯7日差分と動画補正を使用。Brawl HQ保存版は鮮度基準外。${jump}</div>`;
+    return `<div class="brk-note">総合パワー土台 ${it && it.ov != null ? Math.round(it.ov) : "—"}点 → モード最終 ${s.exact != null ? Math.round(s.exact) : "—"}点${applied != null ? `（差 ${applied >= 0 ? "+" : ""}${applied.toFixed(1)}点）` : ""}。<br>${yt}${esc(rankExplain)} ${s.modelFallback ? "モード上位帯実測は未取得。総合土台を用いた未校正モデル推定△です。" : "BrawlZone上位帯7日差分と対象動画がある場合の補正を使用。Brawl HQ保存版は鮮度基準外。"}${jump}</div>`;
   }
   const fl = s.yt ? ytFlagText(s.yt) : "";
   const recNote = s.recAdj ? `<div class="brk-note">🧪 直近補正: ${esc(recentWhy(r.e.k))}</div>` : (s.recHold ? `<div class="brk-note">🧪 直近補正: 判定保留（データ不足）のため0点</div>` : "");
@@ -6632,7 +6668,7 @@ function renderFormula() {
       ・<strong>データ不足（判定保留・補正0）</strong>：${biasHoldText()}<br>
       ※データ不足キャラ（elig=false）は新3補正・直近補正ともに0（判定保留）。補正の点数と根拠は各カードの内訳・詳細シート・VS比較に表示します。</p>
     <p>・<strong>🎯 現行モード別v4</strong>：総合パワーにBrawlZone上位帯の直近7日モード対全体差分を加え、対象モードの検証済み動画だけを補正。鮮度基準を満たすHQ 7日窓がある場合のみ差分に追加し、現在の保存版は除外します。特化を保護し、急上昇は標本と複数ソースで検証します。BIやGameWithは比較参考です。</p>
-    <p>・<strong>ランク帯別の推定補正</strong>：モード土台に、1/1取得のBrawlZone帯×モード表の共通掲載キャラの帯内順位差を小標本・鮮度で縮小し、最大±4点。マップ土台には半分（最大±2点）。エリート／レジェンドのみ、ダイヤ以下は使いません。順位差は勝率の差ではなく、未掲載時は補正0です。</p>
+    <p>・<strong>ランク帯別の推定補正</strong>：モード土台に、1/1取得のBrawlZone帯×モード表の共通掲載キャラの帯内順位差を小標本・鮮度で縮小し、最大±4点。マップ土台には半分（最大±2点）。エリート／レジェンドのみ、ダイヤ以下は使いません。順位差は勝率の差ではなく、未掲載時は同役割・近い射程の帯差平均を縮小した未校正の推定△です（参考不足なら中立0）。</p>
     <p>・<strong>🎯 モード別 自動補正（実適用）</strong>：6モードの通常表示は <code>computeBand</code> が先に <code>v4ModeIndex</code> を返すため、<code>biasModeOf</code> の全帯BI由来補正はv4モード得点にもマップ評価にも適用されません。<code>biasModeOf</code> は詳細診断表示とv4未生成時の旧式フォールバックに限られます（この補正値をv4/マップに流用しません）。</p>
     <p>・<strong>🛡 BAN率の扱い（2026-12-30 昼 明文化）</strong>：BAN率は上位帯でのドラフト圧力を示すモデル入力の一つで、<b>単独の強さ判定には使いません</b>（アンカーに Brawl Meta レジェ+ BAN率 ${wL.bscB}%、クロスに DraftMeta Masters+ BAN ${cwA.ban}%、モード別クロスに BZモードBAN ${cwM.ban}%）。そのうえで<b>感情BAN（嫌い・ウザいだけで実力以上にBANされている）だけ</b>を「BAN順位 − 実力（0.5×勝率＋0.25×上位帯BSC順位＋0.25×プロ評価）≥ ${BIAS.ban.gapMin}」の式で除去（−${BIAS.ban.min}〜−${BIAS.ban.max}点）。<b>強キャラ保護は「複数プロの合意」ベース（2026-12-30 昼②）：ユニーク推薦クリエイター人数 recU ≥ ${BIAS.ban.protRecU}、または uN ≥ ${BIAS.ban.protYtU} かつプロYT平均 ≥ ${BIAS.ban.protYtScore} のときだけこの補正を半減（最大−3点）</b>し、実力でBANされる強キャラを誤って削りすぎない（実測アンカー合意だけでは保護しない＝人気・嫌われだけで高BANのキャラにはブレーキが効く）。該当：${biasListText("banAdj")}。BAN順位は他の勝率/採用/プロ評価と組み合わせ、嫌われBANだけを補正します。VS比較のBAN率は<b>強さの優位矢印を付けず</b>頻度情報として別々に表示します。</p>
     <p>・<strong>使っていない情報（意図的）</strong>：初心者帯の統計、鮮度基準外のマップ統計、対象帯未確認のBS PICKマップ値。BIやGameWithは比較参考でモードv4の直接入力ではありません。</p>
@@ -7317,7 +7353,7 @@ function mapStatsOfBase(key, skipPrior) {
     for (let i = 0; i < ROSTER.length; i++) {
       const s = ROSTER[i].k, r = rows[s] || [];
       const mo = mIdx && mIdx[s];
-      if (!mo || mo.holdRanked || mo.final == null) {
+      if (!mo || mo.holdRanked || mo.modelFallback || mo.final == null) {
         const ov = v4OverallBase();
         const ovScore = ov && !ov.hold[s] && Number.isFinite(ov.scores[s]) ? ov.scores[s] : null;
         if (ovScore == null) {
@@ -7516,10 +7552,31 @@ function mapStatsOfBase(key, skipPrior) {
   return byK;
 }
 const RANK_MAP_VIEW_CACHE = {};
+// 代理モードはより強く縮小し、モードのないアリーナは6モード平均を事前推定とする。
+// ソロはガチバトルのランク帯に対応しないため対象外。
+function rankMapBandBasis(key) {
+  const m=MAP_DATA.maps[key], cfg=MAP_MODEL_ESTIMATE_CONFIG[key];
+  if (!m || m.scope === "solo" || m.scope === "context") return null;
+  if (RANK_MODE_OBS_20270101.masters[m.mode] && (!cfg || cfg.base === m.mode)) return {kind:"same-mode",mode:m.mode,scale:0.5};
+  if (cfg && cfg.base !== "overall" && cfg.base !== "solo" && RANK_MODE_OBS_20270101.masters[cfg.base]) return {kind:"proxy-mode",mode:cfg.base,scale:0.25};
+  if (cfg && cfg.base === "overall") return {kind:"pooled-mode",mode:null,scale:0.25};
+  return null;
+}
+function mapUsesRankBand(key) { return !!rankMapBandBasis(key); }
+function rankMapBandAdjustment(key, character, band) {
+  const basis=rankMapBandBasis(key);
+  if (!basis) return {delta:0,status:"baseline"};
+  if (basis.mode) return rankBandAdjustment(basis.mode,character,band);
+  if (band !== "legendary" && band !== "mythic") return {delta:0,status:"baseline"};
+  const state=rankBandModelState(); if (state !== "active") return {delta:0,status:state};
+  const vals=Object.keys(RANK_MODE_OBS_20270101.masters).map(m=>rankBandAdjustment(m,character,band)).filter(x=>x.status === "mode-derived" || x.status === "peer-model");
+  if (!vals.length) return {delta:0,status:"neutral-model",confidence:"△",peers:0};
+  return {delta:Math.max(-1,Math.min(1,vals.reduce((s,x)=>s+x.delta,0)/vals.length)),status:"pooled-model",confidence:"△",modes:vals.length};
+}
 function mapStatsOf(key, skipPrior) {
   const base=mapStatsOfBase(key,skipPrior);
   const M=MAP_DATA.maps[key];
-  if (!base || skipPrior || !M || MAP_MODEL_ESTIMATE_CONFIG[key] || M.scope === "solo" || M.scope === "context" || (currentRankTier !== "legendary" && currentRankTier !== "mythic")) return base;
+  if (!base || skipPrior || !M || !mapUsesRankBand(key) || (currentRankTier !== "legendary" && currentRankTier !== "mythic")) return base;
   const cacheKey=key+":"+currentRankTier+":"+rankBandModelState(), minute=Math.floor(Date.now()/60000), old=RANK_MAP_VIEW_CACHE[cacheKey];
   if (old && old.base===base && old.minute===minute) return old.value;
   const view={};
@@ -7527,8 +7584,9 @@ function mapStatsOf(key, skipPrior) {
     if (k === "_meta") { view[k]=Object.assign({},base[k],{rankModeEstimated:true}); return; }
     const row=base[k];
     if (!row || !Number.isFinite(row.score)) { view[k]=row; return; }
-    const a=rankBandAdjustment(M.mode,k,currentRankTier);
-    const score=Math.round(clamp(row.score+a.delta*0.5,5,99)*10)/10;
+    const basis=rankMapBandBasis(key);
+    const a=rankMapBandAdjustment(key,k,currentRankTier);
+    const score=Math.round(clamp(row.score+a.delta*basis.scale,5,99)*10)/10;
     view[k]=Object.assign({},row,{score:score,rankBand:a,rankBandBase:row.score,rankBandDelta:score-row.score});
   });
   const order=Object.keys(view).filter(k=>k!=="_meta" && view[k] && Number.isFinite(view[k].score)).sort((a,b)=>view[b].score-view[a].score || (a<b?-1:1));
@@ -7800,7 +7858,7 @@ function mapFormulaHtml() {
   if (modelCfg) {
     const t = MAP_TERRAIN_STATS[currentMap] || {};
     const href = t.id ? "https://brawlify.com/maps/" + t.id : "https://brawlify.com/maps/" + (M.id || "");
-    return `<div class="src-note"><strong>🗺️ ${esc(M.jp || "")} — モデル推定△（未校正）</strong><br>${esc(modelCfg.basis)}<br>①土台を既存v4/ソロモデルの0–99尺度に合わせ、②Brawlifyのタイル幾何から得る地形×役割補正を${Math.round(modelCfg.terrainScale * 100)}%へ縮小し±${modelCfg.terrainCap}点で上限。③当該マップのキャラ別戦績・勝率・ピック率・母数は未取得。④独立データでの予測精度校正は未実施。低ランク・全帯混在のマップ統計、旧30日統計、BAN/初手/後手の推測は加えません。<br>地形出典：<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">Brawlify map ${esc(M.id || "")}</a>（タイル配置のみ。キャラ別勝率ではありません）。</div>`;
+    return `<div class="src-note"><strong>🗺️ ${esc(M.jp || "")} — モデル推定△（未校正）</strong><br>${esc(modelCfg.basis)}<br>①土台を既存v4/ソロモデルの0–99尺度に合わせ、②Brawlifyのタイル幾何から得る地形×役割補正を${Math.round(modelCfg.terrainScale * 100)}%へ縮小し±${modelCfg.terrainCap}点で上限。③当該マップのキャラ別戦績・勝率・ピック率・母数は未取得。④${rankMapBandBasis(currentMap) && rankMapBandBasis(currentMap).kind === "same-mode" ? "同一モードの選択帯推定差分を半分加算（最大±2点）。" : rankMapBandBasis(currentMap) ? "代理モードまたは6モード平均の選択帯推定差分を1/4に縮小。" : "帯別補正なし。"} キャラ未掲載時は同役割・近い射程の縮小推定△。いずれもマップ×帯の実測ではなく、期限切れ時は0。独立データでの予測精度校正は未実施。低ランク・全帯混在のマップ統計、旧30日統計、BAN/初手/後手の推測は加えません。<br>地形出典：<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">Brawlify map ${esc(M.id || "")}</a>（タイル配置のみ。キャラ別勝率ではありません）。</div>`;
   }
   if (isR) {
     return `<div class="src-note"><strong>🗺️ マップ別スコアの式 v4（${esc(M.jp || "")}・旧11/30〜集計除外済）</strong><br>`
@@ -7861,7 +7919,7 @@ function mapBreakdownHtml(r) {
   };
   let html = "";
   if (m.modelEstimate) {
-    return `<div class="brk-note"><b>モデル推定△・独立精度検証なし。</b>土台 ${Number.isFinite(m.src.modelBase) ? m.src.modelBase.toFixed(1) + "点" : "未取得"}（${esc(MAP_MODEL_ESTIMATE_CONFIG[currentMap].base)}）＋地形補正 ${m.tAdj >= 0 ? "+" : ""}${m.tAdj}点 → ${m.score}点。該当マップのキャラ別勝率・ピック率・試合数は未取得で、数値を実測として扱いません。</div>`;
+    return `<div class="brk-note"><b>モデル推定△・独立精度検証なし。</b>土台 ${Number.isFinite(m.src.modelBase) ? m.src.modelBase.toFixed(1) + "点" : "未取得"}（${esc(MAP_MODEL_ESTIMATE_CONFIG[currentMap].base)}）＋地形補正 ${m.tAdj >= 0 ? "+" : ""}${m.tAdj}点${m.rankBand ? ` ＋選択帯のモード由来推定補正 ${m.rankBandDelta >= 0 ? "+" : ""}${m.rankBandDelta.toFixed(1)}点` : ""} → ${m.score}点。該当マップのキャラ別勝率・ピック率・試合数は未取得で、数値を実測として扱いません。</div>`;
   }
   if (m.v4Map) {
     html += row("モード別スコア土台", 0, m.src.modeBase, null, "基準値");
@@ -7939,7 +7997,7 @@ function renderMapView() {
     + `<div class="mv-games">${MAP_MODEL_ESTIMATE_CONFIG[currentMap] ? "📊 推定の土台: " + esc(MAP_MODEL_ESTIMATE_CONFIG[currentMap].basis) : "📊 実測: " + esc(mapSourcesShort(M))}</div>`
     + `<div class="mv-games">${mapPeriodsHtml(M)}</div>`
     + mapYtHeaderHtml(currentMap)
-    + (() => { const mm = (mapStatsOf(currentMap) || {})._meta || {}; const tjp = MAP_TERRAIN_JP[mm.terrain || MAP_TERRAIN[currentMap] || "mix"]; const cfg = MAP_MODEL_ESTIMATE_CONFIG[currentMap]; if (cfg) return `<div class="mv-src">🧱 地形：<b>${esc(tjp)}</b>｜モデル推定△・当該マップの戦績未取得・独立精度検証なし<br>🧮 スコア = ${esc(cfg.basis)} ＋ 縮小した役割×地形補正（最大±${cfg.terrainCap}点）。帯別補正なし。</div>`; const stTxt = mm.provisionalMap ? `⚠️ HQマップ未計測（モード土台＋地形の暫定推定。モード未算定${mm.modelEstimateCount || 0}体は総合v4土台＋地形モデル推定・急上昇${mm.dampedJumps || 0}件は実測不足で補正保留）` : (`先出し候補（統計）<b>${mm.firstCount || 0}体</b>・後出し候補（統計）<b>${mm.lastCount || 0}体</b>｜急上昇 検証済<b>${mm.verifiedJumps || 0}</b>/抑制<b>${mm.dampedJumps || 0}</b>${mm.spIsStale ? "｜BS PICK 時刻不明/24h超は除外" : ""}`); return `<div class="mv-src">🧱 地形：<b>${esc(tjp)}</b>｜${stTxt}<br>🧮 マップ別スコア v4 = モードv4土台＋${mm.provisionalMap ? "役割×地形相性のみ（暫定）" : "HQ直近7d/半減期3d差分＋役割×地形相性＋動画上乗せ（任意）"}＋選択帯×モード推定差分の半分（対象時のみ、マップ実測ではない）（BS PICKは対象帯未確認のため不使用）</div>`; })()
+    + (() => { const mm = (mapStatsOf(currentMap) || {})._meta || {}; const tjp = MAP_TERRAIN_JP[mm.terrain || MAP_TERRAIN[currentMap] || "mix"]; const cfg = MAP_MODEL_ESTIMATE_CONFIG[currentMap]; if (cfg) return `<div class="mv-src">🧱 地形：<b>${esc(tjp)}</b>｜モデル推定△・当該マップの戦績未取得・独立精度検証なし<br>🧮 スコア = ${esc(cfg.basis)} ＋ 縮小した役割×地形補正（最大±${cfg.terrainCap}点）。${rankMapBandBasis(currentMap) && rankMapBandBasis(currentMap).kind === "same-mode" ? "同一モードの帯差推定を半分加味。" : rankMapBandBasis(currentMap) ? "代理モードまたは6モード平均の帯差を1/4に縮小した推定△。" : "帯別補正なし。"} キャラ未掲載時は同役割・近い射程の縮小推定。マップ×帯の実測ではありません。</div>`; const stTxt = mm.provisionalMap ? `⚠️ HQマップ未計測（モード土台＋地形の暫定推定。モード未算定${mm.modelEstimateCount || 0}体は総合v4土台＋地形モデル推定・急上昇${mm.dampedJumps || 0}件は実測不足で補正保留）` : (`先出し候補（統計）<b>${mm.firstCount || 0}体</b>・後出し候補（統計）<b>${mm.lastCount || 0}体</b>｜急上昇 検証済<b>${mm.verifiedJumps || 0}</b>/抑制<b>${mm.dampedJumps || 0}</b>${mm.spIsStale ? "｜BS PICK 時刻不明/24h超は除外" : ""}`); return `<div class="mv-src">🧱 地形：<b>${esc(tjp)}</b>｜${stTxt}<br>🧮 マップ別スコア v4 = モードv4土台＋${mm.provisionalMap ? "役割×地形相性のみ（暫定）" : "HQ直近7d/半減期3d差分＋役割×地形相性＋動画上乗せ（任意）"}＋選択帯×モード推定差分の半分（対象時のみ、マップ実測ではない）（BS PICKは対象帯未確認のため不使用）</div>`; })()
     + `</div></div>`
     + mapBanHtml(currentMap)
     + brawlhubMapReferenceHtml(currentMap, currentRankTier)
@@ -8040,15 +8098,16 @@ function renderAll() {
   }
   if (DATA.meta_summary_note) sumHtml += `<span class="summary-sub">${DATA.meta_summary_note}</span>`;
   document.getElementById("metaSummary").innerHTML = sumHtml;
+  const selectedRankLabel = isMode ? ((RANK_TIER_DEFS[currentRankTier] || {}).short || "上位帯総合") : b.short;
   document.getElementById("tierTitle").textContent = mapObj
-    ? `🗺️ マップ別Tier表（${mapObj.jp}・${m.label}・モデル出力）`
-    : `環境Tier表（${b.short}${isMode ? "・" + m.label : "・全モード"}・モデル出力）`;
+    ? `🗺️ マップ別Tier表（${mapObj.jp}・${m.label}・${selectedRankLabel}・モデル出力）`
+    : `環境Tier表（${selectedRankLabel}${isMode ? "・" + m.label : "・全モード"}・モデル出力）`;
   document.getElementById("bandNote").textContent = mapObj
     ? `${mapObj.jp}（${mapObj.en}）：サイト内モデル出力・マップ専用確度未算定｜${MAP_MODEL_ESTIMATE_CONFIG[currentMap] ? "明示的なモデル推定△・独立精度校正なし・当該マップ母数なし" : (mapObj.scope === "ranked" ? "モードv4土台＋適合するHQ 7d差分（現保存版は除外）＋地形（BS PICK不使用）｜ガチバトル固定プール" : "モードv4土台＋地形のみ暫定（HQマップ未計測・旧30dトロフィー不使用）｜通常ローテ")} ${mapIsToday(currentMap) ? "・今日" : ""}`
     : (isMode
       ? `${m.label} v4・サイト内モデル出力・専用確度未算定：総合パワー土台＋BrawlZone直近7日上位帯の採用・BAN・勝率差分｜Brawl HQ保存版は鮮度基準外｜特化保護・急上昇検証｜対象動画のみ補正`
       : `総合モデル配点：YouTube ${YT_FULL_W}%＋World Finals大会 ${BSC_WF_W}%＋Brawl HQ/Brawl Meta Legendary+アンカー ${100-YT_FULL_W-BSC_WF_W}%。GameWithと帯不明crossは主得点0%。総合確度は参照状況に基づく目安で、校正済み的中確率ではありません。`);
-  document.getElementById("topTitle").textContent = mapObj ? `${mapObj.jp} モデル上位8の根拠` : `${isMode ? m.label + " " : ""}モデル上位8の根拠`;
+  document.getElementById("topTitle").textContent = mapObj ? `${mapObj.jp}・${selectedRankLabel} モデル上位8の根拠` : `${isMode ? m.label + "・" + selectedRankLabel + " " : ""}モデル上位8の根拠`;
   document.getElementById("topNote").textContent = mapObj ? `${m.label}・${mapObj.jp} のモデル出力上位8体・マップ別内訳（独立Top8ではありません）` : `${b.label}${isMode ? "・" + m.label : ""} のモデル出力上位8体・スコア内訳（独立順位ではありません）`;
 
   renderTodayStrip();

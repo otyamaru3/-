@@ -91,7 +91,10 @@ modes.forEach(m => {
   assert(ml.length === 111, `mode ${m} length != 111`);
   ml.forEach(r => { if (r.s.total != null) noBad(r.s.total, `mode:${m}:${r.e.k}`); });
 });
-console.log("[PASS] Overall + all 6 modes computed cleanly (0 NaN/Infinity).");
+const modeFallbacks = vm.runInContext(`PRIO_MODES.flatMap(m=>ROSTER.map(e=>({mode:m,k:e.k,s:computeScore(e,"legend",m)})).filter(x=>x.s.modelFallback))`, sandbox);
+assert(modeFallbacks.length > 0 && modeFallbacks.every(x=>!x.s.holdRanked && Number.isFinite(x.s.exact) && x.s.provisional && x.s.provReason.includes("未校正モデル推定△")), "Missing mode scores must have labeled model estimates");
+modeFallbacks.forEach(x=>{const c=vm.runInContext(`confOf(${JSON.stringify(x.k)},${JSON.stringify("mode:"+x.mode)})`,sandbox);assert(c.modelOnly && c.lvl==="△", `Missing mode model confidence absent ${x.mode}:${x.k}`);});
+console.log(`[PASS] Overall + all 6 modes computed cleanly (0 NaN/Infinity); ${modeFallbacks.length} mode gaps filled with labeled △ overall-base models.`);
 
 // 5. Solo model + eff sum + surge corroboration
 const sm = vm.runInContext("soloModel()", sandbox);
@@ -159,9 +162,13 @@ vm.runInContext('currentMap="basket_brawl:ball_hog"; currentMode="basket_brawl";
 const estimatePro = vm.runInContext('mapRankedList("basket_brawl:ball_hog").map(r=>r.ms.score)', sandbox);
 vm.runInContext('currentRankTier="legendary";', sandbox);
 const estimateLegendary = vm.runInContext('mapRankedList("basket_brawl:ball_hog").map(r=>r.ms.score)', sandbox);
-assert(JSON.stringify(estimatePro) === JSON.stringify(estimateLegendary), "Unsupported rank deltas must not alter explicit proxy-model map estimates");
+assert(JSON.stringify(estimatePro) !== JSON.stringify(estimateLegendary), "Proxy-model map must use explicitly shrunken rank estimates");
+const proxyBasis = vm.runInContext('rankMapBandBasis("basket_brawl:ball_hog")', sandbox);
+assert(proxyBasis.kind === "proxy-mode" && proxyBasis.mode === "brawl_ball" && proxyBasis.scale === 0.25, "Proxy rank estimate scope/scale mismatch");
+const proxyDisclosure = vm.runInContext('mapFormulaHtml()', sandbox);
+assert(proxyDisclosure.includes("代理モード") && proxyDisclosure.includes("実測ではなく"), "Proxy rank estimate must be visibly distinguished from measurements");
 vm.runInContext('currentMap="all"; currentMode="all"; currentRankTier="pro";', sandbox);
-console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} maps scored for all 111 brawlers; six explicit △ model-only estimates have finite scores, no measured map n, bounded terrain adjustment and no unsupported rank delta.`);
+console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} maps scored for all 111 brawlers; six explicit △ model-only estimates have finite scores, no measured map n, bounded terrain adjustment and explicitly labeled proxy rank estimates.`);
 console.log("[PASS] Six-map basis checks: Ball Hog/Bustling/Hockey use documented Brawl Ball proxy, Crimson Divide uses overall v4, Truth uses Solo-specific model; formula/card labels distinguish model output from measured facts.");
 const fixedMapAudit = vm.runInContext(`(() => { const keys=Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked"); let rows=0, estimated=0, other=0, invalid=0; keys.forEach(k=>mapRankedList(k).forEach(r=>{if(!r.ms||!Number.isFinite(r.ms.score)){invalid++;return;}rows++;if(r.ms.estimateOnly)estimated++;else other++;})); return {maps:keys.length,rows,estimated,other,invalid}; })()`, sandbox);
 assert(fixedMapAudit.maps === 24 && fixedMapAudit.rows === 24 * 111 && fixedMapAudit.invalid === 0 && fixedMapAudit.estimated > 0, `Ranked map score/estimate coverage invalid: ${JSON.stringify(fixedMapAudit)}`);
@@ -266,14 +273,29 @@ keys.forEach(k => {
 });
 const bhCharacter = (k, opponent, t) => vm.runInContext(`brawlhubCharacterReferenceHtml(${JSON.stringify(k)},${JSON.stringify(opponent)},${t})`, sandbox);
 const bhDay = Date.parse('2027-01-01T00:00:00+09:00');
+const bhMeta = vm.runInContext('BRAWLHUB_MATCHUP_SOURCES_20270101', sandbox);
+assert(bhMeta.kit.updateVerified && bhMeta.kit.updated === '2027-01-01T05:24:00Z' && bhMeta.kit.checked === '2027-01-01T14:51:00+09:00', 'Kit BrawlHub page update/capture metadata incorrect');
+assert(!bhMeta.shelly.updateVerified && !bhMeta.nori.updateVerified && bhMeta.shelly.updated === null && bhMeta.nori.updated === null, 'Unknown BrawlHub update times must remain explicitly unknown');
+const kitPairs = [['shade','53%','52,436'],['wendy','52%','11,984'],['dynamike','51%','123,523'],['barley','51%','34,975'],['ziggy','49%','20,464'],['doug','35%','51,987'],['pearl','37%','45,216'],['jacky','37%','21,251'],['vince','37%','100,919'],['ash','37%','23,104']];
+assert(vm.runInContext('BRAWLHUB_MATCHUPS_20270101.kit.length', sandbox) === 10, 'Expected all ten BrawlHub Kit matchup rows');
+kitPairs.forEach(([opponent, rate, count]) => {
+  const ref = bhCharacter('kit', opponent, bhDay + 86400000);
+  assert(ref.includes(rate) && ref.includes(count) && ref.includes('キット視点 vs') && ref.includes('ランク帯は不明') && ref.includes('主採点・カウンター候補選定には不使用') && ref.includes('チーム戦・直近30日') && ref.includes('統計概要の更新表示：2027/1/1 14:24 JST') && ref.includes('対面欄個別の更新時刻は未確認'), `BrawlHub Kit matchup scope/value invalid: ${opponent}`);
+  assert(!bhCharacter('kit', opponent, bhDay - 1).includes(rate) && !bhCharacter('kit', opponent, bhDay + 3 * 86400000 + 1).includes(rate), `BrawlHub Kit matchup freshness invalid: ${opponent}`);
+});
 [['shelly','mortis','57%','636,488'],['shelly','vince','37%','146,539'],['nori','doug','42%','107,206'],['nori','barley','63%','82,296']].forEach(([k, opponent, rate, count]) => {
   const ref = bhCharacter(k, opponent, bhDay + 86400000);
-  assert(ref.includes(rate) && ref.includes(count) && ref.includes('視点 vs') && ref.includes('ランク帯不明') && ref.includes('主採点・候補選定には不使用'), `BrawlHub matchup scope/value invalid: ${k}:${opponent}`);
+  assert(ref.includes(rate) && ref.includes(count) && ref.includes('視点 vs') && ref.includes('ランク帯は不明') && ref.includes('主採点・カウンター候補選定には不使用') && ref.includes('出典ページの更新時刻は未確認'), `BrawlHub matchup scope/value invalid: ${k}:${opponent}`);
   assert(!bhCharacter(k, opponent, bhDay - 1).includes(rate) && !bhCharacter(k, opponent, bhDay + 3 * 86400000 + 1).includes(rate), `BrawlHub matchup freshness invalid: ${k}:${opponent}`);
 });
+assert(bhCharacter('chester', null, bhDay + 86400000).includes('このキャラの対面スナップショットは未収録') && !bhCharacter('chester', null, bhDay + 86400000).includes('ページ確認：2027/1/1'), 'An unchecked character must not acquire a fabricated page capture date');
+assert(!bhCharacter('chester', null, bhDay + 86400000).includes('data-brawlhub-matchup-values'), 'Unchecked BrawlHub rows must not be shown as stored stats');
+const surgePairs = [['shade','60%','215,886'],['wendy','59%','24,632'],['kit','59%','186,870'],['dynamike','57%','560,533'],['crow','57%','297,763'],['chuck','44%','190,540'],['thunder_frogs','45%','738,788'],['ash','45%','172,227'],['mr_p','45%','356,964'],['hank','45%','160,630']];
+assert(bhMeta.surge.updated === '2027-01-01T05:24:00Z' && bhMeta.surge.checked === '2027-01-01T14:57:00+09:00', 'Surge source timestamps incorrect');
+surgePairs.forEach(([opponent, rate, count]) => { const ref=bhCharacter('surge',opponent,bhDay+86400000); assert(ref.includes(rate) && ref.includes(count) && ref.includes('サージ視点 vs') && ref.includes('ランク帯は不明') && ref.includes('対面欄個別の更新時刻は未確認') && ref.includes('1/1 14:57 JST'), `Surge matchup scope invalid ${opponent}`); });
 const sameDayCharacter = vm.runInContext(`(() => { const old=ROSTER[0].patchDate; ROSTER[0].patchDate='2027-01-01'; try { return brawlhubCharacterReferenceHtml('shelly','mortis',Date.parse('2027-01-01T14:00:00+09:00')); } finally { ROSTER[0].patchDate=old; } })()`, sandbox);
-assert(!sameDayCharacter.includes('57%') && sameDayCharacter.includes('BrawlHub詳細'), 'Character matchup did not hide on same-day balance change');
-console.log('[PASS] BrawlHub character references: all 111 verified slugs, four directionally labeled team-mode examples, safe links, 3-day/same-day patch expiry.');
+assert(!sameDayCharacter.includes('57%') && sameDayCharacter.includes('BrawlHub能力・統計詳細'), 'Character matchup did not hide on same-day balance change');
+console.log('[PASS] BrawlHub character references: all 111 verified slugs; Kit/Surge 20 pair rows with view/sample/scope and statistics overview update time; Shelly/Nori 4 rows label update time unknown; no unverified Chester rows; safe links, 3-day/same-day-patch expiry.');
 rankedGuideKeys.forEach(mk => {
   const refs = vm.runInContext(`window.rankedGuideObservedCounterRefs(${JSON.stringify(mk)})`, sandbox);
   assert(Array.isArray(refs) && refs.every(x => Number.isFinite(x.winRate) && Number.isFinite(x.expectedDelta) && Number.isFinite(x.n) && x.n >= 300), `Malformed or undersampled direct counter reference on ${mk}`);
@@ -461,7 +483,8 @@ const heistAll = vm.runInContext(`rankedList("all","heist")`, sandbox);
 const heistHeld = heistAll.filter(r => r.s.holdRanked);
 const geneHeist = heistAll.find(r => r.e.k === "gene");
 const ollieHeist = heistAll.find(r => r.e.k === "ollie");
-assert(geneHeist && geneHeist.s.holdRanked && geneHeist.s.holdNote && geneHeist.s.holdNote.includes("BrawlMetrics Heist"), "Gene Heist hold/reference note missing");
+assert(heistHeld.length === 0, "Heist contains unscored rows");
+assert(geneHeist && !geneHeist.s.holdRanked && geneHeist.s.modelFallback && geneHeist.s.provisional && Number.isFinite(geneHeist.s.total) && geneHeist.s.provReason.includes("BrawlMetrics Heist") && geneHeist.s.provReason.includes("主得点非使用"), "Gene Heist model or separated reference note missing");
 assert(ollieHeist && !ollieHeist.s.holdRanked && Number.isFinite(ollieHeist.s.total), "Ollie Heist captured-row model result missing");
 const ollieHeistAudit = vm.runInContext('MODE_HOLD_NOTES["heist:ollie"]', sandbox);
 assert(ollieHeistAudit.includes("判定20戦") && ollieHeistAudit.includes("BrawlMetrics Heist 110位/111体") && !ollieHeistAudit.includes("BrawlZone/BrawlUp未掲載"), "Ollie Heist sample caveat is stale");
@@ -474,7 +497,7 @@ assert(winsorCnt >= 10 && winsorCnt <= 45, "winsorCnt unexpected: " + winsorCnt)
 assert(vm.runInContext(`sheetHtml("rey").includes("暫定") && sheetHtml("pierce").includes("ル2") && sheetHtml("chuck").includes("隠れ職人")`, sandbox), "sheetHtml badges missing");
 vm.runInContext(`renderPriority();`, sandbox);
 assert(els.get("prioBody").innerHTML.includes("暫") && !/\bNaN\b/.test(els.get("prioBody").innerHTML), "prioBody provisional mark missing");
-console.log("[PASS] Dec31 round2 + Jan1 rank-band evidence verified (rey/ruby provisional resolved, Gene Heist held, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=36 [active=12, ref=7, reference=5, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
+console.log("[PASS] Dec31 round2 + Jan1 rank-band evidence verified (rey/ruby provisional resolved, Gene Heist modeled with separated reference, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=36 [active=12, ref=7, reference=5, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
 
 // Current-score explanations must not describe retired weights or stale inputs as active.
 vm.runInContext('currentMode="bounty"; currentMap="bounty:layer_cake";', sandbox);

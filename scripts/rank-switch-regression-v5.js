@@ -13,14 +13,31 @@ function makeEl(id = "") {
   return {
     id, innerHTML: "", textContent: "", hidden: false, value: "", style: {}, dataset: {},
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
-    addEventListener() {}, removeEventListener() {}, setAttribute() {}, getAttribute() { return null; },
+    _events: {}, _attrs: {},
+    addEventListener(type, fn) { (this._events[type] ||= []).push(fn); }, removeEventListener() {},
+    click() { (this._events.click || []).forEach(fn => fn({currentTarget:this, target:this})); },
+    setAttribute(name, value) { this._attrs[name] = String(value); }, getAttribute(name) { return this._attrs[name] ?? null; },
     appendChild() {}, removeChild() {}, querySelector() { return null; }, querySelectorAll() { return []; },
     closest() { return null; }, scrollIntoView() {}
   };
 }
+const rankButtons = ["pro", "masters", "legendary", "mythic", "diamond"].map(rt => { const e=makeEl(); e.dataset.rt=rt; return e; });
+const modeButtons = ["all", "brawl_ball", "gem_grab", "heist", "bounty", "knockout", "hot_zone"].map(mode => { const e=makeEl(); e.dataset.mode=mode; return e; });
 const document = {
-  getElementById(id) { if (!els.has(id)) els.set(id, makeEl(id)); return els.get(id); },
-  querySelector() { return null; }, querySelectorAll() { return []; },
+  getElementById(id) {
+    if (!els.has(id)) {
+      const el=makeEl(id);
+      if (id === "rankTierBar") el.querySelectorAll = selector => selector === "[data-rt]" ? rankButtons : [];
+      if (id === "mapBar") el.querySelectorAll = selector => {
+        if (selector !== ".map-btn") return [];
+        el.mapButtons = [...el.innerHTML.matchAll(/data-mapkey="([^"]+)"/g)].map(m => { const b=makeEl(); b.dataset.mapkey=m[1]; return b; });
+        return el.mapButtons;
+      };
+      els.set(id, el);
+    }
+    return els.get(id);
+  },
+  querySelector() { return null; }, querySelectorAll(selector) { return selector === "[data-rt]" ? rankButtons : selector === ".mode-btn" ? modeButtons : []; },
   createElement(tag) { return makeEl(tag); }, addEventListener() {},
   body: makeEl("body"), documentElement: makeEl("html")
 };
@@ -49,11 +66,12 @@ function rows(kind, key) {
   return run(kind === "map" ? `mapRankedList(${JSON.stringify(key)})` : "rankedList(currentBand,currentMode)");
 }
 function scoreRow(r, kind = "mode") {
-  if (kind === "map") return Number.isFinite(Number(r.ms?.score)) ? Number(r.ms.score) : null;
-  if (Number.isFinite(Number(r.s?.exact))) return Number(r.s.exact);
-  if (Number.isFinite(Number(r.s?.total))) return Number(r.s.total);
+  if (kind === "map") return r.ms?.score != null && Number.isFinite(Number(r.ms.score)) ? Number(r.ms.score) : null;
+  if (r.s?.exact != null && Number.isFinite(Number(r.s.exact))) return Number(r.s.exact);
+  if (r.s?.total != null && Number.isFinite(Number(r.s.total))) return Number(r.s.total);
   return null;
 }
+assert(scoreRow({ms:{score:null}}, "map") === null && scoreRow({s:{exact:null,total:null}}) === null, "null scores must not be treated as zero");
 function dictFor(rs, kind) {
   return Object.fromEntries(rs.map(r => [idOf(r), scoreRow(r, kind)]).filter(([id, score]) => id && Number.isFinite(score)));
 }
@@ -175,9 +193,63 @@ for (const [key, entry] of rankedMaps) {
 assert(fixedMapRowsChecked === 24 * 111 * 3, `unexpected fixed-map checked rows: ${fixedMapRowsChecked}`);
 summary.fixedMapRowsChecked = fixedMapRowsChecked;
 
-// Unknown characters and low-rank bands must not enter the model.
+// Same-mode estimates use half the delta; proxy and pooled estimates use one-quarter; Solo is excluded.
+const modeledMaps = Object.keys(run("MAP_MODEL_ESTIMATE_CONFIG"));
+let modeledChecked = 0;
+for (const mapKey of modeledMaps) {
+  const mode = run(`MAP_DATA.maps[${JSON.stringify(mapKey)}].mode`);
+  run(`currentMode=${JSON.stringify(mode)}; currentMap=${JSON.stringify(mapKey)}; currentRankTier="pro";`);
+  const base = snapshot("map", mapKey);
+  const applicable = run(`mapUsesRankBand(${JSON.stringify(mapKey)})`);
+  for (const band of ["legendary", "mythic", "diamond"]) {
+    run(`currentRankTier=${JSON.stringify(band)};`);
+    const next = snapshot("map", mapKey), actual = mapStats(mapKey);
+    let changed = 0;
+    for (const [id, score] of Object.entries(base.scores)) {
+      const basis = run(`rankMapBandBasis(${JSON.stringify(mapKey)})`);
+      const adj = applicable ? run(`rankMapBandAdjustment(${JSON.stringify(mapKey)},${JSON.stringify(id)},${JSON.stringify(band)})`) : {delta:0};
+      const expected = Math.round(Math.max(5, Math.min(99, score + adj.delta * (basis?.scale ?? 0))) * 10) / 10;
+      assert(actual[id].score === expected, `model map formula ${mapKey}/${band}/${id}: ${actual[id].score} vs ${expected}`);
+      if (actual[id].score !== score) changed++;
+      modeledChecked++;
+    }
+    if (applicable && band !== "diamond") assert(changed > 0 && compare(base,next).rankChangedCharacters > 0, `model map ${mapKey}/${band} must change`);
+    if (!applicable || band === "diamond") assert(changed === 0, `solo/low rank must not enter ${mapKey}/${band}`);
+    if (applicable && mode !== "brawl_ball") assert(run(`rankMapBandBasis(${JSON.stringify(mapKey)}).scale`) === 0.25, `proxy shrink incorrect ${mapKey}`);
+  }
+}
+summary.modeledMapRowsChecked = modeledChecked;
+
+// Real registered handlers in owner order: rank → mode → fixed map → change rank, preserving context.
+run('currentRankTier="pro"; currentMode="all"; currentMap="all"; renderAll()');
+rankButtons.find(b=>b.dataset.rt === "legendary").click();
+modeButtons.find(b=>b.dataset.mode === "brawl_ball").click();
+assert(run('currentRankTier === "legendary" && currentMode === "brawl_ball" && currentMap === "all"'), "rank→mode state lost");
+assert(rankButtons.find(b=>b.dataset.rt === "legendary").getAttribute("aria-pressed") === "true", "selected rank is not exposed");
+let mapButton = els.get("mapBar").mapButtons.find(b=>b.dataset.mapkey === "brawl_ball:center_stage");
+assert(mapButton, "fixed map button not rendered"); mapButton.click();
+assert(run('currentRankTier === "legendary" && currentMode === "brawl_ball" && currentMap === "brawl_ball:center_stage"'), "rank→mode→map state lost");
+const uiLegend = snapshot("map", "brawl_ball:center_stage");
+rankButtons.find(b=>b.dataset.rt === "mythic").click();
+assert(run('currentRankTier === "mythic" && currentMode === "brawl_ball" && currentMap === "brawl_ball:center_stage"'), "rank switch lost selected map");
+assert(compare(uiLegend, snapshot("map", "brawl_ball:center_stage")).scoreChangedCharacters > 0, "rank click failed to change map scores");
+assert(els.get("tierTitle").textContent.includes("エリート") && els.get("rankTierNote").innerHTML.includes("表示点の変化"), "visible selected rank and comparison missing");
+// Dynamic upcoming map is exercised through the exact same registered map handler.
+run('MAP_DATA.active.upcoming.push({mode:"brawl_ball",key:"brawl_ball:bustling_business"}); renderAll()');
+mapButton = els.get("mapBar").mapButtons.find(b=>b.dataset.mapkey === "brawl_ball:bustling_business");
+assert(mapButton, "modeled upcoming map button not rendered"); mapButton.click();
+assert(run('currentRankTier === "mythic" && currentMap === "brawl_ball:bustling_business"'), "model map click lost rank or map");
+assert(els.get("rankTierNote").innerHTML.includes("半分") && !els.get("rankTierNote").innerHTML.includes("このマップのモデル推定には帯別補正を適用しません"), "model map disclosure inconsistent");
+
+// Missing character rows use same-mode peers, explicitly estimated and bounded; unknown ids remain neutral.
 for (const id of ["rey", "ruby"]) for (const mode of modes) for (const band of ["legendary", "mythic"]) {
-  assert(Number(adjustment(mode, id, band).delta) === 0, `missing ${id} must have zero delta: ${mode}/${band}`);
+  const a=adjustment(mode,id,band);
+  assert(a.status === "peer-model" && a.confidence === "△" && a.peers >= 3 && Math.abs(a.delta) <= 1 && a.delta !== 0, `missing ${id} lacks bounded peer estimate: ${mode}/${band} ${JSON.stringify(a)}`);
+}
+for (const mode of modes) for (const band of ["legendary", "mythic"]) {
+  const a=adjustment(mode,"shelly",band), direct=run(`rankBandObservedAdjustment(${JSON.stringify(mode)},"shelly",${JSON.stringify(band)})`);
+  assert(JSON.stringify(a) === JSON.stringify(direct), `observed direct delta changed: ${mode}/${band}`);
+  assert(adjustment(mode,"not_a_brawler",band).delta === 0, `unknown key received invented estimate`);
 }
 for (const mode of modes) for (const id of ["shelly", "rey", "ruby"]) {
   assert(Number(adjustment(mode, id, "diamond").delta) === 0, `diamond must not enter main scoring ${mode}/${id}`);
@@ -226,7 +298,9 @@ summary.checks = [
   "all six modes: mode deltas, tier/rank/TOP8 movement and source cap",
   "all 24 fixed maps: exact half-delta + clamp + one-decimal rounding; six detailed map summaries",
   "low-rank exclusion, missing rows, exact expiry boundary, and same-day/later patch invalidation",
-  "visible exact deadline and render disclosure"
+  "visible exact deadline and render disclosure",
+  "registered click handlers: rank→mode→fixed and modeled maps→rank, selected state and score change",
+  "all six modeled maps: same-mode, shrunken proxy and pooled rank estimates; solo/low-rank exclusion"
 ];
 console.log("[PASS] rankBandAdjustment regression: all measured corrections reached mode/map scoring and exact formula checks passed.");
 console.log(JSON.stringify(summary, null, 2));
