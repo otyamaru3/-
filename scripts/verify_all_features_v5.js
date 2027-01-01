@@ -184,8 +184,45 @@ rankedGuideKeys.filter(k => !guideRefCases.some(([mk]) => mk === k)).forEach(mk 
   assert(ref.includes('data-ranked-reference="none"'), `Unsupported direct reference was fabricated on ${mk}`);
 });
 assert(html.includes("data-ranked-ban-model=") && html.includes("data-ranked-counter-model=") && html.includes("data-ranked-hypothesis=\"' + escH(kind) + '\""), "Ranked guide estimate panel markup is missing");
-assert(html.includes("初手・後手｜サイト内モデル推定（確度△）") && html.includes("BAN候補（モデル推定・マップ別実測なし）") && html.includes("カウンター候補（構造モデル推定・確度△）"), "Ranked estimate labels/uncertainty notes missing from markup");
-console.log("[PASS] All 24 Ranked maps have 3+3 low-confidence first/late hypotheses, 3 BAN estimates and 3 structural counter hypotheses; 3 source-scoped references remain scoring-excluded and expire after 7 days; 21 unsupported direct references stay empty.");
+assert(html.includes("初手・後手｜サイト内モデル推定（確度△）") && html.includes("BAN候補（モデル推定・マップ別実測なし）") && html.includes("対面データ｜直接実測参考＋構造モデル推定"), "Ranked estimate labels/uncertainty notes missing from markup");
+rankedGuideKeys.forEach(mk => {
+  const refs = vm.runInContext(`window.rankedGuideObservedCounterRefs(${JSON.stringify(mk)})`, sandbox);
+  assert(Array.isArray(refs) && refs.every(x => Number.isFinite(x.winRate) && Number.isFinite(x.expectedDelta) && Number.isFinite(x.n) && x.n >= 300), `Malformed or undersampled direct counter reference on ${mk}`);
+});
+const nhDirect = vm.runInContext('window.rankedGuideMapObservedMatchups("knockout:new_horizons")', sandbox);
+assert(Array.isArray(nhDirect) && nhDirect.length === 8 && nhDirect.every(x => x.n >= 40 && Number.isFinite(Number(x.value.replace("−", "-")))), "New Horizons direct map matchup snapshot is incomplete or malformed");
+const anotherRankedMap = rankedGuideKeys.find(k => k !== "knockout:new_horizons");
+assert(Array.isArray(vm.runInContext(`window.rankedGuideMapObservedMatchups(${JSON.stringify(anotherRankedMap)})`, sandbox)) && vm.runInContext(`window.rankedGuideMapObservedMatchups(${JSON.stringify(anotherRankedMap)}).length`, sandbox) === 0, "Unverified map-specific matchup rows were fabricated");
+rankedGuideKeys.forEach(mk => {
+  const url = vm.runInContext(`window.rankedGuideBrawlZoneMapUrl(${JSON.stringify(mk)})`, sandbox);
+  const mode = vm.runInContext(`MAP_DATA.maps[${JSON.stringify(mk)}].mode`, sandbox);
+  const slug = mk.split(":")[1].replace(/_/g, "-");
+  assert(url === `https://brawlzone.net/maps/${mode.replace(/_/g, "-")}/${slug}`, `Incorrect/missing BrawlZone matchup URL for ${mk}: ${url}`);
+});
+[["8bit", "8-bit"], ["mr_p", "mr-p"], ["thunder_frogs", "thunder-frogs"], ["surge", "surge"]].forEach(([key, slug]) => {
+  const url = vm.runInContext(`window.rankedGuideBrawlZoneCounterUrl(${JSON.stringify(key)})`, sandbox);
+  assert(url === `https://brawlzone.net/brawlers/${slug}/counters`, `Incorrect per-brawler counter source link for ${key}`);
+});
+const snapshotCheck = (observed, expiry, now) => vm.runInContext(`window.rankedGuideSnapshotState(${JSON.stringify(observed)}, ${JSON.stringify(expiry)}, ${now})`, sandbox);
+const oldObserved = "2026-12-29T14:40:00+09:00", oldExpiry = "2027-01-05T14:40:00+09:00";
+const freshObserved = "2027-01-01T09:55:00+09:00", freshExpiry = "2027-01-08T09:55:00+09:00";
+[[oldObserved, oldExpiry], [freshObserved, freshExpiry]].forEach(([observed, expiry]) => {
+  const at = Date.parse(observed), end = Date.parse(expiry);
+  assert(snapshotCheck(observed, expiry, at).ok, `Snapshot is hidden at observed time ${observed}`);
+  assert(snapshotCheck(observed, expiry, end).ok, `Snapshot expired before its exact 7-day boundary ${expiry}`);
+  assert(!snapshotCheck(observed, expiry, end + 1).ok, `Snapshot remains visible after expiry ${expiry}`);
+  assert(!snapshotCheck(observed, expiry, at - 300001).ok, `Snapshot shown with device clock over 5 minutes before capture ${observed}`);
+  assert(snapshotCheck(observed, expiry, at - 300000).ok, `Snapshot unexpectedly hidden at the allowed 5-minute clock tolerance ${observed}`);
+});
+assert(!snapshotCheck("bad timestamp", oldExpiry, Date.now()).ok, "Malformed snapshot timestamp did not fail closed");
+const matchupLabel = vm.runInContext("window.rankedGuideMapObservedLabel", sandbox);
+assert(matchupLabel(nhDirect[0]).includes("通常より良い（原文 beats）") && matchupLabel(nhDirect[4]).includes("通常より悪い（原文 loses to）"), "BrawlZone direction labels were not preserved neutrally");
+assert(nhDirect.every(x => !/[有不]利/.test(matchupLabel(x))), "Map matchup source direction was overstated as absolute advantage/disadvantage");
+assert(html.includes("同キャラ対面") && html.includes("2027-01-05 14:40 JST") && html.includes("2027-01-08 09:55 JST") && html.includes("このマップの対面一覧（Matchups on this map）"), "Matchup quality caveat, exact freshness deadlines, or per-map source links missing");
+assert(html.includes("取得7日後") === false, "Stale generic matchup wording still says only a relative expiry rather than an explicit timestamp");
+const counterModelSource = vm.runInContext("window.rankedGuideCounterModel.toString()", sandbox);
+assert(!counterModelSource.includes("BZ_COUNTERS") && !counterModelSource.includes("rankedGuideObservedCounterRefs"), "All-rank direct matchup references leaked into the structural counter score");
+console.log("[PASS] All 24 Ranked maps have 3+3 low-confidence first/late hypotheses, 3 BAN estimates and 3 structural counter hypotheses; direct BrawlZone counter rows are shown separately only at n>=300; New Horizons has 8 map-specific rows (n>=40); all 24 source links, neutral direction labels, 7-day expiry boundaries and fail-closed timestamp handling verified; unsupported map rows stay unfilled and no direct data enters scoring.");
 
 // 7. Solo map reference HTML (15001012, 15001216, unknown)
 ["15001012", "15001216", "15001087", "99999999"].forEach(mid => {

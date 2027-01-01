@@ -1199,6 +1199,9 @@ body[data-tab="ranked"] .only-meta, body[data-tab="ranked"] .only-solo { display
 .rg-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--surface),rgba(20,29,46,.92));box-shadow:var(--shadow-card)}
 .rg-card h3{margin:0 0 8px;font-size:14.5px;color:var(--cyan)}
 .rg-card p,.rg-card li{font-size:12px;color:var(--muted);line-height:1.58;margin:4px 0}
+.rg-card a{color:#7dd3fc;text-decoration:underline;text-underline-offset:2px}
+.rg-card a:visited{color:#c4b5fd}
+.rg-card .rg-small{font-size:11.5px!important;color:#b5c7df!important;line-height:1.6}
 .rg-card ul{margin:4px 0 0 16px;padding:0}
 .rg-picks{display:grid;gap:7px}
 .rg-draft-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -1337,7 +1340,7 @@ body[data-tab="ranked"] .only-meta, body[data-tab="ranked"] .only-solo { display
       <div class="ranked-guide-hero">
         <span class="rg-kicker">RANKED / SEASON 52（2026-12-17〜2027-01-20）</span>
         <h2>⚔️ ガチバトル マップ攻略</h2>
-        <p>シーズン52の24マップについて、地形と初手・後手・BAN・対面の低確度モデル推定を表示します。マップ別の直接実測ではなく、独立参考統計は採点外で表示します。</p>
+        <p>シーズン52の24マップについて、地形・ドラフトのモデル推定とBrawlZoneの対面参考を分けて表示します。外部の相手別対面は順位や候補の採点に使用しません。</p>
       </div>
       <details class="mini-fold rg-caveat-fold"><summary>ℹ️ シーズン52照合・帯固定ルール（24/24マップ一致・上位帯主軸）</summary><div class="rg-caveat" id="rankedCaveat"></div></details>
       <div class="rg-mode-bar" id="rankedModeBar" role="group" aria-label="攻略モード絞込"></div>
@@ -9474,9 +9477,66 @@ function closeReport() {
     }).sort(function (a, b) { return b.weight - a.weight || a.mapRank - b.mapRank; }).slice(0, 3)
       .map(function (x) { x.confidence = "△"; x.source = "structural-model-only"; return x; });
   }
+  function rankedGuideObservedCounterRefs(key) {
+    var rows = []; try { rows = mapRankedList(key) || []; } catch (e) {}
+    var out = [];
+    rows.slice(0, 5).forEach(function (r, i) {
+      var target = r && r.e && r.e.k;
+      var source = target && BZ_COUNTERS && BZ_COUNTERS[target];
+      if (!source || !Array.isArray(source.c)) return;
+      var targetRank = r.ms && Number.isFinite(Number(r.ms.rank)) ? Number(r.ms.rank) : i + 1;
+      source.c.filter(function (x) {
+        return Array.isArray(x) && x[0] && Number.isFinite(Number(x[1])) && Number.isFinite(Number(x[2])) && Number.isFinite(Number(x[3])) && Number(x[3]) >= 300;
+      }).sort(function (a, b) { return Number(b[2]) - Number(a[2]) || Number(b[3]) - Number(a[3]); }).slice(0, 2).forEach(function (x) {
+        out.push({ counter: x[0], target: target, targetRank: targetRank, winRate: Number(x[1]), expectedDelta: Number(x[2]), n: Number(x[3]) });
+      });
+    });
+    return out;
+  }
+  function rankedGuideSnapshotState(observedAt, expiresAt, now) {
+    var observed = Date.parse(observedAt), expiry = Date.parse(expiresAt), current = Number(now);
+    if (!Number.isFinite(observed) || !Number.isFinite(expiry) || !Number.isFinite(current)) return { ok: false, reason: "閲覧日時を確認できないため値を非表示" };
+    if (current < observed - 5 * 60 * 1000) return { ok: false, reason: "端末時計が閲覧時刻より5分超前のため値を非表示" };
+    if (current > expiry) return { ok: false, reason: "7日間の表示期限を過ぎたため値を非表示" };
+    return { ok: true, expires: expiry };
+  }
+  function rankedGuideBrawlZoneMapUrl(key) {
+    var m = MAP_DATA.maps[key], slug = String(key || "").split(":")[1];
+    if (!m || !m.mode || !slug) return "";
+    return "https://brawlzone.net/maps/" + m.mode.replace(/_/g, "-") + "/" + slug.replace(/_/g, "-");
+  }
+  function rankedGuideBrawlZoneCounterUrl(k) {
+    var slug = String(k || "").replace(/_/g, "-");
+    if (slug === "8bit") slug = "8-bit";
+    return "https://brawlzone.net/brawlers/" + encodeURIComponent(slug) + "/counters";
+  }
+  function rankedGuideMapObservedLabel(x) {
+    if (!x || !x.a || !x.b) return "対面方向未確認";
+    var direction = x.result === "beats" ? "：通常より良い（原文 beats）" : (x.result === "loses" ? "：通常より悪い（原文 loses to）" : "：原文の方向未確認");
+    return jpOf(x.a) + " 対 " + jpOf(x.b) + direction;
+  }
+  function rankedGuideMapObservedMatchups(key) {
+    if (key !== "knockout:new_horizons") return [];
+    return [
+      { a: "brock", b: "nita", result: "beats", n: 50, value: "+34.4" },
+      { a: "piper", b: "jessie", result: "beats", n: 53, value: "+31.0" },
+      { a: "mina", b: "ruby", result: "beats", n: 47, value: "+30.5" },
+      { a: "brock", b: "meg", result: "beats", n: 77, value: "+29.3" },
+      { a: "ollie", b: "thunder_frogs", result: "loses", n: 41, value: "−24.5" },
+      { a: "rico", b: "mico", result: "loses", n: 61, value: "−27.5" },
+      { a: "ruby", b: "gray", result: "loses", n: 49, value: "−29.1" },
+      { a: "meeple", b: "pearl", result: "loses", n: 40, value: "−29.7" }
+    ];
+  }
   window.rankedGuideModelHypotheses = rankedGuideModelHypotheses;
   window.rankedGuideBanModel = rankedGuideBanModel;
   window.rankedGuideCounterModel = rankedGuideCounterModel;
+  window.rankedGuideObservedCounterRefs = rankedGuideObservedCounterRefs;
+  window.rankedGuideMapObservedMatchups = rankedGuideMapObservedMatchups;
+  window.rankedGuideSnapshotState = rankedGuideSnapshotState;
+  window.rankedGuideBrawlZoneMapUrl = rankedGuideBrawlZoneMapUrl;
+  window.rankedGuideBrawlZoneCounterUrl = rankedGuideBrawlZoneCounterUrl;
+  window.rankedGuideMapObservedLabel = rankedGuideMapObservedLabel;
   window.rankedGuideReferenceHtml = rankedGuideReferenceHtml;
   function compAdvice(cls, terrain, mode) {
     var parts = [];
@@ -9507,7 +9567,7 @@ function closeReport() {
     if (!sel || !out || !note || typeof MAP_DATA === "undefined" || !MAP_DATA.maps) return;
     var cat = MAP_DATA.maps;
     var allKeys = rankedKeys();
-    note.textContent = "シーズン52の固定プール24マップ。初手・後手はサイト内順位＋役割/地形、BANは有効期限内の上位帯モードBAN率＋マップ順位（期限外は順位のみ）、対面は役割・射程・特性からの低確度モデル推定です。いずれもマップ別先後/BAN/対面の直接実測ではありません。確認できた独立参考統計3件は採点外・7日で非表示。ダイヤ以下・全帯混在は主評価に不使用。";
+    note.textContent = "シーズン52の固定プール24マップ。初手・後手・BANはサイト内順位＋役割/地形等のモデル推定で、マップ別先後/BAN実測ではありません。対面は構造推定とBrawlZone直接対面の参考値を分離表示します。全ランク混在の対面参考はメイン採点・順位に不使用。確認できた独立参考統計3件は採点外・7日で非表示。ダイヤ以下・全帯混在は主評価に不使用。";
     if (mbar) {
       var btns = [{ id: "all", label: "全24" }].concat(MODE_ORDER.map(function (m) {
         return { id: m, label: (MODES[m] && MODES[m].label) || m };
@@ -9589,7 +9649,7 @@ function closeReport() {
       return '<div class="rg-pick" data-ranked-ban-model="' + escH(x.k) + '"><div class="rg-face-col">' + rgFace(x.k, jpOf(x.k), "sm") + '</div><div class="rg-pick-body"><div class="rg-pick-head"><span class="rg-hypo-badge">推定BAN候補・△</span><b>' + escH(jpOf(x.k)) + '</b></div><p>' + escH(sample + '。' + mapRank + '。' + (x.ban == null ? 'BAN値不足のためマップモデル順位から候補補完。' : 'BAN値はモード全体で、マップ固有値ではありません。')) + '</p></div></div>';
     }).join('') + '</div>';
     // 地図ごとに取得できる独立ソースを案内する。外部ページの順位はモデルへ取り込まない。
-    var bzMapUrl = "https://brawlzone.net/maps/" + m.mode.replace(/_/g, "-") + "/" + key.split(":")[1].replace(/_/g, "-");
+    var bzMapUrl = rankedGuideBrawlZoneMapUrl(key);
     // スナップショットの取得日時はページ閲覧日時であり、元データの更新時刻ではない。
     var bzRankReference = BZ_MAP_RANK_REFERENCE_20261231;
     var bzRef = bzRankReference[key];
@@ -9599,18 +9659,16 @@ function closeReport() {
     var btnObservedAt = "2026-12-31T23:25:00+09:00";
     var btnExpiresAt = "2027-01-07T23:25:00+09:00";
     function snapshotState(observedAt, expiresAt) {
-      var observed = Date.parse(observedAt), expiry = Date.parse(expiresAt), now = Date.now();
-      if (!Number.isFinite(observed) || !Number.isFinite(expiry)) return {ok:false, reason:"閲覧日時を確認できないため値を非表示"};
-      if (now < observed - 5 * 60 * 1000) return {ok:false, reason:"端末時計が閲覧時刻より5分超前のため値を非表示"};
-      if (now > expiry) return {ok:false, reason:"7日間の表示期限を過ぎたため値を非表示"};
-      return {ok:true, expires:expiry};
+      return rankedGuideSnapshotState(observedAt, expiresAt, Date.now());
     }
     var bzFresh = snapshotState(bzObservedAt, bzExpiresAt);
     var btnFresh = snapshotState(btnObservedAt, btnExpiresAt);
     if (window.__rankedReferenceExpiryTimer) clearTimeout(window.__rankedReferenceExpiryTimer);
     var banFresh = snapshotState("2027-01-01T07:14:00+09:00", "2027-01-08T07:14:00+09:00");
     var rankedRefFresh = snapshotState("2027-01-01T09:24:00+09:00", "2027-01-08T09:24:00+09:00");
-    var nextRefExpiry = [bzFresh, btnFresh, banFresh, rankedRefFresh].filter(function (s) { return s.ok; }).map(function (s) { return s.expires; }).sort(function (a,b) { return a-b; })[0];
+    var observedCounterFresh = snapshotState("2026-12-29T14:40:00+09:00", "2027-01-05T14:40:00+09:00");
+    var mapMatchupFresh = snapshotState("2027-01-01T09:55:00+09:00", "2027-01-08T09:55:00+09:00");
+    var nextRefExpiry = [bzFresh, btnFresh, banFresh, rankedRefFresh, observedCounterFresh, mapMatchupFresh].filter(function (s) { return s.ok; }).map(function (s) { return s.expires; }).sort(function (a,b) { return a-b; })[0];
     if (Number.isFinite(nextRefExpiry)) window.__rankedReferenceExpiryTimer = setTimeout(function () { renderRankedGuide(); }, Math.max(0, nextRefExpiry - Date.now() + 100));
     function refJp(k) { return jpOf(k === "8_bit" ? "8bit" : k); }
     function bzBandHtml(title, list) {
@@ -9634,9 +9692,20 @@ function closeReport() {
     var btnRefHtml = '<p class="rg-small" data-source-snapshot="brawltime">Brawl Time Ninjaの保存数値は現行ページとの不一致を確認したため表示停止。元ページの観測期間・マップ別母数は未確認。</p>';
     var rankedEvidenceHtml = rankedGuideReferenceHtml(key);
     var counterHypotheses = rankedGuideCounterModel(key);
-    var counterHtml = '<p class="rg-small"><span class="rg-hypo-badge">構造モデル・確度△</span> 相手構成・対面勝率は未確認。サイト内マップ順位上位5体に対する役割・射程・特性ベースの推定で、実測カウンターではありません。</p><div class="rg-picks">' + counterHypotheses.map(function (x) {
+    var observedFresh = observedCounterFresh.ok;
+    var mapObservedFresh = mapMatchupFresh.ok;
+    var observedCounterRefs = observedFresh ? rankedGuideObservedCounterRefs(key) : [];
+    var mapObservedMatchups = mapObservedFresh ? rankedGuideMapObservedMatchups(key) : [];
+    var observedCounterHtml = '<details><summary>BrawlZoneの直接対面参考（全ランク・マップ非特定）</summary><p class="rg-small">保存スナップショット：' + escH(BZ_COUNTERS_META.updated_at) + ' JST／表示期限：2027-01-05 14:40 JST／直近21日／Ranked全ランク。各行は対象キャラに対する対面勝率・BrawlZone表示の期待値差（単位・算出式は未確認）・対戦数。表示対象はサイト内マップ順位上位5体の対策候補から n≥300 の上位2件まで（表示フィルターであり、高ランク・統計的有意性の保証ではありません）。マップ別・選択ランク別ではなく、メイン採点には不使用。選出上位だけの参考で、採用構成などの影響も含みます。</p>' + (observedCounterRefs.length ? '<div class="rg-picks">' + observedCounterRefs.map(function (x) {
+      var delta = (x.expectedDelta >= 0 ? '+' : '') + x.expectedDelta.toFixed(1);
+      return '<div class="rg-pick" data-ranked-counter-observed="true" data-target="' + escH(x.target) + '"><div class="rg-face-col">' + rgFace(x.counter, jpOf(x.counter), "sm") + '</div><div class="rg-pick-body"><div class="rg-pick-head"><span class="rg-hypo-badge">直接対面・参考</span><span class="rg-rank">対象：マップモデル #' + escH(x.targetRank) + ' ' + escH(jpOf(x.target)) + '</span><b>' + escH(jpOf(x.counter)) + '</b></div><p>' + escH(jpOf(x.target)) + 'に対する勝率 ' + escH(x.winRate.toFixed(1)) + '%／期待値差 ' + escH(delta) + '／n=' + escH(x.n.toLocaleString("ja-JP")) + '。</p><a href="' + escH(rankedGuideBrawlZoneCounterUrl(x.target)) + '" target="_blank" rel="noopener noreferrer">' + escH(jpOf(x.target)) + 'の対面出典 ↗</a></div></div>';
+    }).join('') + '</div>' : '<p class="rg-small">' + (observedFresh ? '対象キャラの保存済み対面行はありません。' : '保存値は期限外または端末時刻を確認できないため非表示です。') + '</p>') + '<p><a href="https://brawlzone.net/brawlers" target="_blank" rel="noopener noreferrer">BrawlZoneで最新対面を確認 ↗</a></p></details>';
+    var mapObservedHtml = mapObservedMatchups.length ? '<details><summary>このマップの直接対面（BrawlZone・New Horizons）</summary><p class="rg-small">2027-01-01 09:55 JST確認／表示期限：2027-01-08 09:55 JST。マップページは40対戦以上の組み合わせを掲載。ページ全体139,756 Ranked戦は個々の対面数ではありません。個別対面のランク帯・観測期間・表示差の単位や計算式は未記載。元ページでは「その対面が通常より良い／悪い」例であり、直接勝率や確定有利とは限りません。小標本の極端値を集めた欄で、他マップに同キャラ対面の不自然な行もあるため、品質に注意。</p><ul>' + mapObservedMatchups.map(function (x) {
+      return '<li>' + escH(rankedGuideMapObservedLabel(x)) + '（n=' + escH(x.n) + '、BrawlZone表示差 ' + escH(x.value) + '）</li>';
+    }).join('') + '</ul><p><a href="https://brawlzone.net/maps/knockout/new-horizons" target="_blank" rel="noopener noreferrer">New Horizonsの対面一覧・原文 ↗</a></p></details>' : '<p class="rg-small">' + (key === 'knockout:new_horizons' && !mapObservedFresh ? '保存したマップ別対面は期限切れまたは時刻未確認のため非表示。' : 'このマップの相手別データは出典ページに掲載。') + ' ランク帯・期間・差の計算方法は不明で、元データの別マップには同キャラ対面の不自然な行もあるため、結果の解釈は要注意。少数試合・極端値の選出にも注意してください。</p><p><a href="' + escH(bzMapUrl) + '" target="_blank" rel="noopener noreferrer">このマップの対面一覧（Matchups on this map）↗</a></p>';
+    var counterHtml = '<p class="rg-small"><span class="rg-hypo-badge">構造モデル・確度△</span> 相手構成・このマップ専用の対面勝率は未確認。下記の構造候補はサイト内マップ順位上位5体に対する役割・射程・特性ベースの推定で、直接実測とは別です。</p><div class="rg-picks">' + counterHypotheses.map(function (x) {
       return '<div class="rg-pick" data-ranked-counter-model="' + escH(x.k) + '"><div class="rg-face-col">' + rgFace(x.k, x.jp, "sm") + '</div><div class="rg-pick-body"><div class="rg-pick-head"><span class="rg-hypo-badge">推定カウンター・△</span><span class="rg-rank">サイト内マップ順位 #' + escH(x.mapRank) + '</span><b>' + escH(x.jp) + '</b>' + ownBadge(x.k) + '</div><p>' + escH(x.reason) + '</p><p class="rg-small">構造上の対象候補：' + escH(x.targets.join('・')) + '。対面勝率・勝者側の実測ではありません。</p></div></div>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + observedCounterHtml + mapObservedHtml;
     var phases = MODE_PHASES[m.mode] || [["序盤", "中央と有利サイドの主導権を取る。"], ["中盤", "人数有利を作ってオブジェクト進行。"], ["終盤", "無理な交換を避けリードを守り切る。"]];
     var buildTargets = first.slice(0, 2).concat(late.slice(0, 1));
     var buildHtml = buildTargets.length
@@ -9664,7 +9733,7 @@ function closeReport() {
       + '<section class="rg-card"><h3>🗺️ 地形・構造メモ（適性は未検証）</h3><p>' + escH(terrainText) + '</p><p class="rg-small">モード：' + escH(modeLabel) + '（単一ソース: MAP_TERRAIN_STATS / MAP_DATA）</p></section>'
       + '<section class="rg-card"><h3>🚫 BAN候補（モデル推定・マップ別実測なし）</h3>' + banHtml + '</section>'
       + '<section class="rg-card"><h3>📊 サイト内モデル順位（推奨ではありません）</h3><p class="rg-small">上位3体を表示。確度・独立検証は未算定で、確定ピックではありません。順位はモード土台、マップ差分・地形等を合成したモデル出力です。</p>' + (mapLeaders ? '<div class="rg-picks">' + mapLeaders + '</div>' + (moreLeaders ? '<details><summary>モデル4〜10位を見る</summary><div class="rg-picks">' + moreLeaders + '</div></details>' : '') : '<div class="rg-empty">マップ順位未算定。</div>') + '<p class="rg-small">HQ保存マップ統計は上位帯・7日窓・取得後24時間以内の条件を満たす場合のみ採点に使用。保存版が期限外なら不使用。対象はHQ独自Elo推定のレジェンド以上／マスター以上で公式ランク確定ではありません。直近 ' + escH(HQ_HIGH_DATA.meta.recWindow) + '・フォーム ' + escH(HQ_HIGH_DATA.meta.formWindow) + '、取得 ' + escH(HQ_HIGH_DATA.meta.updated) + '。フォーム入力件数は重複する帯の最大値であり合計ではありません。期間は重複し、件数の厳密な定義は未確認です。</p></section>'
-      + '<section class="rg-card"><h3>🛡️ 初手・後手｜サイト内モデル推定（確度△）</h3><p class="rg-small">下記はサイト内マップ順位・役割/地形特性からの低確度モデル推定で、実測のドラフト勝率や確定推薦ではありません。相手構成未確認。BAN・対面は別カードでモデル推定として表示します。</p><div class="rg-draft-cols"><div class="rg-draft-block"><h4>初手候補（推定）</h4>' + renderPickCard(first, "first") + '</div><div class="rg-draft-block"><h4>後手候補（推定）</h4>' + renderPickCard(late, "late") + '</div></div></section>' + '<section class="rg-card"><h3>🎯 カウンター候補（構造モデル推定・確度△）</h3>' + counterHtml + '</section>'
+      + '<section class="rg-card"><h3>🛡️ 初手・後手｜サイト内モデル推定（確度△）</h3><p class="rg-small">下記はサイト内マップ順位・役割/地形特性からの低確度モデル推定で、実測のドラフト勝率や確定推薦ではありません。相手構成未確認。対面カードでは構造推定とBrawlZone直接対面参考を分けて表示します。</p><div class="rg-draft-cols"><div class="rg-draft-block"><h4>初手候補（推定）</h4>' + renderPickCard(first, "first") + '</div><div class="rg-draft-block"><h4>後手候補（推定）</h4>' + renderPickCard(late, "late") + '</div></div></section>' + '<section class="rg-card"><h3>🎯 対面データ｜直接実測参考＋構造モデル推定</h3>' + counterHtml + '</section>'
       + '<section class="rg-card"><h3>🧩 役割配分の一般ヒント（マップ別実測なし）</h3><ul>' + compAdvice(terrainCls, terrain, m.mode).map(function (t) { return '<li>' + escH(t) + '</li>'; }).join("") + '</ul></section>'
       + '<section class="rg-card"><h3>🔎 このマップとモードの外部データ</h3>' + modeReferenceHtml + bzRefHtml + btnRefHtml + rankedEvidenceHtml + '<p><a href="' + escH(bzMapUrl) + '" target="_blank" rel="noopener noreferrer" style="color:#9ad8ff">BrawlZoneでこのマップを見る ↗</a></p><p class="rg-small">rank×mapの直接上位5勝率があるマップでは、選択ランクの保存済み参考値だけを別表示します。値が未保存のランク／マップは補完しません。帯別キャラn・観測期間が未確認のため、いずれもモデル順位には加算していません。モード土台のrank×mode参考とは別データです。</p><p class="rg-small">人気・勝率だけで「罠」と断定せず、マップ固有の十分な根拠がない注意枠は表示しません。</p></section>'
       + '<section class="rg-card rg-full"><h3>⏱️ 一般的な立ち回り例（高帯実測未検証）</h3><div class="rg-phase">' + phases.map(function (ph) { return '<div><b>' + escH(ph[0]) + '</b>：' + escH(ph[1]) + '</div>'; }).join("") + '</div></section>'
@@ -9675,7 +9744,7 @@ function closeReport() {
       + '<a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener noreferrer">BrawlHub シーズン52一覧↗</a> ・ '
       + '<a href="https://brawlhq.com/meta/ranked" target="_blank" rel="noopener noreferrer">Brawl HQ（帯の推定方法）↗</a> ・ '
       + '<a href="https://brawltime.ninja/tier-list/ranked" target="_blank" rel="noopener noreferrer">Brawl Time Ninja Ranked ↗</a>。<br>'
-      + 'マップ専用の独立確度は未算定。BAN候補は上位帯モード全体BAN率＋マップモデル順位からの推定（BAN値が期限外なら順位のみ）、対面候補は役割・射程・特性からの構造推定で、どちらもマップ別実測ではありません。初手/後手も低確度モデル推定（相手構成未確認）として表示。3件の独立参考統計は採点・候補選出に不使用、調査日から7日で非表示。ダイヤ以下・全帯混在はメイン評価に不使用。各ソースの期間・母数・指標は個別に表示。GameWithは対象シーズン明記がないため非採用。</p>';
+      + 'マップ専用の独立確度は未算定。BAN候補は上位帯モード全体BAN率＋マップモデル順位からの推定、初手/後手も低確度モデル推定（相手構成未確認）。対面構造候補は役割・射程・特性からの推定。BrawlZoneの直接対面は保存済み全ランク・直近21日のマップ非特定参考と、New Horizonsで確認したマップ別行を分離表示し、いずれもメイン採点・推薦には不使用。マップ別対面の観測期間/rank帯/差分単位は未記載、他マップには同キャラ対面の不自然な行もある。3件の独立参考統計は採点・候補選出に不使用、調査日から7日で非表示。ダイヤ以下・全帯混在はメイン評価に不使用。各ソースの期間・母数・指標は個別に表示。GameWithは対象シーズン明記がないため非採用。</p>';
     var holder = document.createElement("div"); holder.innerHTML = html;
     while (holder.firstChild) out.appendChild(holder.firstChild);
   }
