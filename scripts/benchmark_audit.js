@@ -287,6 +287,15 @@ const report = vm.runInContext(`(() => {
     mapTerrainCount: Object.keys(MAP_TERRAIN).length,
     mapDataCount: Object.keys(MAP_DATA.maps).length,
     mapScopeCounts: Object.values(MAP_DATA.maps).reduce((a, m) => { const scope = m && m.scope || "missing"; a[scope] = (a[scope] || 0) + 1; return a; }, {}),
+    brawlhubAudit: (() => {
+      const matchups = BRAWLHUB_MATCHUPS_20270101 || {};
+      const stats = BRAWLHUB_CHARACTER_STATS_20270101 || {};
+      const meta = BRAWLHUB_CHARACTER_SOURCE_META_20270101 || {};
+      const keys = Object.keys(matchups);
+      const updateStates = Object.values(meta).reduce((a, m) => { const state = m && m.updateDateState || "missing"; a[state] = (a[state] || 0) + 1; return a; }, {});
+      const invalidProfiles = keys.filter(k => !stats[k] || !meta[k] || !Array.isArray(matchups[k]) || matchups[k].length !== 10 || !Array.isArray(stats[k].modes) || stats[k].modes.length !== 6 || !Array.isArray(stats[k].maps) || stats[k].maps.length !== 6 || [...(matchups[k] || []), ...(stats[k] ? [...(stats[k].modes || []), ...(stats[k].maps || [])] : [])].some(row => !Array.isArray(row) || !row[0] || !Number.isFinite(row[1]) || row[1] < 0 || row[1] > 100 || !Number.isInteger(row[2]) || row[2] <= 0));
+      return { profiles: keys.length, matchupRows: keys.reduce((n, k) => n + ((matchups[k] || []).length), 0), modeRows: keys.reduce((n, k) => n + ((stats[k] && stats[k].modes || []).length), 0), mapRows: keys.reduce((n, k) => n + ((stats[k] && stats[k].maps || []).length), 0), metadataProfiles: Object.keys(meta).length, rankBandsKnown: keys.filter(k => meta[k] && String(meta[k].rankScope || "").trim()).length, updateStates, invalidProfiles: invalidProfiles.length };
+    })(),
     bzHighAudit: (() => {
       const modes = ["brawl_ball", "gem_grab", "heist", "bounty", "hot_zone", "knockout"];
       return ["leg", "mas"].map(band => {
@@ -315,6 +324,7 @@ console.log(`ロード＆初回描画時間: ${loadMs} ms`);
 console.log(`対象キャラ数: ${report.rosterCount}（総合の算定保留: ${report.heldKs.join(", ") || "なし"}）`);
 console.log(`ソロ：モデル推定 ${report.rosterCount - report.soloUnscoredCount}/${report.rosterCount}体（実測順位ではない）。独立精度ベンチマークは未実施。`);
 console.log(`MAP_DATA: ${report.mapDataCount} (Ranked ${report.mapScopeCounts.ranked || 0} / rotation ${report.mapScopeCounts.rotation || 0} / rotation-only ${report.mapScopeCounts["rotation-only"] || 0}) / MAP_TERRAIN: ${report.mapTerrainCount}`);
+console.log(`BrawlHub個別ページ参照（採点には不使用）: ${JSON.stringify(report.brawlhubAudit)}`);
 console.log(`MY_PROFILE SHA-256: ${mpHash}`);
 console.log(`情報元監査件数:`, JSON.stringify(report.sourceAuditCounts));
 console.log("最新 BZ_HIGH_7D (overview / 6モード母数・採用行数):", JSON.stringify(report.bzHighAudit));
@@ -372,6 +382,7 @@ if (report.lowGears.length > 0) fails.push(`低採用ギア(<20%)残存 ${report
 if (report.mapDataCount !== 46) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待46)`);
 if (report.mapScopeCounts.ranked !== 24 || report.mapScopeCounts.rotation !== 18 || report.mapScopeCounts["rotation-only"] !== 4) fails.push(`MAP_DATA scope件数不一致: ${JSON.stringify(report.mapScopeCounts)} (期待: Ranked24/rotation18/rotation-only4)`);
 if (report.mapTerrainCount !== 46) fails.push(`MAP_TERRAIN件数=${report.mapTerrainCount} (期待46)`);
+if (report.brawlhubAudit.profiles !== 111 || report.brawlhubAudit.metadataProfiles !== 111 || report.brawlhubAudit.matchupRows !== 1110 || report.brawlhubAudit.modeRows !== 666 || report.brawlhubAudit.mapRows !== 666 || report.brawlhubAudit.rankBandsKnown !== 0 || report.brawlhubAudit.invalidProfiles !== 0 || report.brawlhubAudit.updateStates["different-day-year-missing"] !== 7 || report.brawlhubAudit.updateStates["same-day-year-missing"] !== 19 || report.brawlhubAudit.updateStates["unknown-or-blank"] !== 85) fails.push(`BrawlHub参照データの件数/日付ゲート不一致: ${JSON.stringify(report.brawlhubAudit)}`);
 if (report.soloUnscoredCount !== 0 || report.soloModelOnlyCount !== report.rosterCount || report.soloRankAudit.some(x => x.rows !== report.rosterCount || !x.fullPermutation || !x.finiteScores)) fails.push("Soloモデル順位が全キャラ完全順位/有限値ではない");
 if (report.mapEstimateAudit.rankedMaps !== 24 || report.mapEstimateAudit.rows !== 24 * report.rosterCount || report.mapEstimateAudit.invalid !== 0 || report.mapUnscoredCount !== 0) fails.push(`固定Ranked map score coverage不一致: ${JSON.stringify(report.mapEstimateAudit)}`);
 if (fails.length) {
