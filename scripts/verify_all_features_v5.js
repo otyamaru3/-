@@ -70,16 +70,16 @@ assert(keys.length === 111, `Expected 111 ROSTER, got ${keys.length}`);
 assert(vm.runInContext("Object.keys(SOLO_ROSTER).length", sandbox) === 111, "SOLO_ROSTER != 111");
 assert(vm.runInContext("Object.keys(ROLE_DATA).length", sandbox) === 111, "ROLE_DATA != 111");
 assert(vm.runInContext("Object.keys(CHAR_TRAITS).length", sandbox) === 111, "CHAR_TRAITS != 111");
-const EXPECTED_MAP_TERRAIN_COUNT = 43; // 42 previous classifications plus Opening Move
+const EXPECTED_MAP_TERRAIN_COUNT = 46; // current 43 plus Crimson Divide, Slippery Showdown and Puck City
 assert(vm.runInContext("Object.keys(MAP_TERRAIN).length", sandbox) === EXPECTED_MAP_TERRAIN_COUNT, `MAP_TERRAIN != ${EXPECTED_MAP_TERRAIN_COUNT}`);
-const EXPECTED_TERRAIN_STATS_COUNT = 45; // 43 classified maps plus 2 dedicated Solo map keys
+const EXPECTED_TERRAIN_STATS_COUNT = 48; // 46 classified maps plus 2 dedicated Solo map keys
 assert(vm.runInContext("Object.keys(MAP_TERRAIN_STATS).length", sandbox) === EXPECTED_TERRAIN_STATS_COUNT, `MAP_TERRAIN_STATS != ${EXPECTED_TERRAIN_STATS_COUNT}`);
 const terrainStatsOnly = vm.runInContext("Object.keys(MAP_TERRAIN_STATS).filter(k => !Object.prototype.hasOwnProperty.call(MAP_TERRAIN, k)).sort()", sandbox);
 assert(JSON.stringify(terrainStatsOnly) === JSON.stringify(["solo:15001012", "solo:15001216"]), `Unexpected terrain stats-only keys: ${JSON.stringify(terrainStatsOnly)}`);
 assert(vm.runInContext("SOLO_META.bm_total", sandbox) === 2645409, "SOLO_META.bm_total mismatch");
 assert(vm.runInContext("SOLO_META.bm_mean", sandbox) === 66.05, "SOLO_META.bm_mean mismatch");
 assert(vm.runInContext("PRO_YT_LATEST.videos.filter(v => v.scope === 'solo').length", sandbox) === 2, "Solo YT count should stay 2 (no duplicate nave1226)");
-console.log(`[PASS] Data coverage & Dec31 sync (111 brawlers, ${EXPECTED_MAP_TERRAIN_COUNT} terrain classifications, ${EXPECTED_TERRAIN_STATS_COUNT} terrain stats including 2 Solo-only keys, BM 2,645,409, solo YT 2 unique).`);
+console.log(`[PASS] Data coverage (111 brawlers, ${EXPECTED_MAP_TERRAIN_COUNT} terrain classifications, ${EXPECTED_TERRAIN_STATS_COUNT} terrain stats including 2 Solo-only keys, BM 2,645,409, solo YT 2 unique).`);
 
 // 4. Overall + 6 modes
 const modes = vm.runInContext("PRIO_MODES", sandbox);
@@ -127,33 +127,42 @@ assert(Object.values(soloTierRows).reduce((n, a) => n + a.length, 0) === 111, "S
 assert(vm.runInContext('confOf("edgar", "solo").modelOnly', sandbox) === true, "Solo confidence path is not unified with the estimate model");
 console.log("[PASS] Solo model-only estimates: 111/111, all/Top4/first-place complete ranks, source inputs restricted to high-rank overall v4 + CHAR_TRAITS; all △, uncalibrated, no low-rank/mixed Solo inputs.");
 
-// 6. Current 46-entry schema: 24 Ranked + 18 rotation + 4 rotation-only; 40 model-scored
+// 6. Current 46-entry schema: 24 Ranked + 18 rotation + 4 rotation-only; every map has scores, six by explicit low-confidence model.
 const mapKeys = vm.runInContext("Object.keys(MAP_DATA.maps)", sandbox);
 const EXPECTED_MAP_DATA_COUNT = 46;
-const UNCOMPUTED_MAPS = ["basket_brawl:ball_hog", "brawl_ball:bustling_business"];
-const UNMODELED_MAPS = ["brawl_arena:crimson_divide", "brawl_hockey:slippery_showdown", "solo:15001087", "super_hockey:puck_city"];
+const MODEL_ESTIMATE_MAPS = ["basket_brawl:ball_hog", "brawl_ball:bustling_business", "brawl_arena:crimson_divide", "brawl_hockey:slippery_showdown", "super_hockey:puck_city", "solo:15001087"];
 const mapScopeCounts = vm.runInContext('Object.keys(MAP_DATA.maps).reduce((a,k)=>{const q=MAP_DATA.maps[k].scope||"missing";a[q]=(a[q]||0)+1;return a;},{})', sandbox);
 assert(mapKeys.length === EXPECTED_MAP_DATA_COUNT, `MAP_DATA.maps != ${EXPECTED_MAP_DATA_COUNT}, got ${mapKeys.length}`);
 assert(mapScopeCounts.ranked === 24 && mapScopeCounts.rotation === 18 && mapScopeCounts["rotation-only"] === 4, `MAP_DATA scope counts mismatch: ${JSON.stringify(mapScopeCounts)}`);
-assert(UNCOMPUTED_MAPS.every(k => mapKeys.includes(k)), "Known uncomputed map entries missing from MAP_DATA");
-const rotationOnlyKeys = new Set(vm.runInContext('Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="rotation-only")', sandbox));
-assert(UNMODELED_MAPS.every(k => mapKeys.includes(k) && rotationOnlyKeys.has(k)), "Known rotation-only maps missing or accidentally modeled");
+assert(JSON.stringify(vm.runInContext("Object.keys(MAP_MODEL_ESTIMATE_CONFIG).sort()", sandbox)) === JSON.stringify(MODEL_ESTIMATE_MAPS.slice().sort()), "Explicit model-estimate map config keys mismatch");
 mapKeys.forEach(mk => {
   const ml = vm.runInContext(`mapRankedList(${JSON.stringify(mk)})`, sandbox);
-  if (UNCOMPUTED_MAPS.includes(mk) || UNMODELED_MAPS.includes(mk)) {
-    assert(ml.length === 0, `Uncomputed/rotation-only map ${mk} unexpectedly has scored rows`);
-    return;
-  }
   assert(ml.length === 111, `map ${mk} length != 111`);
   ml.forEach(r => {
     noBad(r.ms.score, `map:${mk}:${r.e.k}`);
-    assert(r.ms.tAdj >= -4 * 1.5 && r.ms.tAdj <= 4 * 1.5, `tAdj out of range on ${mk}:${r.e.k}: ${r.ms.tAdj}`);
+    assert(r.ms.tAdj >= -4 * 1.5 && r.ms.tAdj <= 4 * 1.5, `tAdj out of range on ${mk}:${r.e.k}`);
   });
   const th = vm.runInContext(`terrainTagsHtml(${JSON.stringify(mk)}, true)`, sandbox);
   assert(th.includes("公式v70.892.1"), `terrainTagsHtml missing version on ${mk}`);
   noBad(th, `terrainTagsHtml:${mk}`);
 });
-console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} map entries checked (24 Ranked / 18 rotation / 4 rotation-only): 40 scored maps cleanly; ${UNCOMPUTED_MAPS.length} pending maps plus ${UNMODELED_MAPS.length} rotation-only maps have no guessed rows.`);
+const modelMapAudit = vm.runInContext(`(() => { const out={}; Object.keys(MAP_MODEL_ESTIMATE_CONFIG).forEach(k=>{const st=mapStatsOfBase(k); const rows=mapRankedList(k); out[k]={rows:rows.length,finite:rows.every(r=>r.ms&&Number.isFinite(r.ms.score)),estimated:rows.every(r=>r.ms&&r.ms.estimateOnly===true&&r.ms.modelEstimate===true&&r.ms.estimateConfidence==="△"&&r.ms.raw.measured===false),n:st&&st._meta&&st._meta.directMapBattles,calibrated:st&&st._meta&&st._meta.calibrated,ranked:st&&st._meta&&st._meta.modelEstimateCount,cap:MAP_MODEL_ESTIMATE_CONFIG[k].terrainCap,maxTerrain:Math.max(...rows.map(r=>Math.abs(r.ms.tAdj||0)))};}); return out; })()`, sandbox);
+MODEL_ESTIMATE_MAPS.forEach(k => { const a=modelMapAudit[k]; assert(a && a.rows===111 && a.finite && a.estimated && a.n===0 && a.calibrated===false && a.ranked===111, `Model estimate audit invalid for ${k}: ${JSON.stringify(a)}`); assert(a.maxTerrain <= a.cap + 0.05, `Terrain shrink cap exceeded for ${k}: ${JSON.stringify(a)}`); });
+assert(vm.runInContext('mapStatsOfBase("basket_brawl:ball_hog").shelly.raw.baseInput', sandbox) === "brawl_ball", "Ball Hog proxy base mismatch");
+assert(vm.runInContext('mapStatsOfBase("brawl_arena:crimson_divide").shelly.raw.baseInput', sandbox) === "overall-v4", "Crimson Divide should use neutral overall v4 base");
+assert(vm.runInContext('mapStatsOfBase("solo:15001087").shelly.raw.baseInput', sandbox) === "solo-model-all", "Truth should use dedicated Solo estimate model");
+const modelDisclosure = vm.runInContext('(() => { currentMap="solo:15001087"; currentMode="solo"; const r=mapRankedList(currentMap)[0]; return mapFormulaHtml()+mapBreakdownHtml(r)+mapBadgesHtml(r.ms); })()', sandbox);
+assert(modelDisclosure.includes("モデル推定△") && modelDisclosure.includes("独立精度検証") && modelDisclosure.includes("勝率・ピック率・試合数は未取得"), "Model map disclosure is incomplete");
+const soloModelTop = vm.runInContext('mapModelTopHtml("solo:15001087",3)', sandbox);
+assert(soloModelTop.includes("マップ別モデル推定") && soloModelTop.includes("確度△") && soloModelTop.includes("勝率・ピック率ではありません"), "Solo map model TOP3 lacks estimate disclosure");
+vm.runInContext('currentMap="basket_brawl:ball_hog"; currentMode="basket_brawl"; currentRankTier="pro";', sandbox);
+const estimatePro = vm.runInContext('mapRankedList("basket_brawl:ball_hog").map(r=>r.ms.score)', sandbox);
+vm.runInContext('currentRankTier="legendary";', sandbox);
+const estimateLegendary = vm.runInContext('mapRankedList("basket_brawl:ball_hog").map(r=>r.ms.score)', sandbox);
+assert(JSON.stringify(estimatePro) === JSON.stringify(estimateLegendary), "Unsupported rank deltas must not alter explicit proxy-model map estimates");
+vm.runInContext('currentMap="all"; currentMode="all"; currentRankTier="pro";', sandbox);
+console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} maps scored for all 111 brawlers; six explicit △ model-only estimates have finite scores, no measured map n, bounded terrain adjustment and no unsupported rank delta.`);
+console.log("[PASS] Six-map basis checks: Ball Hog/Bustling/Hockey use documented Brawl Ball proxy, Crimson Divide uses overall v4, Truth uses Solo-specific model; formula/card labels distinguish model output from measured facts.");
 const fixedMapAudit = vm.runInContext(`(() => { const keys=Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked"); let rows=0, estimated=0, other=0, invalid=0; keys.forEach(k=>mapRankedList(k).forEach(r=>{if(!r.ms||!Number.isFinite(r.ms.score)){invalid++;return;}rows++;if(r.ms.estimateOnly)estimated++;else other++;})); return {maps:keys.length,rows,estimated,other,invalid}; })()`, sandbox);
 assert(fixedMapAudit.maps === 24 && fixedMapAudit.rows === 24 * 111 && fixedMapAudit.invalid === 0 && fixedMapAudit.estimated > 0, `Ranked map score/estimate coverage invalid: ${JSON.stringify(fixedMapAudit)}`);
 const anyEstimateMap = vm.runInContext('Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked").find(k=>mapRankedList(k).some(r=>r.ms&&r.ms.estimateOnly))', sandbox);

@@ -371,7 +371,7 @@ if (report.bzHighAudit.some(x => x.modeCount !== 6 || Object.values(x.rowCounts)
 if (report.lowGears.length > 0) fails.push(`低採用ギア(<20%)残存 ${report.lowGears.length}件`);
 if (report.mapDataCount !== 46) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待46)`);
 if (report.mapScopeCounts.ranked !== 24 || report.mapScopeCounts.rotation !== 18 || report.mapScopeCounts["rotation-only"] !== 4) fails.push(`MAP_DATA scope件数不一致: ${JSON.stringify(report.mapScopeCounts)} (期待: Ranked24/rotation18/rotation-only4)`);
-if (report.mapTerrainCount !== 43) fails.push(`MAP_TERRAIN件数=${report.mapTerrainCount} (期待43)`);
+if (report.mapTerrainCount !== 46) fails.push(`MAP_TERRAIN件数=${report.mapTerrainCount} (期待46)`);
 if (report.soloUnscoredCount !== 0 || report.soloModelOnlyCount !== report.rosterCount || report.soloRankAudit.some(x => x.rows !== report.rosterCount || !x.fullPermutation || !x.finiteScores)) fails.push("Soloモデル順位が全キャラ完全順位/有限値ではない");
 if (report.mapEstimateAudit.rankedMaps !== 24 || report.mapEstimateAudit.rows !== 24 * report.rosterCount || report.mapEstimateAudit.invalid !== 0 || report.mapUnscoredCount !== 0) fails.push(`固定Ranked map score coverage不一致: ${JSON.stringify(report.mapEstimateAudit)}`);
 if (fails.length) {
