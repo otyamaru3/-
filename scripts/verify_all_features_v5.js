@@ -130,15 +130,21 @@ assert(Object.values(soloTierRows).reduce((n, a) => n + a.length, 0) === 111, "S
 assert(vm.runInContext('confOf("edgar", "solo").modelOnly', sandbox) === true, "Solo confidence path is not unified with the estimate model");
 console.log("[PASS] Solo model-only estimates: 111/111, all/Top4/first-place complete ranks, source inputs restricted to high-rank overall v4 + CHAR_TRAITS; all △, uncalibrated, no low-rank/mixed Solo inputs.");
 
-// 6. Current 46-entry schema: 24 Ranked + 18 rotation + 4 rotation-only; every map has scores, six by explicit low-confidence model.
+// Latest 47-entry schema: 46 scored maps plus the Wipeout display-only rotation map.
 const mapKeys = vm.runInContext("Object.keys(MAP_DATA.maps)", sandbox);
-const EXPECTED_MAP_DATA_COUNT = 46;
+const EXPECTED_MAP_DATA_COUNT = 47;
+const DISPLAY_ONLY_MAPS = ["wipeout:palette_hangout"];
 const MODEL_ESTIMATE_MAPS = ["basket_brawl:ball_hog", "brawl_ball:bustling_business", "brawl_arena:crimson_divide", "brawl_hockey:slippery_showdown", "super_hockey:puck_city", "solo:15001087"];
 const mapScopeCounts = vm.runInContext('Object.keys(MAP_DATA.maps).reduce((a,k)=>{const q=MAP_DATA.maps[k].scope||"missing";a[q]=(a[q]||0)+1;return a;},{})', sandbox);
 assert(mapKeys.length === EXPECTED_MAP_DATA_COUNT, `MAP_DATA.maps != ${EXPECTED_MAP_DATA_COUNT}, got ${mapKeys.length}`);
-assert(mapScopeCounts.ranked === 24 && mapScopeCounts.rotation === 18 && mapScopeCounts["rotation-only"] === 4, `MAP_DATA scope counts mismatch: ${JSON.stringify(mapScopeCounts)}`);
+assert(mapScopeCounts.ranked === 24 && mapScopeCounts.rotation === 18 && mapScopeCounts["rotation-only"] === 5, `MAP_DATA scope counts mismatch: ${JSON.stringify(mapScopeCounts)}`);
+DISPLAY_ONLY_MAPS.forEach(k => {
+  const info = vm.runInContext(`(() => { const k=${JSON.stringify(k)}, m=MAP_DATA.maps[k]; return {m, terrain:MAP_TERRAIN[k] || null, stats:MAP_TERRAIN_STATS[k] || null, rows:mapRankedList(k).length}; })()`, sandbox);
+  assert(info.m && info.m.scope === "rotation-only" && info.m.mode === "wipeout" && info.m.id === "15001201" && info.m.img === "assets/maps/15001201.webp" && info.terrain === null && info.stats === null && info.rows === 0, `Display-only map status changed: ${k}: ${JSON.stringify(info)}`);
+  assert(fs.existsSync(path.resolve(__dirname, "..", info.m.img)), `Display-only map image missing: ${info.m.img}`);
+});
 assert(JSON.stringify(vm.runInContext("Object.keys(MAP_MODEL_ESTIMATE_CONFIG).sort()", sandbox)) === JSON.stringify(MODEL_ESTIMATE_MAPS.slice().sort()), "Explicit model-estimate map config keys mismatch");
-mapKeys.forEach(mk => {
+mapKeys.filter(mk => !DISPLAY_ONLY_MAPS.includes(mk)).forEach(mk => {
   const ml = vm.runInContext(`mapRankedList(${JSON.stringify(mk)})`, sandbox);
   assert(ml.length === 111, `map ${mk} length != 111`);
   ml.forEach(r => {
@@ -168,7 +174,7 @@ assert(proxyBasis.kind === "proxy-mode" && proxyBasis.mode === "brawl_ball" && p
 const proxyDisclosure = vm.runInContext('mapFormulaHtml()', sandbox);
 assert(proxyDisclosure.includes("代理モード") && proxyDisclosure.includes("実測ではなく"), "Proxy rank estimate must be visibly distinguished from measurements");
 vm.runInContext('currentMap="all"; currentMode="all"; currentRankTier="pro";', sandbox);
-console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} maps scored for all 111 brawlers; six explicit △ model-only estimates have finite scores, no measured map n, bounded terrain adjustment and explicitly labeled proxy rank estimates.`);
+console.log(`[PASS] ${EXPECTED_MAP_DATA_COUNT - DISPLAY_ONLY_MAPS.length} supported maps scored for all 111 brawlers; 1 Wipeout map is display-only (terrain and rankings not available); six explicit △ model-only estimates have finite scores, no measured map n, bounded terrain adjustment and explicitly labeled proxy rank estimates.`);
 console.log("[PASS] Six-map basis checks: Ball Hog/Bustling/Hockey use documented Brawl Ball proxy, Crimson Divide uses overall v4, Truth uses Solo-specific model; formula/card labels distinguish model output from measured facts.");
 const fixedMapAudit = vm.runInContext(`(() => { const keys=Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked"); let rows=0, estimated=0, other=0, invalid=0; keys.forEach(k=>mapRankedList(k).forEach(r=>{if(!r.ms||!Number.isFinite(r.ms.score)){invalid++;return;}rows++;if(r.ms.estimateOnly)estimated++;else other++;})); return {maps:keys.length,rows,estimated,other,invalid}; })()`, sandbox);
 assert(fixedMapAudit.maps === 24 && fixedMapAudit.rows === 24 * 111 && fixedMapAudit.invalid === 0 && fixedMapAudit.estimated > 0, `Ranked map score/estimate coverage invalid: ${JSON.stringify(fixedMapAudit)}`);
