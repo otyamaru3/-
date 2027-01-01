@@ -168,12 +168,13 @@ rankedGuideKeys.forEach(mk => {
 const guideRefCases = [
   ["bounty:dry_season", ["DraftMeta", "ベル", "1,003 games", "52.9%", "Masters+ Ranked"]],
   ["bounty:shooting_star", ["DraftMeta", "ビー", "350 games", "64.0%", "Masters+ Ranked"]],
-  ["knockout:new_horizons", ["Brawl Lab", "エリザベス", "Piper", "1,182 games", "50.0%", "7.01%", "Elite+ Ranked"]]
+  ["knockout:new_horizons", ["Brawl Lab", "エリザベス", "Piper", "集計1,097件", "49.8%", "7.09%", "Elite+ Ranked"]]
 ];
 guideRefCases.forEach(([mk, needles]) => {
   const ref = vm.runInContext(`window.rankedGuideReferenceHtml(${JSON.stringify(mk)}, Date.parse("2027-01-04T12:00:00+09:00"))`, sandbox);
   assert(ref.includes('data-ranked-reference="visible"'), `Valid reference snapshot hidden on ${mk}`);
   needles.forEach(n => assert(ref.includes(n), `Scoped reference detail ${n} missing on ${mk}`));
+  if (mk === "knockout:new_horizons") assert(!ref.includes("1,182") && !ref.includes("7.01%"), "Overall Brawl Lab values leaked into Elite+ reference");
   assert(ref.includes("採点・候補選出") && ref.includes('rel="noopener noreferrer"'), `Reference-only/source-link caveat missing on ${mk}`);
   const expired = vm.runInContext(`window.rankedGuideReferenceHtml(${JSON.stringify(mk)}, Date.parse("2027-01-09T12:00:00+09:00"))`, sandbox);
   assert(expired.includes('data-ranked-reference="expired"') && !needles.some(n => n.includes("%") && expired.includes(n)), `Expired values still visible on ${mk}`);
