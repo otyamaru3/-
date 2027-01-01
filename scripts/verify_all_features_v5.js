@@ -70,9 +70,9 @@ assert(keys.length === 111, `Expected 111 ROSTER, got ${keys.length}`);
 assert(vm.runInContext("Object.keys(SOLO_ROSTER).length", sandbox) === 111, "SOLO_ROSTER != 111");
 assert(vm.runInContext("Object.keys(ROLE_DATA).length", sandbox) === 111, "ROLE_DATA != 111");
 assert(vm.runInContext("Object.keys(CHAR_TRAITS).length", sandbox) === 111, "CHAR_TRAITS != 111");
-const EXPECTED_MAP_TERRAIN_COUNT = 42; // current candidate schema: terrain classification includes 3v3 + registered Solo maps
+const EXPECTED_MAP_TERRAIN_COUNT = 43; // 42 previous classifications plus Opening Move
 assert(vm.runInContext("Object.keys(MAP_TERRAIN).length", sandbox) === EXPECTED_MAP_TERRAIN_COUNT, `MAP_TERRAIN != ${EXPECTED_MAP_TERRAIN_COUNT}`);
-const EXPECTED_TERRAIN_STATS_COUNT = 44; // 42 classified maps plus 2 dedicated Solo map keys
+const EXPECTED_TERRAIN_STATS_COUNT = 45; // 43 classified maps plus 2 dedicated Solo map keys
 assert(vm.runInContext("Object.keys(MAP_TERRAIN_STATS).length", sandbox) === EXPECTED_TERRAIN_STATS_COUNT, `MAP_TERRAIN_STATS != ${EXPECTED_TERRAIN_STATS_COUNT}`);
 const terrainStatsOnly = vm.runInContext("Object.keys(MAP_TERRAIN_STATS).filter(k => !Object.prototype.hasOwnProperty.call(MAP_TERRAIN, k)).sort()", sandbox);
 assert(JSON.stringify(terrainStatsOnly) === JSON.stringify(["solo:15001012", "solo:15001216"]), `Unexpected terrain stats-only keys: ${JSON.stringify(terrainStatsOnly)}`);
@@ -127,14 +127,14 @@ assert(Object.values(soloTierRows).reduce((n, a) => n + a.length, 0) === 111, "S
 assert(vm.runInContext('confOf("edgar", "solo").modelOnly', sandbox) === true, "Solo confidence path is not unified with the estimate model");
 console.log("[PASS] Solo model-only estimates: 111/111, all/Top4/first-place complete ranks, source inputs restricted to high-rank overall v4 + CHAR_TRAITS; all △, uncalibrated, no low-rank/mixed Solo inputs.");
 
-// 6. Current 45-entry schema: 24 Ranked + 17 rotation + 4 rotation-only; 39 model-scored
+// 6. Current 46-entry schema: 24 Ranked + 18 rotation + 4 rotation-only; 40 model-scored
 const mapKeys = vm.runInContext("Object.keys(MAP_DATA.maps)", sandbox);
-const EXPECTED_MAP_DATA_COUNT = 45;
+const EXPECTED_MAP_DATA_COUNT = 46;
 const UNCOMPUTED_MAPS = ["basket_brawl:ball_hog", "brawl_ball:bustling_business"];
 const UNMODELED_MAPS = ["brawl_arena:crimson_divide", "brawl_hockey:slippery_showdown", "solo:15001087", "super_hockey:puck_city"];
 const mapScopeCounts = vm.runInContext('Object.keys(MAP_DATA.maps).reduce((a,k)=>{const q=MAP_DATA.maps[k].scope||"missing";a[q]=(a[q]||0)+1;return a;},{})', sandbox);
 assert(mapKeys.length === EXPECTED_MAP_DATA_COUNT, `MAP_DATA.maps != ${EXPECTED_MAP_DATA_COUNT}, got ${mapKeys.length}`);
-assert(mapScopeCounts.ranked === 24 && mapScopeCounts.rotation === 17 && mapScopeCounts["rotation-only"] === 4, `MAP_DATA scope counts mismatch: ${JSON.stringify(mapScopeCounts)}`);
+assert(mapScopeCounts.ranked === 24 && mapScopeCounts.rotation === 18 && mapScopeCounts["rotation-only"] === 4, `MAP_DATA scope counts mismatch: ${JSON.stringify(mapScopeCounts)}`);
 assert(UNCOMPUTED_MAPS.every(k => mapKeys.includes(k)), "Known uncomputed map entries missing from MAP_DATA");
 const rotationOnlyKeys = new Set(vm.runInContext('Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="rotation-only")', sandbox));
 assert(UNMODELED_MAPS.every(k => mapKeys.includes(k) && rotationOnlyKeys.has(k)), "Known rotation-only maps missing or accidentally modeled");
@@ -153,7 +153,7 @@ mapKeys.forEach(mk => {
   assert(th.includes("公式v70.892.1"), `terrainTagsHtml missing version on ${mk}`);
   noBad(th, `terrainTagsHtml:${mk}`);
 });
-console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} map entries checked (24 Ranked / 17 rotation / 4 rotation-only): 39 scored maps cleanly; ${UNCOMPUTED_MAPS.length} pending maps plus ${UNMODELED_MAPS.length} rotation-only maps have no guessed rows.`);
+console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} map entries checked (24 Ranked / 18 rotation / 4 rotation-only): 40 scored maps cleanly; ${UNCOMPUTED_MAPS.length} pending maps plus ${UNMODELED_MAPS.length} rotation-only maps have no guessed rows.`);
 const fixedMapAudit = vm.runInContext(`(() => { const keys=Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked"); let rows=0, estimated=0, other=0, invalid=0; keys.forEach(k=>mapRankedList(k).forEach(r=>{if(!r.ms||!Number.isFinite(r.ms.score)){invalid++;return;}rows++;if(r.ms.estimateOnly)estimated++;else other++;})); return {maps:keys.length,rows,estimated,other,invalid}; })()`, sandbox);
 assert(fixedMapAudit.maps === 24 && fixedMapAudit.rows === 24 * 111 && fixedMapAudit.invalid === 0 && fixedMapAudit.estimated > 0, `Ranked map score/estimate coverage invalid: ${JSON.stringify(fixedMapAudit)}`);
 const anyEstimateMap = vm.runInContext('Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked").find(k=>mapRankedList(k).some(r=>r.ms&&r.ms.estimateOnly))', sandbox);
@@ -208,6 +208,63 @@ rankedGuideKeys.filter(k => !guideRefCases.some(([mk]) => mk === k)).forEach(mk 
 });
 assert(html.includes("data-ranked-ban-model=") && html.includes("data-ranked-counter-model=") && html.includes("data-ranked-hypothesis=\"' + escH(kind) + '\""), "Ranked guide estimate panel markup is missing");
 assert(html.includes("初手・後手｜サイト内モデル推定（確度△）") && html.includes("BAN候補（モデル推定・マップ別実測なし）") && html.includes("対面データ｜直接実測参考＋構造モデル推定"), "Ranked estimate labels/uncertainty notes missing from markup");
+// BrawlHub snapshots are observational references, not model inputs.
+const bhRefs = vm.runInContext('BRAWLHUB_MAP_REFERENCE_20270101', sandbox);
+assert(Object.keys(bhRefs).length === 4, 'Expected four BrawlHub map snapshots');
+let bhRows = 0;
+Object.entries(bhRefs).forEach(([mk, ref]) => {
+  assert(mapKeys.includes(mk) && /^https:\/\/brawlhub\.gg\/ja\/maps\/[a-z0-9-]+\/$/.test(ref.url), `Invalid BrawlHub map source: ${mk}`);
+  const captured = Date.parse(ref.updated), end = captured + 3 * 86400000;
+  ['mythic', 'legendary', 'masters'].forEach((band, i) => {
+    const [games, rows] = ref.bands[band];
+    assert(Number.isInteger(games) && games > 0 && rows.length === 5, `Invalid BrawlHub band snapshot ${mk}:${band}`);
+    rows.forEach(([key, pick, win]) => {
+      assert(keys.includes(key) && Number.isFinite(pick) && pick >= 0 && pick <= 100 && Number.isFinite(win) && win >= 0 && win <= 100, `Invalid BrawlHub row ${mk}:${band}:${key}`);
+      bhRows++;
+    });
+    const text = vm.runInContext(`brawlhubMapReferenceHtml(${JSON.stringify(mk)}, ${JSON.stringify(band)}, ${captured})`, sandbox);
+    const names = ['エリート', 'レジェンド', 'マスター'];
+    assert(text.includes('data-brawlhub-reference="observed"') && text.includes(names[i]) && names.every((name, j) => j === i || !text.includes(name)), `Wrong BrawlHub band displayed ${mk}:${band}`);
+    assert(text.includes('直近30日') && text.includes('キャラ別母数は未確認') && text.includes('採点には不使用'), `BrawlHub scope absent ${mk}:${band}`);
+    noBad(text, `brawlhub:${mk}:${band}`);
+  });
+  ['pro', 'diamond'].forEach(band => {
+    const text = vm.runInContext(`brawlhubMapReferenceHtml(${JSON.stringify(mk)}, ${JSON.stringify(band)}, ${captured})`, sandbox);
+    assert(['エリート','レジェンド','マスター'].every(n => text.includes(n)) && text.includes(band === 'pro' ? 'プロ単独の測定ではありません' : 'ダイヤ以下の値は保存・採点していません'), `Wrong fallback BrawlHub band display: ${mk}:${band}`);
+  });
+  const get = t => vm.runInContext(`brawlhubMapReferenceHtml(${JSON.stringify(mk)}, 'masters', ${t})`, sandbox);
+  assert(get(captured - 1).includes('data-brawlhub-reference="expired"'), `Future BrawlHub snapshot displayed: ${mk}`);
+  assert(get(end).includes('data-brawlhub-reference="observed"') && get(end + 1).includes('data-brawlhub-reference="expired"'), `BrawlHub expiry boundary incorrect: ${mk}`);
+  const before = vm.runInContext(`JSON.stringify(mapRankedList(${JSON.stringify(mk)}).map(r=>[r.e.k,r.ms.score,r.ms.rank]))`, sandbox);
+  vm.runInContext(`BRAWLHUB_MAP_REFERENCE_20270101[${JSON.stringify(mk)}].bands.masters[1][0][2] = 0`, sandbox);
+  const after = vm.runInContext(`JSON.stringify(mapRankedList(${JSON.stringify(mk)}).map(r=>[r.e.k,r.ms.score,r.ms.rank]))`, sandbox);
+  assert(before === after, `BrawlHub reference mutation changed scores: ${mk}`);
+});
+assert(bhRows === 60, `Unexpected BrawlHub row count: ${bhRows}`);
+const sameDayPatch = vm.runInContext(`(() => { const old = ROSTER[0].patchDate; ROSTER[0].patchDate = '2027-01-01'; try { return brawlhubMapReferenceHtml('gem_grab:gem_fort','masters',Date.parse('2027-01-01T14:00:00+09:00')); } finally { ROSTER[0].patchDate = old; } })()`, sandbox);
+assert(sameDayPatch.includes('data-brawlhub-reference="expired"'), 'Same-day patch with unknown time must invalidate snapshot');
+const opening = vm.runInContext(`(() => {const s=MAP_DATA.active.slots.find(x=>x.key==='knockout:opening_move');const m=MAP_DATA.maps['knockout:opening_move'];const t=MAP_TERRAIN_STATS['knockout:opening_move'];return {s,m:{scope:m.scope,mode:m.mode},t,cls:MAP_TERRAIN['knockout:opening_move']};})()`, sandbox);
+assert(opening.s && opening.s.id === '15001210' && opening.s.predicted === false && opening.s.sourceState === 'confirmed-live' && opening.s.startUtc === '2027-01-01T02:00:00.000Z' && opening.s.endUtc === '2027-01-02T02:00:00.000Z', 'Opening Move verified slot incorrect');
+assert(opening.m.scope === 'rotation' && opening.m.mode === 'knockout' && opening.cls === 'wall' && opening.t.id === 15001210 && opening.t.openPct === 67.4 && fs.existsSync(path.join(__dirname, '..', 'assets/maps/15001210.webp')), 'Opening Move terrain/image registration incorrect');
+console.log('[PASS] BrawlHub: 4 maps × 3 bands × 5 rows, display scope, future/3-day/same-day-patch expiry, score separation and confirmed Opening Move slot/image/terrain verified.');
+const bhSlugs = vm.runInContext('BRAWLHUB_BRAWLER_SLUGS', sandbox);
+assert(Object.keys(bhSlugs).length === 111 && keys.every(k => /^[a-z0-9-]+$/.test(bhSlugs[k])), 'BrawlHub verified brawler link coverage invalid');
+[['8bit','8-bit'],['rt','r-t'],['elizabeth','piper'],['larry','larry-lawrie']].forEach(([k, slug]) => assert(bhSlugs[k] === slug, `BrawlHub slug mismatch for ${k}`));
+keys.forEach(k => {
+  const link = vm.runInContext(`brawlhubBrawlerLink(${JSON.stringify(k)})`, sandbox);
+  assert(link.includes(`https://brawlhub.gg/ja/brawlers/${bhSlugs[k]}/`) && link.includes('rel="noopener noreferrer"'), `BrawlHub character link invalid: ${k}`);
+  assert(vm.runInContext(`sheetHtml(${JSON.stringify(k)})`, sandbox).includes(link), `Character sheet link absent: ${k}`);
+});
+const bhCharacter = (k, opponent, t) => vm.runInContext(`brawlhubCharacterReferenceHtml(${JSON.stringify(k)},${JSON.stringify(opponent)},${t})`, sandbox);
+const bhDay = Date.parse('2027-01-01T00:00:00+09:00');
+[['shelly','mortis','57%','636,488'],['shelly','vince','37%','146,539'],['nori','doug','42%','107,206'],['nori','barley','63%','82,296']].forEach(([k, opponent, rate, count]) => {
+  const ref = bhCharacter(k, opponent, bhDay + 86400000);
+  assert(ref.includes(rate) && ref.includes(count) && ref.includes('視点 vs') && ref.includes('ランク帯不明') && ref.includes('主採点・候補選定には不使用'), `BrawlHub matchup scope/value invalid: ${k}:${opponent}`);
+  assert(!bhCharacter(k, opponent, bhDay - 1).includes(rate) && !bhCharacter(k, opponent, bhDay + 3 * 86400000 + 1).includes(rate), `BrawlHub matchup freshness invalid: ${k}:${opponent}`);
+});
+const sameDayCharacter = vm.runInContext(`(() => { const old=ROSTER[0].patchDate; ROSTER[0].patchDate='2027-01-01'; try { return brawlhubCharacterReferenceHtml('shelly','mortis',Date.parse('2027-01-01T14:00:00+09:00')); } finally { ROSTER[0].patchDate=old; } })()`, sandbox);
+assert(!sameDayCharacter.includes('57%') && sameDayCharacter.includes('BrawlHub詳細'), 'Character matchup did not hide on same-day balance change');
+console.log('[PASS] BrawlHub character references: all 111 verified slugs, four directionally labeled team-mode examples, safe links, 3-day/same-day patch expiry.');
 rankedGuideKeys.forEach(mk => {
   const refs = vm.runInContext(`window.rankedGuideObservedCounterRefs(${JSON.stringify(mk)})`, sandbox);
   assert(Array.isArray(refs) && refs.every(x => Number.isFinite(x.winRate) && Number.isFinite(x.expectedDelta) && Number.isFinite(x.n) && x.n >= 300), `Malformed or undersampled direct counter reference on ${mk}`);
@@ -376,9 +433,9 @@ const lowGearCnt = vm.runInContext(`Object.keys(BUILDS).reduce((s,k)=>s+((BUILDS
 assert(lowGearCnt === 0, `low adoption gears remain: ${lowGearCnt}`);
 // Source audit UI check
 assert(els.get("metaSources").innerHTML.includes("src-audit") && els.get("soloSources").innerHTML.includes("src-audit"), "SOURCE_AUDIT UI missing");
-assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 34, "SOURCE_AUDIT length != 34");
+assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 36, "SOURCE_AUDIT length != 36");
 const auditStatusCounts = vm.runInContext("SOURCE_AUDIT.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1,a),{})", sandbox);
-assert(auditStatusCounts.reference === 3 && auditStatusCounts.active === 12 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
+assert(auditStatusCounts.reference === 5 && auditStatusCounts.active === 12 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
 const rankBandSource = vm.runInContext('SOURCE_AUDIT.find(x => x.name === "BrawlZone 1/1 ランク×モード全表")', sandbox);
 assert(rankBandSource && rankBandSource.status === "active" && rankBandSource.upd === "2027-01-01 10:30 JST" && rankBandSource.n.includes("18表"), "New rank-band model evidence audit row missing or stale");
 const auditUi = els.get("metaSources").innerHTML + els.get("soloSources").innerHTML;
@@ -408,7 +465,7 @@ assert(winsorCnt >= 10 && winsorCnt <= 45, "winsorCnt unexpected: " + winsorCnt)
 assert(vm.runInContext(`sheetHtml("rey").includes("暫定") && sheetHtml("pierce").includes("ル2") && sheetHtml("chuck").includes("隠れ職人")`, sandbox), "sheetHtml badges missing");
 vm.runInContext(`renderPriority();`, sandbox);
 assert(els.get("prioBody").innerHTML.includes("暫") && !/\bNaN\b/.test(els.get("prioBody").innerHTML), "prioBody provisional mark missing");
-console.log("[PASS] Dec31 round2 + Jan1 rank-band evidence verified (rey/ruby provisional resolved, Gene Heist held, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=34 [active=12, ref=7, reference=3, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
+console.log("[PASS] Dec31 round2 + Jan1 rank-band evidence verified (rey/ruby provisional resolved, Gene Heist held, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=36 [active=12, ref=7, reference=5, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
 
 // Current-score explanations must not describe retired weights or stale inputs as active.
 vm.runInContext('currentMode="bounty"; currentMap="bounty:layer_cake";', sandbox);
