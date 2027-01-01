@@ -6,8 +6,8 @@
  *
  * 検証内容:
  *  1. PRO_YT_RAW_FULL 全クリエイターとの順位相関（Spearman ρ）
- *  2. 上位10体・20体一致率（YT平均・BZ_RANKS_7D 2026-12-30参照）
- *  3. 高BAN・高勝率一致（BZ_RANKS_7D 2026-12-30参照）
+ *  2. 上位10体・20体一致率（YT平均・BZ_RANKS_7D 2027-01-02参照）
+ *  3. 高BAN・高勝率一致（BZ_RANKS_7D 2027-01-02参照）
  *  4. 大きな外れキャラ TOP10（現行総合 vs YT統合/BZ Masters）
  *  5. 嫌われBAN・人気使用バイアス誤抑制/検知チェック（総合3v3＋ソロ）
  *  6. 確度◎/○/△ 分布・縮小動作（総合・ソロ）
@@ -144,7 +144,7 @@ const report = vm.runInContext(`(() => {
   const top20HitYT = ovTop20.filter(k => ytTop20.includes(k)).length;
   const ytAvgRho = spearman(ytKeys.map(k => exactByK[k]), ytKeys.map(k => ytAvgByK[k]));
 
-  // 4. BZ_RANKS_7D 2026-12-30参照（高BAN・高勝率・TOP10/20）
+  // 4. BZ_RANKS_7D 2027-01-02参照（高BAN・高勝率・TOP10/20）
   const mz = (BZ_RANKS_7D && BZ_RANKS_7D.ranks && BZ_RANKS_7D.ranks.masters) ? BZ_RANKS_7D.ranks.masters.rows : {};
   const mzKeys = Object.keys(mz).filter(k => rankByK[k] != null);
   const mzWrArr = mzKeys.map(k => mz[k][2]);
@@ -320,7 +320,7 @@ const report = vm.runInContext(`(() => {
 const mpLine = html.split("\n").find(l => l.startsWith("const MY_PROFILE"));
 const mpHash = crypto.createHash("sha256").update(mpLine, "utf8").digest("hex");
 
-console.log("=== ブロスタ分析サイト 自動採点ベンチマーク (2027-01-01 JST) ===");
+console.log("=== ブロスタ分析サイト 自動採点ベンチマーク (2027-01-02 JST) ===");
 console.log(`ロード＆初回描画時間: ${loadMs} ms`);
 console.log(`対象キャラ数: ${report.rosterCount}（総合の算定保留: ${report.heldKs.join(", ") || "なし"}）`);
 console.log(`ソロ：モデル推定 ${report.rosterCount - report.soloUnscoredCount}/${report.rosterCount}体（実測順位ではない）。独立精度ベンチマークは未実施。`);
@@ -338,7 +338,7 @@ Object.entries(report.ytCorrs).forEach(([cid, v]) => {
 });
 console.log(`  => YT統合平均相関: ρ=${report.ytAvgRho} | TOP10一致: ${report.top10HitYT}/10 | TOP20一致: ${report.top20HitYT}/20`);
 
-console.log("\n[3] BZ_RANKS_7D (2026-12-30参照スナップショット) 照合:");
+console.log("\n[3] BZ_RANKS_7D (2027-01-02参照スナップショット) 照合:");
 console.log(`  => 勝率相関: ρ=${report.bzWrRho} | BAN相関: ρ=${report.bzBanRho}`);
 console.log(`  => 高BAN TOP10 のうち現行TOP20入り: ${report.bzBanInTop20}/10`);
 console.log(`  => 高勝率(n>=5000) TOP10 のうち現行TOP20入り: ${report.bzWrInTop20}/10`);
@@ -380,10 +380,10 @@ const fails = [];
 if (report.bzResidualAnomalies > 0) fails.push(`BZ残存異常値 ${report.bzResidualAnomalies}件`);
 if (report.bzHighAudit.some(x => x.modeCount !== 6 || Object.values(x.rowCounts).some(n => !(n > 0)) || x.invalidRows.length)) fails.push("BZ_HIGH_7Dの6モード欠落・空データ・異常行");
 if (report.lowGears.length > 0) fails.push(`低採用ギア(<20%)残存 ${report.lowGears.length}件`);
-if (report.mapDataCount !== 47) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待47)`);
-if (report.mapScopeCounts.ranked !== 24 || report.mapScopeCounts.rotation !== 18 || report.mapScopeCounts["rotation-only"] !== 5) fails.push(`MAP_DATA scope件数不一致: ${JSON.stringify(report.mapScopeCounts)} (期待: Ranked24/rotation18/rotation-only5)`);
+if (report.mapDataCount !== 53) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待53)`);
+if (report.mapScopeCounts.ranked !== 24 || report.mapScopeCounts.rotation !== 19 || report.mapScopeCounts["rotation-only"] !== 10) fails.push(`MAP_DATA scope件数不一致: ${JSON.stringify(report.mapScopeCounts)} (期待: Ranked24/rotation19/rotation-only10)`);
 if (report.mapTerrainCount !== 46) fails.push(`MAP_TERRAIN件数=${report.mapTerrainCount} (期待46個の採点対応マップ)`);
-if (JSON.stringify(report.displayOnlyMapKeys) !== JSON.stringify(["wipeout:palette_hangout"])) fails.push(`表示専用マップの識別不一致: ${JSON.stringify(report.displayOnlyMapKeys)} (期待: Wipeout Palette Hangoutのみ)`);
+if (JSON.stringify(report.displayOnlyMapKeys) !== JSON.stringify(["wipeout:palette_hangout", "brawl_hockey:arabesque", "brawl_arena:silver_highlands", "wipeout_5v5:big_battle_basin", "duels:warriors_way", "solo:15000950"])) fails.push(`表示専用マップの識別不一致: ${JSON.stringify(report.displayOnlyMapKeys)} (期待: Palette Hangout＋5件のrotation-only)`);
 if (report.brawlhubAudit.profiles !== 111 || report.brawlhubAudit.metadataProfiles !== 111 || report.brawlhubAudit.matchupRows !== 1110 || report.brawlhubAudit.modeRows !== 666 || report.brawlhubAudit.mapRows !== 666 || report.brawlhubAudit.rankBandsKnown !== 0 || report.brawlhubAudit.invalidProfiles !== 0 || report.brawlhubAudit.updateStates["different-day-year-missing"] !== 7 || report.brawlhubAudit.updateStates["same-day-year-missing"] !== 19 || report.brawlhubAudit.updateStates["unknown-or-blank"] !== 85) fails.push(`BrawlHub参照データの件数/日付ゲート不一致: ${JSON.stringify(report.brawlhubAudit)}`);
 if (report.soloUnscoredCount !== 0 || report.soloModelOnlyCount !== report.rosterCount || report.soloRankAudit.some(x => x.rows !== report.rosterCount || !x.fullPermutation || !x.finiteScores)) fails.push("Soloモデル順位が全キャラ完全順位/有限値ではない");
 if (report.mapEstimateAudit.rankedMaps !== 24 || report.mapEstimateAudit.rows !== 24 * report.rosterCount || report.mapEstimateAudit.invalid !== 0 || report.mapUnscoredCount !== 0) fails.push(`固定Ranked map score coverage不一致: ${JSON.stringify(report.mapEstimateAudit)}`);

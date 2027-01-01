@@ -79,6 +79,8 @@ assert(JSON.stringify(terrainStatsOnly) === JSON.stringify(["solo:15001012", "so
 assert(vm.runInContext("SOLO_META.bm_total", sandbox) === 2645409, "SOLO_META.bm_total mismatch");
 assert(vm.runInContext("SOLO_META.bm_mean", sandbox) === 66.05, "SOLO_META.bm_mean mismatch");
 assert(vm.runInContext("PRO_YT_LATEST.videos.filter(v => v.scope === 'solo').length", sandbox) === 2, "Solo YT count should stay 2 (no duplicate nave1226)");
+const ashAudit = vm.runInContext(`(() => { const v=PRO_YT_RAW_FULL.ash0101, tierSizes=v.tiers.map(t=>t.size), clear=v.tiers.map(t=>t.keys.length); return {total:v.total,tierSizes,clear,latest:PRO_YT_LATEST.videos.some(x=>x.id==="ash0101"),weight:YT_INDEP_W.ash0101}; })()`, sandbox);
+assert(ashAudit.total === 109 && JSON.stringify(ashAudit.tierSizes) === JSON.stringify([8,27,23,20,23,10]) && JSON.stringify(ashAudit.clear) === JSON.stringify([8,26,23,20,22,10]) && ashAudit.latest && ashAudit.weight === 0.9, `Ash Jan 1 table normalization/source weight invalid: ${JSON.stringify(ashAudit)}`);
 console.log(`[PASS] Data coverage (111 brawlers, ${EXPECTED_MAP_TERRAIN_COUNT} terrain classifications, ${EXPECTED_TERRAIN_STATS_COUNT} terrain stats including 2 Solo-only keys, BM 2,645,409, solo YT 2 unique).`);
 
 // 4. Overall + 6 modes
@@ -130,21 +132,23 @@ assert(Object.values(soloTierRows).reduce((n, a) => n + a.length, 0) === 111, "S
 assert(vm.runInContext('confOf("edgar", "solo").modelOnly', sandbox) === true, "Solo confidence path is not unified with the estimate model");
 console.log("[PASS] Solo model-only estimates: 111/111, all/Top4/first-place complete ranks, source inputs restricted to high-rank overall v4 + CHAR_TRAITS; all △, uncalibrated, no low-rank/mixed Solo inputs.");
 
-// Latest 47-entry schema: 46 scored maps plus the Wipeout display-only rotation map.
+// Latest 53-entry schema: 46 scored maps, six display-only rotation maps, and unscored Fires Across.
 const mapKeys = vm.runInContext("Object.keys(MAP_DATA.maps)", sandbox);
-const EXPECTED_MAP_DATA_COUNT = 47;
-const DISPLAY_ONLY_MAPS = ["wipeout:palette_hangout"];
+const EXPECTED_MAP_DATA_COUNT = 53;
+const DISPLAY_ONLY_MAPS = ["wipeout:palette_hangout", "brawl_hockey:arabesque", "brawl_arena:silver_highlands", "wipeout_5v5:big_battle_basin", "duels:warriors_way", "solo:15000950"];
+const UNSCORED_MAPS = [...DISPLAY_ONLY_MAPS, "heist:fires_across"];
 const MODEL_ESTIMATE_MAPS = ["basket_brawl:ball_hog", "brawl_ball:bustling_business", "brawl_arena:crimson_divide", "brawl_hockey:slippery_showdown", "super_hockey:puck_city", "solo:15001087"];
 const mapScopeCounts = vm.runInContext('Object.keys(MAP_DATA.maps).reduce((a,k)=>{const q=MAP_DATA.maps[k].scope||"missing";a[q]=(a[q]||0)+1;return a;},{})', sandbox);
 assert(mapKeys.length === EXPECTED_MAP_DATA_COUNT, `MAP_DATA.maps != ${EXPECTED_MAP_DATA_COUNT}, got ${mapKeys.length}`);
-assert(mapScopeCounts.ranked === 24 && mapScopeCounts.rotation === 18 && mapScopeCounts["rotation-only"] === 5, `MAP_DATA scope counts mismatch: ${JSON.stringify(mapScopeCounts)}`);
-DISPLAY_ONLY_MAPS.forEach(k => {
+assert(mapScopeCounts.ranked === 24 && mapScopeCounts.rotation === 19 && mapScopeCounts["rotation-only"] === 10, `MAP_DATA scope counts mismatch: ${JSON.stringify(mapScopeCounts)}`);
+UNSCORED_MAPS.forEach(k => {
   const info = vm.runInContext(`(() => { const k=${JSON.stringify(k)}, m=MAP_DATA.maps[k]; return {m, terrain:MAP_TERRAIN[k] || null, stats:MAP_TERRAIN_STATS[k] || null, rows:mapRankedList(k).length}; })()`, sandbox);
-  assert(info.m && info.m.scope === "rotation-only" && info.m.mode === "wipeout" && info.m.id === "15001201" && info.m.img === "assets/maps/15001201.webp" && info.terrain === null && info.stats === null && info.rows === 0, `Display-only map status changed: ${k}: ${JSON.stringify(info)}`);
+  const expectedScope = k === "heist:fires_across" ? "rotation" : "rotation-only";
+  assert(info.m && info.m.scope === expectedScope && info.m.img === `assets/maps/${info.m.id}.webp` && info.terrain === null && info.stats === null && info.rows === 0, `Unscored rotation map status changed: ${k}: ${JSON.stringify(info)}`);
   assert(fs.existsSync(path.resolve(__dirname, "..", info.m.img)), `Display-only map image missing: ${info.m.img}`);
 });
 assert(JSON.stringify(vm.runInContext("Object.keys(MAP_MODEL_ESTIMATE_CONFIG).sort()", sandbox)) === JSON.stringify(MODEL_ESTIMATE_MAPS.slice().sort()), "Explicit model-estimate map config keys mismatch");
-mapKeys.filter(mk => !DISPLAY_ONLY_MAPS.includes(mk)).forEach(mk => {
+mapKeys.filter(mk => !UNSCORED_MAPS.includes(mk)).forEach(mk => {
   const ml = vm.runInContext(`mapRankedList(${JSON.stringify(mk)})`, sandbox);
   assert(ml.length === 111, `map ${mk} length != 111`);
   ml.forEach(r => {
@@ -174,7 +178,7 @@ assert(proxyBasis.kind === "proxy-mode" && proxyBasis.mode === "brawl_ball" && p
 const proxyDisclosure = vm.runInContext('mapFormulaHtml()', sandbox);
 assert(proxyDisclosure.includes("代理モード") && proxyDisclosure.includes("実測ではなく"), "Proxy rank estimate must be visibly distinguished from measurements");
 vm.runInContext('currentMap="all"; currentMode="all"; currentRankTier="pro";', sandbox);
-console.log(`[PASS] ${EXPECTED_MAP_DATA_COUNT - DISPLAY_ONLY_MAPS.length} supported maps scored for all 111 brawlers; 1 Wipeout map is display-only (terrain and rankings not available); six explicit △ model-only estimates have finite scores, no measured map n, bounded terrain adjustment and explicitly labeled proxy rank estimates.`);
+console.log(`[PASS] 46 maps scored for all 111 brawlers; six rotation maps are display-only and Fires Across is unscored until direct evidence exists; six explicit △ model-only estimates have finite scores, no measured map n, bounded terrain adjustment and explicitly labeled proxy rank estimates.`);
 console.log("[PASS] Six-map basis checks: Ball Hog/Bustling/Hockey use documented Brawl Ball proxy, Crimson Divide uses overall v4, Truth uses Solo-specific model; formula/card labels distinguish model output from measured facts.");
 const fixedMapAudit = vm.runInContext(`(() => { const keys=Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked"); let rows=0, estimated=0, other=0, invalid=0; keys.forEach(k=>mapRankedList(k).forEach(r=>{if(!r.ms||!Number.isFinite(r.ms.score)){invalid++;return;}rows++;if(r.ms.estimateOnly)estimated++;else other++;})); return {maps:keys.length,rows,estimated,other,invalid}; })()`, sandbox);
 assert(fixedMapAudit.maps === 24 && fixedMapAudit.rows === 24 * 111 && fixedMapAudit.invalid === 0 && fixedMapAudit.estimated > 0, `Ranked map score/estimate coverage invalid: ${JSON.stringify(fixedMapAudit)}`);
@@ -266,8 +270,11 @@ assert(bhRows === 60, `Unexpected BrawlHub row count: ${bhRows}`);
 const sameDayPatch = vm.runInContext(`(() => { const old = ROSTER[0].patchDate; ROSTER[0].patchDate = '2027-01-01'; try { return brawlhubMapReferenceHtml('gem_grab:gem_fort','masters',Date.parse('2027-01-01T14:00:00+09:00')); } finally { ROSTER[0].patchDate = old; } })()`, sandbox);
 assert(sameDayPatch.includes('data-brawlhub-reference="expired"'), 'Same-day patch with unknown time must invalidate snapshot');
 const opening = vm.runInContext(`(() => {const s=MAP_DATA.active.slots.find(x=>x.key==='knockout:opening_move');const m=MAP_DATA.maps['knockout:opening_move'];const t=MAP_TERRAIN_STATS['knockout:opening_move'];return {s,m:{scope:m.scope,mode:m.mode},t,cls:MAP_TERRAIN['knockout:opening_move']};})()`, sandbox);
-assert(opening.s && opening.s.id === '15001210' && opening.s.predicted === false && opening.s.sourceState === 'confirmed-live' && opening.s.startUtc === '2027-01-01T02:00:00.000Z' && opening.s.endUtc === '2027-01-02T02:00:00.000Z', 'Opening Move verified slot incorrect');
+assert(opening.s && opening.s.id === '15001210' && opening.s.predicted === false && opening.s.sourceState === 'confirmed-live' && opening.s.startUtc === '2027-01-01T22:14:00.000Z' && opening.s.endUtc === '2027-01-02T02:00:00.000Z', 'Opening Move verified slot incorrect');
 assert(opening.m.scope === 'rotation' && opening.m.mode === 'knockout' && opening.cls === 'wall' && opening.t.id === 15001210 && opening.t.openPct === 67.4 && fs.existsSync(path.join(__dirname, '..', 'assets/maps/15001210.webp')), 'Opening Move terrain/image registration incorrect');
+const rotationNow = vm.runInContext(`(() => ({slots:MAP_DATA.active.slots,solo:MAP_DATA.active.solo,fof:MAP_DATA.maps["solo:15000950"],fofRows:mapRankedList("solo:15000950").length}))()`, sandbox);
+assert(rotationNow.slots.length === 10 && rotationNow.slots.every(x => x.predicted === false && x.sourceState === "confirmed-live" && x.startUtc === "2027-01-01T22:14:00.000Z") && rotationNow.slots.some(x => x.key === "heist:fires_across"), "2027-01-02 verified active rotation gate/coverage incorrect");
+assert(rotationNow.solo.key === "solo:15000950" && rotationNow.solo.id === "15000950" && rotationNow.solo.mapOnly && !rotationNow.solo.rows && !rotationNow.solo.gamesBtn && rotationNow.fof.scope === "rotation-only" && rotationNow.fofRows === 0, "Solo Feast or Famine must be map-only and must not inherit Truth stats");
 console.log('[PASS] BrawlHub: 4 maps × 3 bands × 5 rows, display scope, future/3-day/same-day-patch expiry, score separation and confirmed Opening Move slot/image/terrain verified.');
 const bhSlugs = vm.runInContext('BRAWLHUB_BRAWLER_SLUGS', sandbox);
 assert(Object.keys(bhSlugs).length === 111 && keys.every(k => /^[a-z0-9-]+$/.test(bhSlugs[k])), 'BrawlHub verified brawler link coverage invalid');
@@ -362,7 +369,7 @@ const matchupLabel = vm.runInContext("window.rankedGuideMapObservedLabel", sandb
 assert(matchupLabel(nhDirect[0]).includes("通常より良い（原文 beats）") && matchupLabel(nhDirect[4]).includes("通常より悪い（原文 loses to）"), "BrawlZone direction labels were not preserved neutrally");
 assert(nhDirect.every(x => !/[有不]利/.test(matchupLabel(x))), "Map matchup source direction was overstated as absolute advantage/disadvantage");
 assert(html.includes("同キャラ対面") && html.includes("2027-01-05 14:40 JST") && html.includes("2027-01-08 09:55 JST") && html.includes("このマップの対面一覧（Matchups on this map）"), "Matchup quality caveat, exact freshness deadlines, or per-map source links missing");
-assert(html.includes("帯補正の期限は2027-01-08 10:30 JST") && html.includes("観測日以降の大規模調整が確認された場合も直ちに除外します"), "Rank correction deadline or post-patch invalidation disclosure missing");
+assert(html.includes("帯補正の期限は2027-01-09 06:53 JST") && html.includes("観測日以降の大規模調整が確認された場合も直ちに除外します"), "Rank correction deadline or post-patch invalidation disclosure missing");
 const counterModelSource = vm.runInContext("window.rankedGuideCounterModel.toString()", sandbox);
 assert(!counterModelSource.includes("BZ_COUNTERS") && !counterModelSource.includes("rankedGuideObservedCounterRefs"), "All-rank direct matchup references leaked into the structural counter score");
 console.log("[PASS] All 24 Ranked maps have 3+3 low-confidence first/late hypotheses, 3 BAN estimates and 3 structural counter hypotheses; direct BrawlZone counter rows are shown separately only at n>=300; New Horizons has 8 map-specific rows (n>=40); all 24 source links, neutral direction labels, 7-day expiry boundaries and fail-closed timestamp handling verified; unsupported map rows stay unfilled and no direct data enters scoring.");
@@ -500,8 +507,8 @@ assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 37, "SOURCE_AUDIT len
 const auditStatusCounts = vm.runInContext("SOURCE_AUDIT.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1,a),{})", sandbox);
 assert(auditStatusCounts.reference === 6 && auditStatusCounts.active === 12 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
 assert(vm.runInContext(`(() => { const t=USER_OVERALL_TIER_REF.tiers; const k=Object.keys(t).reduce((a,n)=>a.concat(t[n]),[]); return Object.keys(t).map(n=>t[n].length).join(",")==="9,32,32,27,9" && k.length===109 && new Set(k).size===109 && k.every(x=>Object.prototype.hasOwnProperty.call(FACE_INDEX,x)) && USER_OVERALL_TIER_REF.unrated.join(",")==="wendy,dynamike" && !k.includes("wendy") && !k.includes("dynamike") && USER_OVERALL_TIER_REF_W===12; })()`, sandbox), "overall image tier mapping must contain 109 unique known keys, leave Wendy/Dynamike unrated, and cap at 12%");
-const rankBandSource = vm.runInContext('SOURCE_AUDIT.find(x => x.name === "BrawlZone 1/1 ランク×モード全表")', sandbox);
-assert(rankBandSource && rankBandSource.status === "active" && rankBandSource.upd === "2027-01-01 10:30 JST" && rankBandSource.n.includes("18表"), "New rank-band model evidence audit row missing or stale");
+const rankBandSource = vm.runInContext('SOURCE_AUDIT.find(x => x.name === "BrawlZone 1/2 ランク×モード全表")', sandbox);
+assert(rankBandSource && rankBandSource.status === "active" && rankBandSource.upd === "2027-01-02 06:53 JST" && rankBandSource.n.includes("1,917掲載行"), "New rank-band model evidence audit row missing or stale");
 const imageAudit = vm.runInContext('SOURCE_AUDIT.find(x => x.name === "ユーザー提供・総合Tier参考画像")', sandbox);
 assert(imageAudit && imageAudit.status === "reference" && imageAudit.n.includes("109体") && imageAudit.note.includes("実測") && imageAudit.note.includes("判読できない"), "user image audit row missing or overstates evidence");
 const auditUi = els.get("metaSources").innerHTML + els.get("soloSources").innerHTML;

@@ -41,7 +41,7 @@ const document = {
   createElement(tag) { return makeEl(tag); }, addEventListener() {},
   body: makeEl("body"), documentElement: makeEl("html")
 };
-let testNow = Date.parse("2027-01-01T10:30:00+09:00");
+let testNow = Date.parse("2027-01-02T06:53:00+09:00");
 class TestDate extends Date { static now() { return testNow; } }
 const sandbox = {
   console, Math, Date: TestDate, JSON, Object, Array, String, Number, Boolean, RegExp, Error, Set, Map,
@@ -254,13 +254,13 @@ for (const mode of modes) for (const band of ["legendary", "mythic"]) {
 for (const mode of modes) for (const id of ["shelly", "rey", "ruby"]) {
   assert(Number(adjustment(mode, id, "diamond").delta) === 0, `diamond must not enter main scoring ${mode}/${id}`);
 }
-for (const t of ["2027-01-01T10:24:59+09:00", "2027-01-08T10:30:00.001+09:00", "2026-12-01T00:00:00+09:00"]) {
+for (const t of ["2027-01-02T06:52:59+09:00", "2027-01-09T06:53:00.001+09:00", "2026-12-01T00:00:00+09:00"]) {
   testNow = Date.parse(t);
   for (const mode of modes) for (const id of ["shelly", "rey", "ruby"]) for (const band of ["legendary", "mythic"]) {
     assert(Number(adjustment(mode, id, band).delta) === 0, `out-of-window or missing delta must be zero: ${t}/${mode}/${id}/${band}`);
   }
 }
-testNow = Date.parse("2027-01-08T10:30:00+09:00");
+testNow = Date.parse("2027-01-09T06:53:00+09:00");
 assert(adjustment("brawl_ball", "shelly", "legendary").status === "mode-derived", "model must remain valid at the exact stated deadline");
 run('currentMode="brawl_ball"; currentMap="brawl_ball:center_stage"; currentRankTier="legendary";');
 const atDeadline = mapStats("brawl_ball:center_stage");
@@ -274,22 +274,22 @@ const expiredBase = mapStats("brawl_ball:center_stage");
 assert(afterDeadline.shelly.score === expiredBase.shelly.score, "expired map score must equal baseline");
 
 // A patch date without time is conservatively treated as post-capture, including the capture day.
-run('PATCH_HISTORY.major.push({date:"2027-01-01",label:"test same-day patch",mul:0})');
-testNow = Date.parse("2027-01-01T10:45:00+09:00");
+run('PATCH_HISTORY.major.push({date:"2027-01-02",label:"test same-day patch",mul:0})');
+testNow = Date.parse("2027-01-02T10:45:00+09:00");
 assert(adjustment("brawl_ball", "shelly", "legendary").status === "post-patch-expired", "same-day patch must expire snapshot conservatively");
 run('PATCH_HISTORY.major.pop()');
-run('PATCH_HISTORY.major.push({date:"2027-01-02",label:"test later patch",mul:0})');
-testNow = Date.parse("2027-01-02T10:45:00+09:00");
+run('PATCH_HISTORY.major.push({date:"2027-01-03",label:"test later patch",mul:0})');
+testNow = Date.parse("2027-01-03T10:45:00+09:00");
 assert(adjustment("brawl_ball", "shelly", "legendary").status === "post-patch-expired", "later patch must expire snapshot");
 run('PATCH_HISTORY.major.pop()');
-testNow = Date.parse("2027-01-01T10:30:00+09:00");
+testNow = Date.parse("2027-01-02T06:53:00+09:00");
 for (const mode of modes) for (const id of ["shelly", "rey", "ruby"]) for (const band of bands) assert(Number.isFinite(Number(adjustment(mode, id, band).delta)), `NaN/Infinity prohibited ${mode}/${id}/${band}`);
 
 // Disclosure text is rendered and the precise expiration boundary matches the implementation.
 for (const mode of modes) {
   run(`currentMode=${JSON.stringify(mode)}; currentMap="all"; currentRankTier="legendary"; renderAll();`);
   const note = els.get("rankTierNote").innerHTML;
-  assert(note.includes("2027-01-08 10:30 JST") && note.includes("推定補正"), `rank correction deadline/disclosure missing ${mode}`);
+  assert(note.includes("2027-01-09 06:53 JST") && note.includes("推定補正"), `rank correction deadline/disclosure missing ${mode}`);
   assert(typeof els.get("metaTierRows").innerHTML === "string", `Tier DOM unavailable ${mode}`);
 }
 summary.checks = [
