@@ -273,36 +273,42 @@ keys.forEach(k => {
 });
 const bhCharacter = (k, opponent, t) => vm.runInContext(`brawlhubCharacterReferenceHtml(${JSON.stringify(k)},${JSON.stringify(opponent)},${t})`, sandbox);
 const bhDay = Date.parse('2027-01-01T00:00:00+09:00');
-const bhMeta = vm.runInContext('BRAWLHUB_MATCHUP_SOURCES_20270101', sandbox);
-assert(bhMeta.kit.updateVerified && bhMeta.kit.updated === '2027-01-01T05:24:00Z' && bhMeta.kit.checked === '2027-01-01T14:51:00+09:00', 'Kit BrawlHub page update/capture metadata incorrect');
-assert(!bhMeta.shelly.updateVerified && !bhMeta.nori.updateVerified && bhMeta.shelly.updated === null && bhMeta.nori.updated === null, 'Unknown BrawlHub update times must remain explicitly unknown');
-const kitPairs = [['shade','53%','52,436'],['wendy','52%','11,984'],['dynamike','51%','123,523'],['barley','51%','34,975'],['ziggy','49%','20,464'],['doug','35%','51,987'],['pearl','37%','45,216'],['jacky','37%','21,251'],['vince','37%','100,919'],['ash','37%','23,104']];
-assert(vm.runInContext('BRAWLHUB_MATCHUPS_20270101.kit.length', sandbox) === 10, 'Expected all ten BrawlHub Kit matchup rows');
-kitPairs.forEach(([opponent, rate, count]) => {
-  const ref = bhCharacter('kit', opponent, bhDay + 86400000);
-  assert(ref.includes(rate) && ref.includes(count) && ref.includes('キット視点 vs') && ref.includes('ランク帯は不明') && ref.includes('主採点・カウンター候補選定には不使用') && ref.includes('チーム戦・直近30日') && ref.includes('統計概要の更新表示：2027/1/1 14:24 JST') && ref.includes('対面欄個別の更新時刻は未確認'), `BrawlHub Kit matchup scope/value invalid: ${opponent}`);
-  assert(!bhCharacter('kit', opponent, bhDay - 1).includes(rate) && !bhCharacter('kit', opponent, bhDay + 3 * 86400000 + 1).includes(rate), `BrawlHub Kit matchup freshness invalid: ${opponent}`);
+const bhMeta = vm.runInContext('BRAWLHUB_CHARACTER_SOURCE_META_20270101', sandbox);
+const bhMatchups = vm.runInContext('BRAWLHUB_MATCHUPS_20270101', sandbox);
+const bhStats = vm.runInContext('BRAWLHUB_CHARACTER_STATS_20270101', sandbox);
+const bhKeys = Object.keys(bhMatchups);
+assert(bhKeys.length === 22 && Object.keys(bhStats).length === 22 && Object.keys(bhMeta).length === 22, 'BrawlHub profile/source metadata coverage must be 22 characters');
+assert(bhKeys.every(k => bhMatchups[k].length === 10 && bhStats[k].modes.length === 6 && bhStats[k].maps.length === 6), 'Each BrawlHub profile must have ten matchup and six mode/six map rows');
+const bhMatchCount = bhKeys.reduce((n,k) => n + bhMatchups[k].length, 0);
+const bhStatCount = bhKeys.reduce((n,k) => n + bhStats[k].modes.length + bhStats[k].maps.length, 0);
+assert(bhMatchCount === 220 && bhStatCount === 264, 'BrawlHub row totals must match the expanded 22-profile coverage');
+bhKeys.forEach(k => {
+  assert(bhMeta[k] && bhMeta[k].checkedAt && bhMeta[k].updateDateState && bhMatchups[k].every(x => x[0] && Number.isFinite(x[1]) && x[1] >= 0 && x[1] <= 100 && Number.isInteger(x[2]) && x[2] > 0 && ['得意な相手','苦手な相手'].includes(x[3])), `Malformed BrawlHub matchup metadata/row: ${k}`);
+  assert([...bhStats[k].modes,...bhStats[k].maps].every(x => x[0] && Number.isFinite(x[1]) && x[1] >= 0 && x[1] <= 100 && Number.isInteger(x[2]) && x[2] > 0), `Malformed BrawlHub mode/map row: ${k}`);
 });
-[['shelly','mortis','57%','637,036'],['shelly','vince','37%','146,677'],['nori','doug','42%','107,206'],['nori','barley','63%','82,296'],['chester','mortis','58%','932,361'],['colt','ash','39%','97,456'],['edgar','rt','41%','149,090']].forEach(([k, opponent, rate, count]) => {
-  const ref = bhCharacter(k, opponent, bhDay + 86400000);
-  assert(ref.includes(rate) && ref.includes(count) && ref.includes('視点 vs') && ref.includes('ランク帯は不明') && ref.includes('主採点・カウンター候補選定には不使用') && ref.includes('出典ページの更新時刻は未確認'), `BrawlHub matchup scope/value invalid: ${k}:${opponent}`);
-  assert(!bhCharacter(k, opponent, bhDay - 1).includes(rate) && !bhCharacter(k, opponent, bhDay + 3 * 86400000 + 1).includes(rate), `BrawlHub matchup freshness invalid: ${k}:${opponent}`);
+const rubyRef = bhCharacter('ruby','shade',bhDay + 86400000);
+assert(rubyRef.includes('ルビー本人視点 vs') && rubyRef.includes('出典区分：得意な相手') && rubyRef.includes('1 1月, 05:24 UTC') && rubyRef.includes('年の記載なし') && rubyRef.includes('ページ取得：2027/1/1'), 'Same-day yearless source label, capture time, direction and own-side view must be shown separately');
+assert(rubyRef.includes('勝率 ') && rubyRef.includes('対戦') && rubyRef.includes('ランク帯不明') && rubyRef.includes('カウンター候補選定には不使用'), 'Matchup scope, sample and reference-only disclaimer missing');
+const rubyCapture = Date.parse(bhMeta.ruby.checkedAt);
+assert(!bhCharacter('ruby','shade',rubyCapture-1).includes('data-brawlhub-matchup-values') && bhCharacter('ruby','shade',rubyCapture).includes('data-brawlhub-matchup-values'), 'BrawlHub snapshot must not be displayed before its capture time');
+assert(rubyRef.includes('対面・モード・マップ欄それぞれの更新時刻は未確認'), 'Source update label must not be treated as an individual statistic update time');
+[['nori','doug',42,107388,'苦手な相手'],['nori','barley',63,82386,'得意な相手'],['thunder_frogs','dynamike',67,405101,'得意な相手'],['vince','barley',0,0,'']].slice(0,3).forEach(([k,opponent,rate,count,section]) => {
+  const ref = bhCharacter(k,opponent,bhDay + 86400000);
+  assert(ref.includes(`${rate}%`) && ref.includes(count.toLocaleString('ja-JP')) && ref.includes(`出典区分：${section}`) && ref.includes('本人視点 vs'), `Expanded matchup display invalid: ${k}:${opponent}`);
 });
-assert(bhCharacter('nita', null, bhDay + 86400000).includes('このキャラの対面スナップショットは未収録') && !bhCharacter('nita', null, bhDay + 86400000).includes('ページ確認：2027/1/1'), 'An unchecked character must not acquire a fabricated page capture date');
-assert(!bhCharacter('nita', null, bhDay + 86400000).includes('data-brawlhub-matchup-values'), 'Unchecked BrawlHub rows must not be shown as stored stats');
-['shelly','chester','colt','edgar','kit','surge'].forEach(k => {
-  const d=vm.runInContext(`BRAWLHUB_CHARACTER_STATS_20270101[${JSON.stringify(k)}]`, sandbox);
-  assert(d && d.modes.length === 6 && d.maps.length === 6 && [...d.modes,...d.maps].every(x => x[0] && Number.isFinite(x[1]) && x[1]>=0 && x[1]<=100 && Number.isInteger(x[2]) && x[2]>0), `Character reference stats invalid: ${k}`);
-  const ref=bhCharacter(k,null,bhDay+86400000);
-  assert(ref.includes('モード・マップ参考') && ref.includes('ボット戦除外') && ref.includes('主採点に不使用') && ref.includes('更新時刻未確認') && ref.includes(d.modes[0][2].toLocaleString('ja-JP')), `Character stats scope absent: ${k}`);
-  assert(!bhCharacter(k,null,bhDay-1).includes('モード・マップ参考') && !bhCharacter(k,null,bhDay+3*86400000+1).includes('モード・マップ参考'), `Character stats expiry invalid: ${k}`);
+const noriRef = bhCharacter('nori','doug',bhDay + 86400000);
+assert(noriRef.includes('出典の更新表示：なし') && noriRef.includes('ページ取得：2027/1/1') && noriRef.includes('チーム戦モード・直近30日') && noriRef.includes('対面欄のボット除外は未記載'), 'Blank update label and distinct page-capture/scope metadata must be explicit');
+const boRef = bhCharacter('bo',null,bhDay + 86400000);
+assert(boRef.includes('94%') && boRef.includes('32試合・少数例') && boRef.includes('ボット戦除外') && boRef.includes('現行ローテとは限りません'), 'Low-sample map/mode rows must retain sample and source scope');
+['edgar','vince','starr_nova','juju'].forEach(k => {
+  const ref = bhCharacter(k,null,bhDay + 86400000);
+  assert(bhMeta[k].updateDateState === 'different-day-year-missing' && !ref.includes('data-brawlhub-matchup-values') && !ref.includes('data-brawlhub-character-stats') && ref.includes('鮮度を確認できず'), `Yearless different-day data must be hidden: ${k}`);
 });
-const surgePairs = [['shade','60%','215,886'],['wendy','59%','24,632'],['kit','59%','186,870'],['dynamike','57%','560,533'],['crow','57%','297,763'],['chuck','44%','190,540'],['thunder_frogs','45%','738,788'],['ash','45%','172,227'],['mr_p','45%','356,964'],['hank','45%','160,630']];
-assert(bhMeta.surge.updated === '2027-01-01T05:24:00Z' && bhMeta.surge.checked === '2027-01-01T14:57:00+09:00', 'Surge source timestamps incorrect');
-surgePairs.forEach(([opponent, rate, count]) => { const ref=bhCharacter('surge',opponent,bhDay+86400000); assert(ref.includes(rate) && ref.includes(count) && ref.includes('サージ視点 vs') && ref.includes('ランク帯は不明') && ref.includes('対面欄個別の更新時刻は未確認') && ref.includes('1/1 14:57 JST'), `Surge matchup scope invalid ${opponent}`); });
-const sameDayCharacter = vm.runInContext(`(() => { const old=ROSTER[0].patchDate; ROSTER[0].patchDate='2027-01-01'; try { return brawlhubCharacterReferenceHtml('shelly','mortis',Date.parse('2027-01-01T14:00:00+09:00')); } finally { ROSTER[0].patchDate=old; } })()`, sandbox);
-assert(!sameDayCharacter.includes('57%') && sameDayCharacter.includes('BrawlHub能力・統計詳細'), 'Character matchup did not hide on same-day balance change');
-console.log('[PASS] BrawlHub character references: 111 links, 62 scoped matchup rows for 7 characters and 72 mode/map rows for 6 characters, reference-only with sample, scope, unknown update and freshness gate.');
+assert(!bhCharacter('ruby','shade',bhDay - 1).includes('data-brawlhub-matchup-values') && !bhCharacter('ruby','shade',bhDay + 3*86400000 + 1).includes('data-brawlhub-matchup-values'), 'Snapshot date window must hide values outside the three-day capture window');
+assert(bhCharacter('nita',null,bhDay + 86400000).includes('このキャラの対面スナップショットは未収録') && !bhCharacter('nita',null,bhDay + 86400000).includes('data-brawlhub-matchup-values'), 'Unchecked BrawlHub rows must not acquire a fabricated capture or stats');
+const sameDayCharacter = vm.runInContext(`(() => { const old=ROSTER[0].patchDate; ROSTER[0].patchDate='2027-01-01'; try { return brawlhubCharacterReferenceHtml('ruby','shade',Date.parse('2027-01-01T14:00:00+09:00')); } finally { ROSTER[0].patchDate=old; } })()`, sandbox);
+assert(!sameDayCharacter.includes('data-brawlhub-matchup-values') && sameDayCharacter.includes('バランス調整日以降の鮮度を未確認'), 'BrawlHub matchup must hide after a balance-change date');
+console.log(`[PASS] BrawlHub character references: 111 links; ${bhMatchCount} matchup rows for ${bhKeys.length} characters; ${bhStatCount} mode/map rows; scope, opponent-side direction, sample size, source-vs-capture date, yearless-date gate and expiry checked.`);
 rankedGuideKeys.forEach(mk => {
   const refs = vm.runInContext(`window.rankedGuideObservedCounterRefs(${JSON.stringify(mk)})`, sandbox);
   assert(Array.isArray(refs) && refs.every(x => Number.isFinite(x.winRate) && Number.isFinite(x.expectedDelta) && Number.isFinite(x.n) && x.n >= 300), `Malformed or undersampled direct counter reference on ${mk}`);
