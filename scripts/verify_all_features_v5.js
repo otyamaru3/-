@@ -490,16 +490,24 @@ const lowGearCnt = vm.runInContext(`Object.keys(BUILDS).reduce((s,k)=>s+((BUILDS
 assert(lowGearCnt === 0, `low adoption gears remain: ${lowGearCnt}`);
 // Source audit UI check
 assert(els.get("metaSources").innerHTML.includes("src-audit") && els.get("soloSources").innerHTML.includes("src-audit"), "SOURCE_AUDIT UI missing");
-assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 36, "SOURCE_AUDIT length != 36");
+assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 37, "SOURCE_AUDIT length != 37");
 const auditStatusCounts = vm.runInContext("SOURCE_AUDIT.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1,a),{})", sandbox);
-assert(auditStatusCounts.reference === 5 && auditStatusCounts.active === 12 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
+assert(auditStatusCounts.reference === 6 && auditStatusCounts.active === 12 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
+assert(vm.runInContext(`(() => { const t=USER_OVERALL_TIER_REF.tiers; const k=Object.keys(t).reduce((a,n)=>a.concat(t[n]),[]); return Object.keys(t).map(n=>t[n].length).join(",")==="9,32,32,27,9" && k.length===109 && new Set(k).size===109 && k.every(x=>Object.prototype.hasOwnProperty.call(FACE_INDEX,x)) && USER_OVERALL_TIER_REF.unrated.join(",")==="wendy,dynamike" && !k.includes("wendy") && !k.includes("dynamike") && USER_OVERALL_TIER_REF_W===12; })()`, sandbox), "overall image tier mapping must contain 109 unique known keys, leave Wendy/Dynamike unrated, and cap at 12%");
 const rankBandSource = vm.runInContext('SOURCE_AUDIT.find(x => x.name === "BrawlZone 1/1 ランク×モード全表")', sandbox);
 assert(rankBandSource && rankBandSource.status === "active" && rankBandSource.upd === "2027-01-01 10:30 JST" && rankBandSource.n.includes("18表"), "New rank-band model evidence audit row missing or stale");
+const imageAudit = vm.runInContext('SOURCE_AUDIT.find(x => x.name === "ユーザー提供・総合Tier参考画像")', sandbox);
+assert(imageAudit && imageAudit.status === "reference" && imageAudit.n.includes("109体") && imageAudit.note.includes("実測") && imageAudit.note.includes("判読できない"), "user image audit row missing or overstates evidence");
 const auditUi = els.get("metaSources").innerHTML + els.get("soloSources").innerHTML;
-assert(auditUi.includes("BrawlZone 7dモード別上位帯") && auditUi.includes("DraftMeta Ranked map references") && auditUi.includes("Brawl Lab Ranked map reference") && auditUi.includes("参考") && !/undefined/.test(auditUi), "SOURCE_AUDIT reference row label/content failed");
+assert(auditUi.includes("BrawlZone 7dモード別上位帯") && auditUi.includes("DraftMeta Ranked map references") && auditUi.includes("Brawl Lab Ranked map reference") && auditUi.includes("ユーザー提供・総合Tier参考画像") && auditUi.includes("参考") && !/undefined/.test(auditUi), "SOURCE_AUDIT reference row label/content failed");
 assert(els.get("metaSources").innerHTML.includes("outlier-audit"), "ル2 outlier-audit UI missing");
 // Round2 checks: rey/ruby provisional resolved, Heist evidence scoped per brawler, 新3/改2/ル2
 const ovAll = vm.runInContext(`rankedList("all","all")`, sandbox);
+const imageTierRows = ovAll.filter(r => r.s.userTierRef != null);
+const imageWeight = vm.runInContext(`userOverallTierRefWeight()`, sandbox);
+assert(imageTierRows.length === 109 && imageTierRows.every(r => Math.abs(r.s.userTierRefW - imageWeight) < 1e-8 && (imageWeight === 0 ? !r.s.parts.some(p => p.key === "userTierRef" && p.eff > 0) : r.s.parts.some(p => p.key === "userTierRef" && Math.abs(p.eff - imageWeight / 100) < 1e-8))), "image reference effective share must be bounded by the current decayed weight");
+assert(vm.runInContext(`(() => { const d=Date.parse("2027-01-01T19:15:00+09:00"), day=86400000, p={major:[]}; return userOverallTierRefWeight(d-1,p)===0 && userOverallTierRefWeight(d,p)===12 && Math.abs(userOverallTierRefWeight(d+3*day,p)-6)<1e-9 && userOverallTierRefWeight(d+7*day,p)===0 && userOverallTierRefWeight(d+day,{major:[{date:"2027-01-02"}]})===0; })()`, sandbox), "image reference must decay, expire after 7 days, and stop after a new major balance patch");
+assert(["wendy","dynamike"].every(k => { const r=ovAll.find(x=>x.e.k===k); return r && r.s.userTierRef == null && r.s.userTierRefW === 0; }), "unrated image entries must contribute 0%");
 assert(ovAll.filter(r => r.s.holdRanked).length === 0, "overall still has held brawlers");
 ["rey","ruby"].forEach(k => {
   const row = ovAll.find(r => r.e.k === k);
@@ -523,7 +531,7 @@ assert(winsorCnt >= 10 && winsorCnt <= 45, "winsorCnt unexpected: " + winsorCnt)
 assert(vm.runInContext(`sheetHtml("rey").includes("暫定") && sheetHtml("pierce").includes("ル2") && sheetHtml("chuck").includes("隠れ職人")`, sandbox), "sheetHtml badges missing");
 vm.runInContext(`renderPriority();`, sandbox);
 assert(els.get("prioBody").innerHTML.includes("暫") && !/\bNaN\b/.test(els.get("prioBody").innerHTML), "prioBody provisional mark missing");
-console.log("[PASS] Dec31 round2 + Jan1 rank-band evidence verified (rey/ruby provisional resolved, Gene Heist modeled with separated reference, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=36 [active=12, ref=7, reference=5, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
+console.log("[PASS] Jan1 overall image reference verified (109 unique tier keys, 2 unrated, max 12% blend, 3-day half-life, 7-day/major-patch expiry); SOURCE_AUDIT=37 [active=12, ref=7, reference=6, warn=3, excluded=9]; rey/ruby provisional and Heist scoped rows preserved, 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
 
 // Current-score explanations must not describe retired weights or stale inputs as active.
 vm.runInContext('currentMode="bounty"; currentMap="bounty:layer_cake";', sandbox);
