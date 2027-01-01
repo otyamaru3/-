@@ -265,6 +265,7 @@ const report = vm.runInContext(`(() => {
     sourceAuditCounts: SOURCE_AUDIT.reduce((a, s) => { a[s.status] = (a[s.status] || 0) + 1; return a; }, {}),
     mapTerrainCount: Object.keys(MAP_TERRAIN).length,
     mapDataCount: Object.keys(MAP_DATA.maps).length,
+    mapScopeCounts: Object.values(MAP_DATA.maps).reduce((a, m) => { const scope = m && m.scope || "missing"; a[scope] = (a[scope] || 0) + 1; return a; }, {}),
     bzHighAudit: (() => {
       const modes = ["brawl_ball", "gem_grab", "heist", "bounty", "hot_zone", "knockout"];
       return ["leg", "mas"].map(band => {
@@ -292,7 +293,7 @@ console.log("=== ブロスタ分析サイト 自動採点ベンチマーク (202
 console.log(`ロード＆初回描画時間: ${loadMs} ms`);
 console.log(`対象キャラ数: ${report.rosterCount}（総合の算定保留: ${report.heldKs.join(", ") || "なし"}）`);
 console.log("ソロ順位・確度は全キャラ保留。比較に用いたYTはモデル入力のため独立ベンチマークではありません。");
-console.log(`MAP_DATA: ${report.mapDataCount} / MAP_TERRAIN: ${report.mapTerrainCount}`);
+console.log(`MAP_DATA: ${report.mapDataCount} (Ranked ${report.mapScopeCounts.ranked || 0} / rotation ${report.mapScopeCounts.rotation || 0} / rotation-only ${report.mapScopeCounts["rotation-only"] || 0}) / MAP_TERRAIN: ${report.mapTerrainCount}`);
 console.log(`MY_PROFILE SHA-256: ${mpHash}`);
 console.log(`情報元監査件数:`, JSON.stringify(report.sourceAuditCounts));
 console.log("最新 BZ_HIGH_7D (overview / 6モード母数・採用行数):", JSON.stringify(report.bzHighAudit));
@@ -345,7 +346,8 @@ const fails = [];
 if (report.bzResidualAnomalies > 0) fails.push(`BZ残存異常値 ${report.bzResidualAnomalies}件`);
 if (report.bzHighAudit.some(x => x.modeCount !== 6 || Object.values(x.rowCounts).some(n => !(n > 0)) || x.invalidRows.length)) fails.push("BZ_HIGH_7Dの6モード欠落・空データ・異常行");
 if (report.lowGears.length > 0) fails.push(`低採用ギア(<20%)残存 ${report.lowGears.length}件`);
-if (report.mapDataCount !== 41) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待41)`);
+if (report.mapDataCount !== 45) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待45)`);
+if (report.mapScopeCounts.ranked !== 24 || report.mapScopeCounts.rotation !== 17 || report.mapScopeCounts["rotation-only"] !== 4) fails.push(`MAP_DATA scope件数不一致: ${JSON.stringify(report.mapScopeCounts)} (期待: Ranked24/rotation17/rotation-only4)`);
 if (report.mapTerrainCount !== 42) fails.push(`MAP_TERRAIN件数=${report.mapTerrainCount} (期待42)`);
 if (fails.length) {
   console.error("\n[WARN/FAIL]", fails.join(" / "));

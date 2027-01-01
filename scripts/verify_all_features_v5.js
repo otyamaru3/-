@@ -111,16 +111,21 @@ sm.rows.forEach(r => {
 assert(maxEffErr < 0.001, `solo eff weights sum error too high: ${maxEffErr}`);
 console.log(`[PASS] Legacy Solo helper weights checked (effSum max err=${maxEffErr.toExponential(2)}, corroborated surges=${corroborated}); diagnostic only, not used as a published ranking.`);
 
-// 6. All current 41 map entries: 39 scored maps + 2 explicitly uncomputed maps
+// 6. Current 45-entry schema: 24 Ranked + 17 rotation + 4 rotation-only; 39 model-scored
 const mapKeys = vm.runInContext("Object.keys(MAP_DATA.maps)", sandbox);
-const EXPECTED_MAP_DATA_COUNT = 41;
+const EXPECTED_MAP_DATA_COUNT = 45;
 const UNCOMPUTED_MAPS = ["basket_brawl:ball_hog", "brawl_ball:bustling_business"];
+const UNMODELED_MAPS = ["brawl_arena:crimson_divide", "brawl_hockey:slippery_showdown", "solo:15001087", "super_hockey:puck_city"];
+const mapScopeCounts = vm.runInContext('Object.keys(MAP_DATA.maps).reduce((a,k)=>{const q=MAP_DATA.maps[k].scope||"missing";a[q]=(a[q]||0)+1;return a;},{})', sandbox);
 assert(mapKeys.length === EXPECTED_MAP_DATA_COUNT, `MAP_DATA.maps != ${EXPECTED_MAP_DATA_COUNT}, got ${mapKeys.length}`);
+assert(mapScopeCounts.ranked === 24 && mapScopeCounts.rotation === 17 && mapScopeCounts["rotation-only"] === 4, `MAP_DATA scope counts mismatch: ${JSON.stringify(mapScopeCounts)}`);
 assert(UNCOMPUTED_MAPS.every(k => mapKeys.includes(k)), "Known uncomputed map entries missing from MAP_DATA");
+const rotationOnlyKeys = new Set(vm.runInContext('Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="rotation-only")', sandbox));
+assert(UNMODELED_MAPS.every(k => mapKeys.includes(k) && rotationOnlyKeys.has(k)), "Known rotation-only maps missing or accidentally modeled");
 mapKeys.forEach(mk => {
   const ml = vm.runInContext(`mapRankedList(${JSON.stringify(mk)})`, sandbox);
-  if (UNCOMPUTED_MAPS.includes(mk)) {
-    assert(ml.length === 0, `Uncomputed map ${mk} unexpectedly has scored rows`);
+  if (UNCOMPUTED_MAPS.includes(mk) || UNMODELED_MAPS.includes(mk)) {
+    assert(ml.length === 0, `Uncomputed/rotation-only map ${mk} unexpectedly has scored rows`);
     return;
   }
   assert(ml.length === 111, `map ${mk} length != 111`);
@@ -132,7 +137,54 @@ mapKeys.forEach(mk => {
   assert(th.includes("公式v70.892.1"), `terrainTagsHtml missing version on ${mk}`);
   noBad(th, `terrainTagsHtml:${mk}`);
 });
-console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} map entries checked: ${EXPECTED_MAP_DATA_COUNT-UNCOMPUTED_MAPS.length} scored maps computed cleanly; ${UNCOMPUTED_MAPS.length} known maps remain uncomputed with no guessed rows.`);
+console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} map entries checked (24 Ranked / 17 rotation / 4 rotation-only): 39 scored maps cleanly; ${UNCOMPUTED_MAPS.length} pending maps plus ${UNMODELED_MAPS.length} rotation-only maps have no guessed rows.`);
+
+// 6b. Ranked map pick hypotheses and independently scoped reference values
+const rankedGuideKeys = vm.runInContext('Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked")', sandbox);
+assert(rankedGuideKeys.length === 24, `Ranked guide map count != 24, got ${rankedGuideKeys.length}`);
+rankedGuideKeys.forEach(mk => {
+  const h = vm.runInContext(`window.rankedGuideModelHypotheses(${JSON.stringify(mk)})`, sandbox);
+  assert(h.first.length === 3 && h.late.length === 3, `Model hypothesis TOP3 missing on ${mk}`);
+  const all = h.first.concat(h.late);
+  assert(new Set(all.map(x => x.k)).size === 6, `First/late model lists overlap or duplicate on ${mk}`);
+  all.forEach(x => {
+    assert(x.confidence === "△" && x.source === "site-model-only", `Unlabeled/unsupported Ranked model hypothesis on ${mk}:${x.k}`);
+    assert(x.reason.includes("実測") || x.reason.includes("未確認"), `Model limitation missing on ${mk}:${x.k}`);
+    noBad(JSON.stringify(x), `rankedGuideHypothesis:${mk}:${x.k}`);
+  });
+  const ban = vm.runInContext(`window.rankedGuideBanModel(${JSON.stringify(mk)}, Date.parse("2027-01-04T12:00:00+09:00"))`, sandbox);
+  assert(ban.fresh && ban.items.length === 3 && ban.reason.includes("マップ別BAN実測ではなく") && ban.reason.includes("BAN率の分母ではありません"), `Ranked BAN model missing/uncaveated on ${mk}`);
+  ban.items.forEach(x => { assert(x.confidence === "△" && x.source === "mode-ban-plus-map-rank-model", `BAN estimate label missing on ${mk}:${x.k}`); noBad(JSON.stringify(x), `rankedGuideBan:${mk}:${x.k}`); });
+  ["2027-01-09T12:00:00+09:00", "2026-12-31T12:00:00+09:00"].forEach(t => {
+    const stale = vm.runInContext(`window.rankedGuideBanModel(${JSON.stringify(mk)}, Date.parse(${JSON.stringify(t)}))`, sandbox);
+    assert(!stale.fresh && stale.items.length === 3 && stale.items.every(x => x.source === "map-rank-model-only" && x.ban === null && x.bands.length === 0), `Stale/future BAN source leaked into ${mk}`);
+  });
+  const counters = vm.runInContext(`window.rankedGuideCounterModel(${JSON.stringify(mk)})`, sandbox);
+  assert(counters.length === 3, `Ranked structural counter TOP3 missing on ${mk}`);
+  counters.forEach(x => { assert(x.confidence === "△" && x.source === "structural-model-only" && x.reason, `Counter estimate label/reason missing on ${mk}:${x.k}`); noBad(JSON.stringify(x), `rankedGuideCounter:${mk}:${x.k}`); });
+  const ref = vm.runInContext(`window.rankedGuideReferenceHtml(${JSON.stringify(mk)}, Date.parse("2027-01-04T12:00:00+09:00"))`, sandbox);
+  noBad(ref, `rankedGuideReference:${mk}`);
+});
+const guideRefCases = [
+  ["bounty:dry_season", ["DraftMeta", "ベル", "1,003 games", "52.9%", "Masters+ Ranked"]],
+  ["bounty:shooting_star", ["DraftMeta", "ビー", "350 games", "64.0%", "Masters+ Ranked"]],
+  ["knockout:new_horizons", ["Brawl Lab", "エリザベス", "Piper", "1,182 games", "50.0%", "7.01%", "Elite+ Ranked"]]
+];
+guideRefCases.forEach(([mk, needles]) => {
+  const ref = vm.runInContext(`window.rankedGuideReferenceHtml(${JSON.stringify(mk)}, Date.parse("2027-01-04T12:00:00+09:00"))`, sandbox);
+  assert(ref.includes('data-ranked-reference="visible"'), `Valid reference snapshot hidden on ${mk}`);
+  needles.forEach(n => assert(ref.includes(n), `Scoped reference detail ${n} missing on ${mk}`));
+  assert(ref.includes("採点・候補選出") && ref.includes('rel="noopener noreferrer"'), `Reference-only/source-link caveat missing on ${mk}`);
+  const expired = vm.runInContext(`window.rankedGuideReferenceHtml(${JSON.stringify(mk)}, Date.parse("2027-01-09T12:00:00+09:00"))`, sandbox);
+  assert(expired.includes('data-ranked-reference="expired"') && !needles.some(n => n.includes("%") && expired.includes(n)), `Expired values still visible on ${mk}`);
+});
+rankedGuideKeys.filter(k => !guideRefCases.some(([mk]) => mk === k)).forEach(mk => {
+  const ref = vm.runInContext(`window.rankedGuideReferenceHtml(${JSON.stringify(mk)}, Date.parse("2027-01-04T12:00:00+09:00"))`, sandbox);
+  assert(ref.includes('data-ranked-reference="none"'), `Unsupported direct reference was fabricated on ${mk}`);
+});
+assert(html.includes("data-ranked-ban-model=") && html.includes("data-ranked-counter-model=") && html.includes("data-ranked-hypothesis=\"' + escH(kind) + '\""), "Ranked guide estimate panel markup is missing");
+assert(html.includes("初手・後手｜サイト内モデル推定（確度△）") && html.includes("BAN候補（モデル推定・マップ別実測なし）") && html.includes("カウンター候補（構造モデル推定・確度△）"), "Ranked estimate labels/uncertainty notes missing from markup");
+console.log("[PASS] All 24 Ranked maps have 3+3 low-confidence first/late hypotheses, 3 BAN estimates and 3 structural counter hypotheses; 3 source-scoped references remain scoring-excluded and expire after 7 days; 21 unsupported direct references stay empty.");
 
 // 7. Solo map reference HTML (15001012, 15001216, unknown)
 ["15001012", "15001216", "15001087", "99999999"].forEach(mid => {
@@ -231,11 +283,11 @@ const lowGearCnt = vm.runInContext(`Object.keys(BUILDS).reduce((s,k)=>s+((BUILDS
 assert(lowGearCnt === 0, `low adoption gears remain: ${lowGearCnt}`);
 // Source audit UI check
 assert(els.get("metaSources").innerHTML.includes("src-audit") && els.get("soloSources").innerHTML.includes("src-audit"), "SOURCE_AUDIT UI missing");
-assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 31, "SOURCE_AUDIT length != 31");
+assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 33, "SOURCE_AUDIT length != 33");
 const auditStatusCounts = vm.runInContext("SOURCE_AUDIT.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1,a),{})", sandbox);
-assert(auditStatusCounts.reference === 1 && auditStatusCounts.active === 11 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
+assert(auditStatusCounts.reference === 3 && auditStatusCounts.active === 11 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
 const auditUi = els.get("metaSources").innerHTML + els.get("soloSources").innerHTML;
-assert(auditUi.includes("BrawlZone 7dモード別上位帯") && auditUi.includes("参考") && !/undefined/.test(auditUi), "SOURCE_AUDIT reference row label/content failed");
+assert(auditUi.includes("BrawlZone 7dモード別上位帯") && auditUi.includes("DraftMeta Ranked map references") && auditUi.includes("Brawl Lab Ranked map reference") && auditUi.includes("参考") && !/undefined/.test(auditUi), "SOURCE_AUDIT reference row label/content failed");
 assert(els.get("metaSources").innerHTML.includes("outlier-audit"), "ル2 outlier-audit UI missing");
 // Round2 checks: rey/ruby provisional resolved, Heist evidence scoped per brawler, 新3/改2/ル2
 const ovAll = vm.runInContext(`rankedList("all","all")`, sandbox);
@@ -261,7 +313,7 @@ assert(winsorCnt >= 10 && winsorCnt <= 45, "winsorCnt unexpected: " + winsorCnt)
 assert(vm.runInContext(`sheetHtml("rey").includes("暫定") && sheetHtml("pierce").includes("ル2") && sheetHtml("chuck").includes("隠れ職人")`, sandbox), "sheetHtml badges missing");
 vm.runInContext(`renderPriority();`, sandbox);
 assert(els.get("prioBody").innerHTML.includes("暫") && !/\bNaN\b/.test(els.get("prioBody").innerHTML), "prioBody provisional mark missing");
-console.log("[PASS] Dec31 round2 verified (rey/ruby provisional resolved, Gene Heist held, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=31 [active=11, ref=7, reference=1, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
+console.log("[PASS] Dec31 round2 verified (rey/ruby provisional resolved, Gene Heist held, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=33 [active=11, ref=7, reference=3, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
 
 // Current-score explanations must not describe retired weights or stale inputs as active.
 vm.runInContext('currentMode="bounty"; currentMap="bounty:layer_cake";', sandbox);
