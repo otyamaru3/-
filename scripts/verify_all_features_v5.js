@@ -283,19 +283,26 @@ kitPairs.forEach(([opponent, rate, count]) => {
   assert(ref.includes(rate) && ref.includes(count) && ref.includes('キット視点 vs') && ref.includes('ランク帯は不明') && ref.includes('主採点・カウンター候補選定には不使用') && ref.includes('チーム戦・直近30日') && ref.includes('統計概要の更新表示：2027/1/1 14:24 JST') && ref.includes('対面欄個別の更新時刻は未確認'), `BrawlHub Kit matchup scope/value invalid: ${opponent}`);
   assert(!bhCharacter('kit', opponent, bhDay - 1).includes(rate) && !bhCharacter('kit', opponent, bhDay + 3 * 86400000 + 1).includes(rate), `BrawlHub Kit matchup freshness invalid: ${opponent}`);
 });
-[['shelly','mortis','57%','636,488'],['shelly','vince','37%','146,539'],['nori','doug','42%','107,206'],['nori','barley','63%','82,296']].forEach(([k, opponent, rate, count]) => {
+[['shelly','mortis','57%','637,036'],['shelly','vince','37%','146,677'],['nori','doug','42%','107,206'],['nori','barley','63%','82,296'],['chester','mortis','58%','932,361'],['colt','ash','39%','97,456'],['edgar','rt','41%','149,090']].forEach(([k, opponent, rate, count]) => {
   const ref = bhCharacter(k, opponent, bhDay + 86400000);
   assert(ref.includes(rate) && ref.includes(count) && ref.includes('視点 vs') && ref.includes('ランク帯は不明') && ref.includes('主採点・カウンター候補選定には不使用') && ref.includes('出典ページの更新時刻は未確認'), `BrawlHub matchup scope/value invalid: ${k}:${opponent}`);
   assert(!bhCharacter(k, opponent, bhDay - 1).includes(rate) && !bhCharacter(k, opponent, bhDay + 3 * 86400000 + 1).includes(rate), `BrawlHub matchup freshness invalid: ${k}:${opponent}`);
 });
-assert(bhCharacter('chester', null, bhDay + 86400000).includes('このキャラの対面スナップショットは未収録') && !bhCharacter('chester', null, bhDay + 86400000).includes('ページ確認：2027/1/1'), 'An unchecked character must not acquire a fabricated page capture date');
-assert(!bhCharacter('chester', null, bhDay + 86400000).includes('data-brawlhub-matchup-values'), 'Unchecked BrawlHub rows must not be shown as stored stats');
+assert(bhCharacter('nita', null, bhDay + 86400000).includes('このキャラの対面スナップショットは未収録') && !bhCharacter('nita', null, bhDay + 86400000).includes('ページ確認：2027/1/1'), 'An unchecked character must not acquire a fabricated page capture date');
+assert(!bhCharacter('nita', null, bhDay + 86400000).includes('data-brawlhub-matchup-values'), 'Unchecked BrawlHub rows must not be shown as stored stats');
+['shelly','chester','colt','edgar','kit','surge'].forEach(k => {
+  const d=vm.runInContext(`BRAWLHUB_CHARACTER_STATS_20270101[${JSON.stringify(k)}]`, sandbox);
+  assert(d && d.modes.length === 6 && d.maps.length === 6 && [...d.modes,...d.maps].every(x => x[0] && Number.isFinite(x[1]) && x[1]>=0 && x[1]<=100 && Number.isInteger(x[2]) && x[2]>0), `Character reference stats invalid: ${k}`);
+  const ref=bhCharacter(k,null,bhDay+86400000);
+  assert(ref.includes('モード・マップ参考') && ref.includes('ボット戦除外') && ref.includes('主採点に不使用') && ref.includes('更新時刻未確認') && ref.includes(d.modes[0][2].toLocaleString('ja-JP')), `Character stats scope absent: ${k}`);
+  assert(!bhCharacter(k,null,bhDay-1).includes('モード・マップ参考') && !bhCharacter(k,null,bhDay+3*86400000+1).includes('モード・マップ参考'), `Character stats expiry invalid: ${k}`);
+});
 const surgePairs = [['shade','60%','215,886'],['wendy','59%','24,632'],['kit','59%','186,870'],['dynamike','57%','560,533'],['crow','57%','297,763'],['chuck','44%','190,540'],['thunder_frogs','45%','738,788'],['ash','45%','172,227'],['mr_p','45%','356,964'],['hank','45%','160,630']];
 assert(bhMeta.surge.updated === '2027-01-01T05:24:00Z' && bhMeta.surge.checked === '2027-01-01T14:57:00+09:00', 'Surge source timestamps incorrect');
 surgePairs.forEach(([opponent, rate, count]) => { const ref=bhCharacter('surge',opponent,bhDay+86400000); assert(ref.includes(rate) && ref.includes(count) && ref.includes('サージ視点 vs') && ref.includes('ランク帯は不明') && ref.includes('対面欄個別の更新時刻は未確認') && ref.includes('1/1 14:57 JST'), `Surge matchup scope invalid ${opponent}`); });
 const sameDayCharacter = vm.runInContext(`(() => { const old=ROSTER[0].patchDate; ROSTER[0].patchDate='2027-01-01'; try { return brawlhubCharacterReferenceHtml('shelly','mortis',Date.parse('2027-01-01T14:00:00+09:00')); } finally { ROSTER[0].patchDate=old; } })()`, sandbox);
 assert(!sameDayCharacter.includes('57%') && sameDayCharacter.includes('BrawlHub能力・統計詳細'), 'Character matchup did not hide on same-day balance change');
-console.log('[PASS] BrawlHub character references: all 111 verified slugs; Kit/Surge 20 pair rows with view/sample/scope and statistics overview update time; Shelly/Nori 4 rows label update time unknown; no unverified Chester rows; safe links, 3-day/same-day-patch expiry.');
+console.log('[PASS] BrawlHub character references: 111 links, 62 scoped matchup rows for 7 characters and 72 mode/map rows for 6 characters, reference-only with sample, scope, unknown update and freshness gate.');
 rankedGuideKeys.forEach(mk => {
   const refs = vm.runInContext(`window.rankedGuideObservedCounterRefs(${JSON.stringify(mk)})`, sandbox);
   assert(Array.isArray(refs) && refs.every(x => Number.isFinite(x.winRate) && Number.isFinite(x.expectedDelta) && Number.isFinite(x.n) && x.n >= 300), `Malformed or undersampled direct counter reference on ${mk}`);
