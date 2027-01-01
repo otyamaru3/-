@@ -242,7 +242,7 @@ const matchupLabel = vm.runInContext("window.rankedGuideMapObservedLabel", sandb
 assert(matchupLabel(nhDirect[0]).includes("通常より良い（原文 beats）") && matchupLabel(nhDirect[4]).includes("通常より悪い（原文 loses to）"), "BrawlZone direction labels were not preserved neutrally");
 assert(nhDirect.every(x => !/[有不]利/.test(matchupLabel(x))), "Map matchup source direction was overstated as absolute advantage/disadvantage");
 assert(html.includes("同キャラ対面") && html.includes("2027-01-05 14:40 JST") && html.includes("2027-01-08 09:55 JST") && html.includes("このマップの対面一覧（Matchups on this map）"), "Matchup quality caveat, exact freshness deadlines, or per-map source links missing");
-assert(html.includes("取得7日後") === false, "Stale generic matchup wording still says only a relative expiry rather than an explicit timestamp");
+assert(html.includes("帯補正の期限は2027-01-08 10:30 JST") && html.includes("観測日以降の大規模調整が確認された場合も直ちに除外します"), "Rank correction deadline or post-patch invalidation disclosure missing");
 const counterModelSource = vm.runInContext("window.rankedGuideCounterModel.toString()", sandbox);
 assert(!counterModelSource.includes("BZ_COUNTERS") && !counterModelSource.includes("rankedGuideObservedCounterRefs"), "All-rank direct matchup references leaked into the structural counter score");
 console.log("[PASS] All 24 Ranked maps have 3+3 low-confidence first/late hypotheses, 3 BAN estimates and 3 structural counter hypotheses; direct BrawlZone counter rows are shown separately only at n>=300; New Horizons has 8 map-specific rows (n>=40); all 24 source links, neutral direction labels, 7-day expiry boundaries and fail-closed timestamp handling verified; unsupported map rows stay unfilled and no direct data enters scoring.");
@@ -376,9 +376,11 @@ const lowGearCnt = vm.runInContext(`Object.keys(BUILDS).reduce((s,k)=>s+((BUILDS
 assert(lowGearCnt === 0, `low adoption gears remain: ${lowGearCnt}`);
 // Source audit UI check
 assert(els.get("metaSources").innerHTML.includes("src-audit") && els.get("soloSources").innerHTML.includes("src-audit"), "SOURCE_AUDIT UI missing");
-assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 33, "SOURCE_AUDIT length != 33");
+assert(vm.runInContext("SOURCE_AUDIT.length", sandbox) === 34, "SOURCE_AUDIT length != 34");
 const auditStatusCounts = vm.runInContext("SOURCE_AUDIT.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1,a),{})", sandbox);
-assert(auditStatusCounts.reference === 3 && auditStatusCounts.active === 11 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
+assert(auditStatusCounts.reference === 3 && auditStatusCounts.active === 12 && auditStatusCounts.ref === 7 && auditStatusCounts.warn === 3 && auditStatusCounts.excluded === 9, "SOURCE_AUDIT status counts mismatch: " + JSON.stringify(auditStatusCounts));
+const rankBandSource = vm.runInContext('SOURCE_AUDIT.find(x => x.name === "BrawlZone 1/1 ランク×モード全表")', sandbox);
+assert(rankBandSource && rankBandSource.status === "active" && rankBandSource.upd === "2027-01-01 10:30 JST" && rankBandSource.n.includes("18表"), "New rank-band model evidence audit row missing or stale");
 const auditUi = els.get("metaSources").innerHTML + els.get("soloSources").innerHTML;
 assert(auditUi.includes("BrawlZone 7dモード別上位帯") && auditUi.includes("DraftMeta Ranked map references") && auditUi.includes("Brawl Lab Ranked map reference") && auditUi.includes("参考") && !/undefined/.test(auditUi), "SOURCE_AUDIT reference row label/content failed");
 assert(els.get("metaSources").innerHTML.includes("outlier-audit"), "ル2 outlier-audit UI missing");
@@ -406,7 +408,7 @@ assert(winsorCnt >= 10 && winsorCnt <= 45, "winsorCnt unexpected: " + winsorCnt)
 assert(vm.runInContext(`sheetHtml("rey").includes("暫定") && sheetHtml("pierce").includes("ル2") && sheetHtml("chuck").includes("隠れ職人")`, sandbox), "sheetHtml badges missing");
 vm.runInContext(`renderPriority();`, sandbox);
 assert(els.get("prioBody").innerHTML.includes("暫") && !/\bNaN\b/.test(els.get("prioBody").innerHTML), "prioBody provisional mark missing");
-console.log("[PASS] Dec31 round2 verified (rey/ruby provisional resolved, Gene Heist held, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=33 [active=11, ref=7, reference=3, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
+console.log("[PASS] Dec31 round2 + Jan1 rank-band evidence verified (rey/ruby provisional resolved, Gene Heist held, Ollie Heist 20-game Legendary row scoped, SOURCE_AUDIT=34 [active=12, ref=7, reference=3, warn=3, excluded=9], 新3 splitBox, 改2 hc=" + hcCount + ", ル2 winsor=" + winsorCnt + ").");
 
 // Current-score explanations must not describe retired weights or stale inputs as active.
 vm.runInContext('currentMode="bounty"; currentMap="bounty:layer_cake";', sandbox);

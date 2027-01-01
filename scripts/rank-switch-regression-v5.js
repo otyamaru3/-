@@ -24,7 +24,7 @@ const document = {
   createElement(tag) { return makeEl(tag); }, addEventListener() {},
   body: makeEl("body"), documentElement: makeEl("html")
 };
-let testNow = Date.parse("2027-01-01T08:00:00+09:00");
+let testNow = Date.parse("2027-01-01T10:30:00+09:00");
 class TestDate extends Date { static now() { return testNow; } }
 const sandbox = {
   console, Math, Date: TestDate, JSON, Object, Array, String, Number, Boolean, RegExp, Error, Set, Map,
@@ -33,7 +33,7 @@ const sandbox = {
   fetch: () => Promise.reject(new Error("network disabled in regression")),
   localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
   sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-  window: null, document, navigator: { userAgent: "rank-switch-regression-v4" },
+  window: null, document, navigator: { userAgent: "rank-switch-regression-v5" },
   location: { href: "https://otyamaru3.github.io/-/", hash: "", search: "" },
   history: { replaceState() {} }, URL
 };
@@ -43,101 +43,190 @@ for (let i = 0; i < scripts.length; i++) vm.runInContext(scripts[i], sandbox, { 
 const run = expr => vm.runInContext(expr, sandbox);
 const assert = (ok, msg) => { if (!ok) throw new Error("[FAIL] " + msg); };
 const bands = ["pro", "masters", "legendary", "mythic", "diamond"];
-const modes = { brawl_ball: "brawl-ball", gem_grab: "gem-grab", heist: "heist", bounty: "bounty", knockout: "knockout", hot_zone: "hot-zone" };
+const modes = ["brawl_ball", "gem_grab", "heist", "bounty", "knockout", "hot_zone"];
+const idOf = r => r.e?.k ?? r.k ?? r.key ?? r.brawler;
+function rows(kind, key) {
+  return run(kind === "map" ? `mapRankedList(${JSON.stringify(key)})` : "rankedList(currentBand,currentMode)");
+}
+function scoreRow(r, kind = "mode") {
+  if (kind === "map") return Number.isFinite(Number(r.ms?.score)) ? Number(r.ms.score) : null;
+  if (Number.isFinite(Number(r.s?.exact))) return Number(r.s.exact);
+  if (Number.isFinite(Number(r.s?.total))) return Number(r.s.total);
+  return null;
+}
+function dictFor(rs, kind) {
+  return Object.fromEntries(rs.map(r => [idOf(r), scoreRow(r, kind)]).filter(([id, score]) => id && Number.isFinite(score)));
+}
+function orderFor(rs) { return rs.map(idOf).filter(Boolean); }
+function tierDict(rs) {
+  const assigned = run("assignTiers(currentTierInput)");
+  return Object.fromEntries(Object.entries(assigned).flatMap(([tier, list]) => list.map(r => [idOf(r), tier])));
+}
+function snapshot(kind, key) {
+  const rs = rows(kind, key);
+  sandbox.currentTierInput = rs;
+  return { rows: rs, order: orderFor(rs), scores: dictFor(rs, kind), tiers: tierDict(rs), top8: orderFor(rs).slice(0, 8) };
+}
+function diffCount(a, b, keys) { return keys.filter(k => a[k] !== b[k]).length; }
+function compare(base, next) {
+  const all = [...new Set([...Object.keys(base.scores), ...Object.keys(next.scores)])];
+  const rankA = Object.fromEntries(base.order.map((k, i) => [k, i + 1]));
+  const rankB = Object.fromEntries(next.order.map((k, i) => [k, i + 1]));
+  const topA = new Set(base.top8), topB = new Set(next.top8);
+  return {
+    scoreChangedCharacters: diffCount(base.scores, next.scores, all),
+    rankChangedCharacters: diffCount(rankA, rankB, all),
+    tierChangedCharacters: diffCount(base.tiers, next.tiers, all),
+    top8Replacements: [...topA].filter(k => !topB.has(k)).length,
+    baseTop8: base.top8,
+    selectedTop8: next.top8
+  };
+}
+function adjustment(mode, characterId, band) {
+  const value = run(`rankBandAdjustment(${JSON.stringify(mode)},${JSON.stringify(characterId)},${JSON.stringify(band)})`);
+  assert(value && typeof value === "object", `rankBandAdjustment must return object for ${mode}/${characterId}/${band}`);
+  assert(Object.prototype.hasOwnProperty.call(value, "delta") && Object.prototype.hasOwnProperty.call(value, "status"), `delta/status missing for ${mode}/${characterId}/${band}`);
+  assert(Number.isFinite(Number(value.delta)), `non-finite delta for ${mode}/${characterId}/${band}`);
+  return value;
+}
+function mapStats(key) { return run(`mapStatsOf(${JSON.stringify(key)})`); }
+const summary = { modes: {}, maps: {}, checks: [] };
+const mapByMode = {};
+for (const [key, entry] of Object.entries(run("MAP_DATA.maps"))) if (!mapByMode[entry.mode]) mapByMode[entry.mode] = key;
 
-// Mode references follow the selected rank and mode; site model tiers remain invariant.
-for (const [mode, slug] of Object.entries(modes)) {
-  run(`currentBand="all"; currentMode=${JSON.stringify(mode)}; currentMap="all"; currentRankTier="pro"; renderAll();`);
-  const modelOrder = run("rankedList(currentBand,currentMode).map(r=>r.e.k).join(',')");
-  const modelCards = els.get("metaTierRows").innerHTML;
+assert(typeof run("rankBandAdjustment") === "function", "rankBandAdjustment API unavailable");
+assert(typeof run("mapStatsOf") === "function", "mapStatsOf API unavailable");
+for (const mode of modes) {
+  run(`currentMode=${JSON.stringify(mode)}; currentMap="all"; currentBand="all"; currentRankTier="pro"; renderAll();`);
+  const baseline = snapshot("mode");
+  assert(baseline.order.length > 0, `no characters in mode ${mode}`);
+  const modeResults = {};
   for (const band of bands) {
     run(`currentRankTier=${JSON.stringify(band)}; renderAll();`);
-    const note = els.get("rankTierNote").innerHTML;
-    assert(run("rankedList(currentBand,currentMode).map(r=>r.e.k).join(',')") === modelOrder, `model order changed on ${mode}/${band}`);
-    assert(els.get("metaTierRows").innerHTML === modelCards, `model tiers changed on ${mode}/${band}`);
-    assert(note.includes("モデル順位・Tier・TOP8は<b>ランク帯で変わりません</b>"), `no-delta disclosure missing on ${mode}/${band}`);
-    assert(note.includes("BrawlPickの掲載統計はRankedと通常3v3を混在"), `mixed-scope exclusion missing on ${mode}/${band}`);
-    if (band === "pro") {
-      assert(!note.includes("brawlzone.net/tier-list/ranked/rank/"), `pro-only BrawlZone mode link should be absent on ${mode}`);
-      assert(note.includes("rank×mode保存参考"), `pro unavailable explanation missing on ${mode}`);
+    const selected = snapshot("mode");
+    const diff = compare(baseline, selected);
+    let adjusted = 0, maxAbsDelta = 0;
+    for (const id of baseline.order) {
+      const adj = adjustment(mode, id, band);
+      const d = Number(adj.delta);
+      assert(Math.abs(d) <= 4 + 1e-9, `single-source mode delta exceeds ±4 ${mode}/${id}/${band}: ${d}`);
+      if (Math.abs(d) > 1e-10) adjusted++;
+      maxAbsDelta = Math.max(maxAbsDelta, Math.abs(d));
+      if (band === "diamond" || band === "pro" || band === "masters") assert(d === 0, `${band} adjustment must be zero ${mode}/${id}`);
+      if (band === "pro" || band === "masters") assert(JSON.stringify(adj) === JSON.stringify(adjustment(mode, id, band === "pro" ? "masters" : "pro")), `pro/masters must share baseline ${mode}/${id}`);
+    }
+    if (band === "legendary" || band === "mythic") {
+      assert(adjusted > 0, `${mode}/${band}: no measured character has a correction`);
+      assert(diff.scoreChangedCharacters > 0, `${mode}/${band}: corrected scores did not reach rankedList`);
     } else {
-      const expectedUrl = `https://brawlzone.net/tier-list/ranked/rank/${band}/${slug}`;
-      const link = `href="${expectedUrl}"`;
-      assert(note.includes(link) && note.includes('rel="noopener noreferrer"'), `wrong or unsafe mode source URL on ${mode}/${band}`);
-      if (["masters", "legendary", "mythic"].includes(band)) {
-        const ref = run(`BZ_RANK_MODE_REFERENCE_20261231.ranks[${JSON.stringify(band)}][${JSON.stringify(mode)}]`);
-        assert(ref && note.includes("BrawlZone別集計・参考TOP3") && note.includes(`帯×モード全体 ${ref.n.toLocaleString("en-US")}戦`), `rank×mode sample/range missing on ${mode}/${band}`);
-        for (const [k, score, decidedN] of ref.top) {
-          const name = run(`jpOf(${JSON.stringify(k)})`);
-          assert(note.includes(`${name}（BZ ${Number(score).toFixed(1)}/10`), `rank×mode top reference missing ${mode}/${band}/${k}`);
-          if (Number.isFinite(decidedN)) assert(note.includes(`勝敗決定 ${decidedN.toLocaleString("en-US")}戦`), `rank×mode brawler sample missing ${mode}/${band}/${k}`);
-          else assert(note.includes("キャラ別n未取得"), `rank×mode missing brawler sample must remain unknown ${mode}/${band}/${k}`);
-        }
-        assert(note.includes("全体の件数とは別です") && note.includes("帯間比較やサイト内順位への加減点には使いません"), `rank×mode limitations missing on ${mode}/${band}`);
-      } else {
-        assert(note.includes("対象帯が未収録") && note.includes("参考・不安定／メイン評価に非使用"), `diamond source status missing on ${mode}`);
-      }
+      assert(diff.scoreChangedCharacters === 0, `${mode}/${band}: baseline scores should not change`);
+    }
+    modeResults[band] = { adjusted, maxAbsDelta: Number(maxAbsDelta.toFixed(3)), ...diff };
+  }
+  summary.modes[mode] = modeResults;
+
+  const mapKey = mapByMode[mode];
+  assert(mapKey, `no map found for ${mode}`);
+  run(`currentMode=${JSON.stringify(mode)}; currentMap=${JSON.stringify(mapKey)}; currentBand="all"; currentRankTier="pro"; renderAll();`);
+  const mapBase = snapshot("map", mapKey);
+  const baseStats = mapStats(mapKey);
+  const mapOutcomes = {};
+  for (const band of bands) {
+    run(`currentRankTier=${JSON.stringify(band)}; renderAll();`);
+    const selected = snapshot("map", mapKey);
+    const diff = compare(mapBase, selected);
+    const measured = mapStats(mapKey);
+    let changed = 0;
+    for (const [id, base] of Object.entries(baseStats)) {
+      if (id === "_meta" || !base || !Number.isFinite(Number(base.score))) continue;
+      const delta = Number(adjustment(mode, id, band).delta);
+      const expected = Math.round(Math.max(5, Math.min(99, Number(base.score) + delta * 0.5)) * 10) / 10;
+      const actual = Number(measured?.[id]?.score);
+      assert(Number.isFinite(actual), `map score missing/non-finite ${mapKey}/${id}/${band}`);
+      assert(Math.abs(actual - expected) < 1e-9, `map score formula mismatch ${mapKey}/${id}/${band}: actual=${actual}, expected=${expected}`);
+      if (Math.abs(actual - Number(base.score)) > 1e-10) changed++;
+    }
+    if (band === "legendary" || band === "mythic") assert(changed > 0 && diff.scoreChangedCharacters > 0, `${mapKey}/${band}: half-delta did not reach mapStats/list`);
+    else assert(diff.scoreChangedCharacters === 0, `${mapKey}/${band}: map baseline should be unchanged`);
+    mapOutcomes[band] = { scoreChangedCharacters: diff.scoreChangedCharacters, rankChangedCharacters: diff.rankChangedCharacters, tierChangedCharacters: diff.tierChangedCharacters, top8Replacements: diff.top8Replacements, exactFormulaRows: changed, baseTop8: diff.baseTop8, selectedTop8: diff.selectedTop8 };
+  }
+  summary.maps[mapKey] = mapOutcomes;
+}
+
+const rankedMaps = Object.entries(run("MAP_DATA.maps")).filter(([key, entry]) => entry.scope === "ranked");
+assert(rankedMaps.length === 24, `expected 24 fixed Ranked maps; got ${rankedMaps.length}`);
+let fixedMapRowsChecked = 0;
+for (const [key, entry] of rankedMaps) {
+  run(`currentMode=${JSON.stringify(entry.mode)}; currentMap=${JSON.stringify(key)}; currentRankTier="pro";`);
+  const base = mapStats(key);
+  assert(base, `missing fixed map base ${key}`);
+  for (const band of ["legendary", "mythic", "diamond"]) {
+    run(`currentRankTier=${JSON.stringify(band)};`);
+    const adjusted = mapStats(key);
+    for (const [id, row] of Object.entries(base)) {
+      if (id === "_meta" || !row || !Number.isFinite(row.score)) continue;
+      const delta = adjustment(entry.mode, id, band).delta;
+      const expected = Math.round(Math.max(5, Math.min(99, row.score + delta * 0.5)) * 10) / 10;
+      assert(Math.abs(adjusted[id].score - expected) < 1e-9, `fixed map formula/cache mismatch ${key}/${band}/${id}`);
+      fixedMapRowsChecked++;
     }
   }
 }
-console.log("[PASS] All 6 modes × 5 rank selections: selected high-band rank×mode TOP3 reference and mode sample count change with selection; internal mode order and rendered tiers remain identical.");
+assert(fixedMapRowsChecked === 24 * 111 * 3, `unexpected fixed-map checked rows: ${fixedMapRowsChecked}`);
+summary.fixedMapRowsChecked = fixedMapRowsChecked;
 
-// Direct map references are shown only for saved, rank-specific map snapshots.
-const bridge = "heist:bridge_too_far";
-run(`currentMode="heist"; currentMap=${JSON.stringify(bridge)}; currentRankTier="pro"; renderAll();`);
-const baseMapOrder = run(`mapRankedList(${JSON.stringify(bridge)}).map(r=>r.e.k).join(',')`);
-const baseMapCards = els.get("metaTierRows").innerHTML;
-const expectedMap = {
-  masters: [["チャーリー",57.5]], legendary: [["ノリ",57.1]], mythic: [["8ビット",58.0]]
-};
-for (const band of bands) {
-  run(`currentRankTier=${JSON.stringify(band)}; renderAll();`);
-  const note = els.get("rankTierNote").innerHTML;
-  assert(run(`mapRankedList(${JSON.stringify(bridge)}).map(r=>r.e.k).join(',')`) === baseMapOrder, `map model order changed on bridge/${band}`);
-  assert(els.get("metaTierRows").innerHTML === baseMapCards, `map tiers changed on bridge/${band}`);
-  assert(note.includes("モデル順位・Tier・TOP8は<b>ランク帯で変わりません</b>"), `map no-delta disclosure missing on ${band}`);
-  assert(note.includes('href="https://brawlzone.net/maps/heist/bridge-too-far"') && note.includes('rel="noopener noreferrer"'), `map-specific source link missing on ${band}`);
-  if (expectedMap[band]) {
-    assert(note.includes("BrawlZone直接参考上位5") && note.includes(expectedMap[band][0][0] + " " + expectedMap[band][0][1].toFixed(1) + "%"), `selected rank×map reference missing on ${band}`);
-    assert(note.includes("帯別キャラn・観測期間はページに確認できず"), `rank×map missing-sample caveat missing on ${band}`);
-  } else {
-    assert(note.includes("保存スナップショットは未収録、または表示期限切れです") && note.includes("補完せずモデルにも適用していません"), `uncollected map reference caveat missing on ${band}`);
-  }
+// Unknown characters and low-rank bands must not enter the model.
+for (const id of ["rey", "ruby"]) for (const mode of modes) for (const band of ["legendary", "mythic"]) {
+  assert(Number(adjustment(mode, id, band).delta) === 0, `missing ${id} must have zero delta: ${mode}/${band}`);
 }
-console.log("[PASS] Bridge Too Far: Masters-to-Pro / Legendary / Elite reference rows follow rank selection; Pro and Diamond show no fabricated saved rows; internal map order and tiers stay unchanged.");
-
-// A map without an in-candidate direct snapshot remains explicitly unfilled and links to its own map, not the mode page.
-const otherMap = "bounty:layer_cake";
-run(`currentMode="bounty"; currentMap=${JSON.stringify(otherMap)}; currentRankTier="legendary"; renderAll();`);
-let note = els.get("rankTierNote").innerHTML;
-assert(note.includes("保存スナップショットは未収録、または表示期限切れです") && note.includes('href="https://brawlzone.net/maps/bounty/layer-cake"'), "uncollected rank×map source should link to exact map page and state missing snapshot");
-assert(!note.includes("リンク先はモード集計。マップ別データではありません"), "obsolete/false no-map-data caveat remains");
-console.log("[PASS] Uncaptured map views link to the exact map page and state the uncollected range instead of substituting mode-level data.");
-
-// Every map's actual mode is used for its external detail route and the model is unchanged across rank choices.
-const firstMapByMode = run('Object.keys(MAP_DATA.maps).reduce((a,k)=>{const m=MAP_DATA.maps[k].mode;if(!a[m])a[m]=k;return a;},{})');
-for (const [mode, slug] of Object.entries(modes)) {
-  const key = firstMapByMode[mode];
-  assert(key, `no map found for ${mode}`);
-  run(`currentMode=${JSON.stringify(mode)}; currentMap=${JSON.stringify(key)}; currentRankTier="pro"; renderAll();`);
-  const baseline = run(`mapRankedList(${JSON.stringify(key)}).map(r=>r.e.k).join(',')`);
-  for (const band of bands) {
-    run(`currentRankTier=${JSON.stringify(band)}; renderAll();`);
-    const mapNote = els.get("rankTierNote").innerHTML;
-    assert(run(`mapRankedList(${JSON.stringify(key)}).map(r=>r.e.k).join(',')`) === baseline, `map model changed on ${key}/${band}`);
-    const url = `https://brawlzone.net/maps/${slug}/${key.split(":")[1].replace(/_/g,"-")}`;
-    assert(mapNote.includes(`href="${url}"`) && mapNote.includes('rel="noopener noreferrer"'), `wrong or unsafe map URL on ${key}/${band}`);
-  }
+for (const mode of modes) for (const id of ["shelly", "rey", "ruby"]) {
+  assert(Number(adjustment(mode, id, "diamond").delta) === 0, `diamond must not enter main scoring ${mode}/${id}`);
 }
-console.log("[PASS] All six mode-map routes use the actual selected map's direct BrawlZone map URL and keep the internal model rank-invariant.");
-console.log(JSON.stringify({ modes: 6, modeRankSelections: 30, mapRankSelections: 5, capturedMapReferences: 8, internalModeAndMapOrdersInvariant: true, sourceReferencesRankResponsive: true }, null, 2));
-
-// Snapshots must disappear after their conservative seven-day deadline and before capture.
-for (const t of ["2027-01-09T08:00:00+09:00", "2026-12-01T00:00:00+09:00"]) {
+for (const t of ["2027-01-01T10:24:59+09:00", "2027-01-08T10:30:00.001+09:00", "2026-12-01T00:00:00+09:00"]) {
   testNow = Date.parse(t);
-  run('currentMode="heist"; currentMap="all"; currentRankTier="masters"; renderAll();');
-  assert(!els.get("rankTierNote").innerHTML.includes("BrawlZone別集計・参考TOP3") && els.get("rankTierNote").innerHTML.includes("表示期限切れ"), "mode snapshot outside valid window: " + t);
-  run('currentMode="heist"; currentMap="heist:bridge_too_far"; currentRankTier="masters"; renderAll();');
-  assert(!els.get("rankTierNote").innerHTML.includes("BrawlZone直接参考上位5") && els.get("rankTierNote").innerHTML.includes("表示期限切れ"), "map snapshot outside valid window: " + t);
+  for (const mode of modes) for (const id of ["shelly", "rey", "ruby"]) for (const band of ["legendary", "mythic"]) {
+    assert(Number(adjustment(mode, id, band).delta) === 0, `out-of-window or missing delta must be zero: ${t}/${mode}/${id}/${band}`);
+  }
 }
-console.log("[PASS] rank×mode and rank×map snapshot values are hidden outside their freshness window.");
+testNow = Date.parse("2027-01-08T10:30:00+09:00");
+assert(adjustment("brawl_ball", "shelly", "legendary").status === "mode-derived", "model must remain valid at the exact stated deadline");
+run('currentMode="brawl_ball"; currentMap="brawl_ball:center_stage"; currentRankTier="legendary";');
+const atDeadline = mapStats("brawl_ball:center_stage");
+assert(atDeadline.shelly.rankBand.status === "mode-derived", "deadline map must use the active model");
+testNow += 1;
+assert(adjustment("brawl_ball", "shelly", "legendary").delta === 0, "model must expire immediately after the stated deadline");
+const afterDeadline = mapStats("brawl_ball:center_stage");
+assert(afterDeadline.shelly.rankBand.status === "expired", "map cache must expire within the same minute");
+run('currentRankTier="pro";');
+const expiredBase = mapStats("brawl_ball:center_stage");
+assert(afterDeadline.shelly.score === expiredBase.shelly.score, "expired map score must equal baseline");
+
+// A patch date without time is conservatively treated as post-capture, including the capture day.
+run('PATCH_HISTORY.major.push({date:"2027-01-01",label:"test same-day patch",mul:0})');
+testNow = Date.parse("2027-01-01T10:45:00+09:00");
+assert(adjustment("brawl_ball", "shelly", "legendary").status === "post-patch-expired", "same-day patch must expire snapshot conservatively");
+run('PATCH_HISTORY.major.pop()');
+run('PATCH_HISTORY.major.push({date:"2027-01-02",label:"test later patch",mul:0})');
+testNow = Date.parse("2027-01-02T10:45:00+09:00");
+assert(adjustment("brawl_ball", "shelly", "legendary").status === "post-patch-expired", "later patch must expire snapshot");
+run('PATCH_HISTORY.major.pop()');
+testNow = Date.parse("2027-01-01T10:30:00+09:00");
+for (const mode of modes) for (const id of ["shelly", "rey", "ruby"]) for (const band of bands) assert(Number.isFinite(Number(adjustment(mode, id, band).delta)), `NaN/Infinity prohibited ${mode}/${id}/${band}`);
+
+// Disclosure text is rendered and the precise expiration boundary matches the implementation.
+for (const mode of modes) {
+  run(`currentMode=${JSON.stringify(mode)}; currentMap="all"; currentRankTier="legendary"; renderAll();`);
+  const note = els.get("rankTierNote").innerHTML;
+  assert(note.includes("2027-01-08 10:30 JST") && note.includes("推定補正"), `rank correction deadline/disclosure missing ${mode}`);
+  assert(typeof els.get("metaTierRows").innerHTML === "string", `Tier DOM unavailable ${mode}`);
+}
+summary.checks = [
+  "ID-keyed score comparisons (rank permutations are not counted as score changes)",
+  "actual assignTiers output compared per character",
+  "all six modes: mode deltas, tier/rank/TOP8 movement and source cap",
+  "all 24 fixed maps: exact half-delta + clamp + one-decimal rounding; six detailed map summaries",
+  "low-rank exclusion, missing rows, exact expiry boundary, and same-day/later patch invalidation",
+  "visible exact deadline and render disclosure"
+];
+console.log("[PASS] rankBandAdjustment regression: all measured corrections reached mode/map scoring and exact formula checks passed.");
+console.log(JSON.stringify(summary, null, 2));
