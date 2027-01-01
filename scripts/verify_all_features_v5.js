@@ -59,6 +59,11 @@ for (let i = 0; i < scripts.length; i++) {
 console.log("[PASS] All inline scripts parsed & initialized with 0 exceptions.");
 
 function assert(cond, msg) { if (!cond) throw new Error("[FAIL] " + msg); }
+const updateAudit = vm.runInContext(`({date:DATA.updated_at,bz:BZ_RANKS_7D.d,badge:document.getElementById("updatedBadge").textContent,log:DATA.update_log_html})`, sandbox);
+assert(updateAudit.date === "2027-01-02" && updateAudit.date === updateAudit.bz, `Site/BrawlZone update date mismatch: ${JSON.stringify(updateAudit)}`);
+assert(updateAudit.badge === "1/2 更新" && updateAudit.log.includes("2027-01-02 朝 定期更新"), "Visible update badge/log did not refresh");
+assert(html.includes("BrawlZone Legendary・1/2 06:50 JST") && html.includes("2,944,008試合") && html.includes("87,023") && html.includes("74.4%"), "Independent BrawlZone table did not refresh to the 1/2 snapshot");
+console.log("[PASS] Visible update badge, 1/2 BrawlZone reference snapshot, and update log are synchronized.");
 function noBad(val, ctx) {
   if (typeof val === "number") assert(Number.isFinite(val), `Non-finite number in ${ctx}: ${val}`);
   if (typeof val === "string") assert(!/\bNaN\b/.test(val) && !/\bundefined\b/.test(val) && !/\bInfinity\b/.test(val), `Bad string in ${ctx}: ${val.slice(0,180)}`);
