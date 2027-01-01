@@ -110,6 +110,22 @@ sm.rows.forEach(r => {
 });
 assert(maxEffErr < 0.001, `solo eff weights sum error too high: ${maxEffErr}`);
 console.log(`[PASS] Legacy Solo helper weights checked (effSum max err=${maxEffErr.toExponential(2)}, corroborated surges=${corroborated}); diagnostic only, not used as a published ranking.`);
+const soloEstimate = vm.runInContext("soloEstimateModel()", sandbox);
+assert(soloEstimate.rows.length === 111 && soloEstimate.modelOnly === true, "Solo estimate model does not cover all 111 or is not marked model-only");
+assert(JSON.stringify(soloEstimate.sources) === JSON.stringify(["v4OverallBase（Legendary+を軸にプロ/上位根拠を統合）", "CHAR_TRAITS（構造特性）"]), "Solo model source set changed or includes unverified statistics");
+["all", "top4", "win"].forEach(mode => {
+  const rows = soloEstimate.rows.map(r => r.scores[mode]);
+  const ranks = rows.map(r => r.rank).sort((a, b) => a - b);
+  assert(rows.length === 111 && ranks.every((rank, i) => rank === i + 1), `Solo ${mode} ranks are not a complete 1..111 permutation`);
+  rows.forEach(r => { assert(Number.isFinite(r.total) && Number.isFinite(r.exact) && r.tier, `Solo ${mode} estimate invalid`); noBad(r.total, `soloModelEstimate:${mode}`); });
+});
+assert(soloEstimate.rows.every(r => r.confidence.modelOnly && r.confidence.lvl === "△" && r.confidence.score === null), "Solo model confidence is mixed with measured/calibrated confidence");
+const soloEstimateSource = vm.runInContext("soloEstimateModel.toString()", sandbox);
+assert(!/SOLO_ROSTER|SOLO_META|BZ_HIGH_7D|BZ_RANKS_7D|soloModel\(/.test(soloEstimateSource), "Solo model directly references low-rank/unknown-band or legacy mixed solo statistics");
+const soloTierRows = vm.runInContext('buildSoloTiers("all")', sandbox);
+assert(Object.values(soloTierRows).reduce((n, a) => n + a.length, 0) === 111, "Solo model Tier output does not cover all 111");
+assert(vm.runInContext('confOf("edgar", "solo").modelOnly', sandbox) === true, "Solo confidence path is not unified with the estimate model");
+console.log("[PASS] Solo model-only estimates: 111/111, all/Top4/first-place complete ranks, source inputs restricted to high-rank overall v4 + CHAR_TRAITS; all △, uncalibrated, no low-rank/mixed Solo inputs.");
 
 // 6. Current 45-entry schema: 24 Ranked + 17 rotation + 4 rotation-only; 39 model-scored
 const mapKeys = vm.runInContext("Object.keys(MAP_DATA.maps)", sandbox);
@@ -138,6 +154,13 @@ mapKeys.forEach(mk => {
   noBad(th, `terrainTagsHtml:${mk}`);
 });
 console.log(`[PASS] All ${EXPECTED_MAP_DATA_COUNT} map entries checked (24 Ranked / 17 rotation / 4 rotation-only): 39 scored maps cleanly; ${UNCOMPUTED_MAPS.length} pending maps plus ${UNMODELED_MAPS.length} rotation-only maps have no guessed rows.`);
+const fixedMapAudit = vm.runInContext(`(() => { const keys=Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked"); let rows=0, estimated=0, other=0, invalid=0; keys.forEach(k=>mapRankedList(k).forEach(r=>{if(!r.ms||!Number.isFinite(r.ms.score)){invalid++;return;}rows++;if(r.ms.estimateOnly)estimated++;else other++;})); return {maps:keys.length,rows,estimated,other,invalid}; })()`, sandbox);
+assert(fixedMapAudit.maps === 24 && fixedMapAudit.rows === 24 * 111 && fixedMapAudit.invalid === 0 && fixedMapAudit.estimated > 0, `Ranked map score/estimate coverage invalid: ${JSON.stringify(fixedMapAudit)}`);
+const anyEstimateMap = vm.runInContext('Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked").find(k=>mapRankedList(k).some(r=>r.ms&&r.ms.estimateOnly))', sandbox);
+assert(anyEstimateMap, "No modeled Ranked map rows found for estimate label test");
+const estimateBadge = vm.runInContext(`mapBadgesHtml(mapRankedList(${JSON.stringify(anyEstimateMap)}).find(r=>r.ms&&r.ms.estimateOnly).ms, "t")`, sandbox);
+assert(estimateBadge.includes("推定"), "Modeled map score lacks an estimate badge");
+console.log(`[PASS] Fixed Ranked maps: ${fixedMapAudit.rows} scored rows, ${fixedMapAudit.estimated} explicitly modeled, ${fixedMapAudit.other} other scored rows, ${fixedMapAudit.invalid} missing/invalid.`);
 
 // 6b. Ranked map pick hypotheses and independently scoped reference values
 const rankedGuideKeys = vm.runInContext('Object.keys(MAP_DATA.maps).filter(k=>MAP_DATA.maps[k].scope==="ranked")', sandbox);
@@ -223,6 +246,21 @@ assert(html.includes("取得7日後") === false, "Stale generic matchup wording 
 const counterModelSource = vm.runInContext("window.rankedGuideCounterModel.toString()", sandbox);
 assert(!counterModelSource.includes("BZ_COUNTERS") && !counterModelSource.includes("rankedGuideObservedCounterRefs"), "All-rank direct matchup references leaked into the structural counter score");
 console.log("[PASS] All 24 Ranked maps have 3+3 low-confidence first/late hypotheses, 3 BAN estimates and 3 structural counter hypotheses; direct BrawlZone counter rows are shown separately only at n>=300; New Horizons has 8 map-specific rows (n>=40); all 24 source links, neutral direction labels, 7-day expiry boundaries and fail-closed timestamp handling verified; unsupported map rows stay unfilled and no direct data enters scoring.");
+const counterSearchAudit = vm.runInContext(`(() => { const keys=ROSTER.map(e=>e.k); return {count:keys.length,empty:keys.filter(k=>counterSearchModel(k).items.length===0),bad:keys.filter(k=>{const m=counterSearchModel(k);return m.source!=="structural-model-only"||m.items.some(x=>x.confidence!=="△"||!x.estimateOnly||x.k===k);})}; })()`, sandbox);
+assert(counterSearchAudit.count === 111 && counterSearchAudit.empty.length === 0 && counterSearchAudit.bad.length === 0, `Counter search model coverage invalid: ${JSON.stringify(counterSearchAudit)}`);
+assert(vm.runInContext('counterSearchMatches("elizabeth", "Piper") && counterSearchMatches("shelly", "Shelly") && counterSearchMatches("edgar", "エドガー") && !counterSearchMatches("shelly", "Piper")', sandbox), "Counter search Japanese/English/alias filter failed");
+vm.runInContext('csEnemy="edgar"; renderCsResult();', sandbox);
+const counterResultHtml = els.get("csResult").innerHTML;
+assert(counterResultHtml.includes("カウンター候補") && counterResultHtml.includes("モデル候補・確度△") && counterResultHtml.includes("実測対面の状態") && !counterResultHtml.includes("カウンターおすすめは現在保留です"), "Counter input selection did not produce a separated model result");
+noBad(counterResultHtml, "counterSearchResult");
+const candidatesAll = vm.runInContext('structCounterFallback("edgar", ROSTER.length).counters', sandbox);
+assert(candidatesAll.length > 4, "Counter search is restricted to first four roster entries");
+const modelAll = vm.runInContext('counterSearchModel("edgar").items', sandbox);
+const bestEligible = vm.runInContext('(() => { const sc=v4OverallBase().scores; return structCounterFallback("edgar", ROSTER.length).counters.map(x=>sc[x.k]).filter(Number.isFinite).sort((a,b)=>b-a)[0]; })()', sandbox);
+assert(modelAll[0].score === bestEligible, "Counter search did not evaluate all structurally eligible candidates before ranking");
+const counterSearchSource = vm.runInContext("counterSearchModel.toString()", sandbox);
+assert(!counterSearchSource.includes("BZ_COUNTERS") && !counterSearchSource.includes("rankedGuideObservedCounterRefs"), "Ambiguous direct matchup rows leaked into counter candidate scores");
+console.log("[PASS] Counter search: Japanese/English/alias filters, all 111 targets produce structural-only △ candidates, selection renders clickable results, and direct matchup values stay separate.");
 
 // 7. Solo map reference HTML (15001012, 15001216, unknown)
 ["15001012", "15001216", "15001087", "99999999"].forEach(mid => {
@@ -249,6 +287,11 @@ prRows.forEach(r => {
 console.log(`[PASS] Priority model verified (live=${prRows.length - heldP.length}, held separated=${heldP.length}, Solo contribution null for all ${prRows.length} rows, 0 null leaks).`);
 
 // 9. VS comparison + single-source rank/tier consistency + conflict detection
+keys.forEach(k => {
+  const got = vm.runInContext(`vsInfo(${JSON.stringify(k)})`, sandbox);
+  const expected = soloEstimate.byK[k].scores;
+  assert(got.solo === expected.all.total && got.soloRank === expected.all.rank && got.soloT4 === expected.top4.total && got.soloT4Rank === expected.top4.rank && got.soloWin === expected.win.total && got.soloWinRank === expected.win.rank, `VS/Solo model mismatch for ${k}`);
+});
 const vsIdx = vm.runInContext("vsRankIndex()", sandbox);
 const ovLive = ovList.filter(r => !(r.s && r.s.holdRanked));
 ovLive.forEach((r, i) => {
@@ -259,6 +302,7 @@ testPairs.forEach(([a,b]) => {
   vm.runInContext(`vsA=${JSON.stringify(a)}; vsB=${JSON.stringify(b)}; renderVs();`, sandbox);
   const h = els.get("vsBody").innerHTML;
   assert(h.length > 500, `VS render too short for ${a}/${b}`);
+  assert(h.includes("ソロ 総合（モデル推定）") && h.includes("未校正・確度△"), `VS Solo model caveat missing for ${a}/${b}`);
   noBad(h, `renderVs:${a}/${b}`);
   if (a !== b) {
     assert(h.includes("構造プロファイル比較（ドラフト勝率・対面結果未検証）"), `VS missing unverified-structure notice for ${a}/${b}`);
@@ -288,12 +332,23 @@ assert(els.get("mapView").innerHTML.includes("公式v70.892.1"), "mapView missin
 noBad(els.get("mapView").innerHTML, "mapView:layer_cake");
 noBad(els.get("metaTierRows").innerHTML, "metaTierRows");
 noBad(els.get("soloTierRows").innerHTML, "soloTierRows");
+assert(els.get("soloTierRows").innerHTML.includes("ソロ全111体：モデル推定順位") && !els.get("soloTierRows").innerHTML.includes("ソロ順位・Tier判定：保留"), "Solo UI still presents model output as a full hold");
 const soloReferences = els.get("soloSources").innerHTML;
 assert(soloReferences.includes('id="soloReferenceScope"') && soloReferences.includes('id="soloReferenceValues"'), "Solo source-specific scope/value panels missing");
 assert(soloReferences.includes("個別値一覧は名前順") && soloReferences.includes("個別n未取得"), "Solo source values lack rank-order or unknown-sample labeling");
 noBad(soloReferences, "soloSources");
 noBad(els.get("prioBody").innerHTML, "prioBody");
-console.log("[PASS] Full render cycle verified (Meta, Map, Solo hold + source-separated references, Priority, VS) with 0 errors and 0 NaN/undefined.");
+["all", "top4", "win"].forEach(mode => {
+  assert(html.includes(`data-solo-mode="${mode}"`), `Missing visible Solo mode button: ${mode}`);
+  vm.runInContext(`currentSoloMode=${JSON.stringify(mode)}; renderSolo();`, sandbox);
+  assert((els.get("soloTierRows").innerHTML.match(/data-bk=/g) || []).length === 111, `Solo ${mode} lacks 111 detail links`);
+  const sheet = vm.runInContext('sheetFromSolo=true; sheetHtml("edgar")', sandbox);
+  assert(sheet.includes("モデル推定") && sheet.includes("確度△") && !sheet.includes("ソロバトロワ：判定保留"), `Solo ${mode} detail is stale`);
+  assert(!/初手|後手|BAN/.test(sheet), `Solo ${mode} detail contains draft labels`);
+});
+vm.runInContext('sheetFromSolo=false; currentSoloMode="all";', sandbox);
+assert(!html.includes("判定保留のため、総合・TOP4・1位の切替は提供していません"), "Stale Solo controls notice");
+console.log("[PASS] Full render cycle verified (Meta, Map, 3 Solo estimate views + source-separated references, Priority, VS) with 0 errors and 0 NaN/undefined.");
 
 // 12. New Dec31 features: Search-first build UI, Rank tier switch, Conf ◎/○/△, BiasV2, SOURCE_AUDIT
 ["masters", "legendary", "mythic", "diamond", "pro"].forEach(rt => {

@@ -222,11 +222,32 @@ const report = vm.runInContext(`(() => {
   };
   // 7. 確度◎/○/△分布
   const confAll = { "◎": 0, "○": 0, "△": 0 };
-  let soloHeldCount = 0;
+  let soloModelOnlyCount = 0;
+  let soloUnscoredCount = 0;
   ROSTER.forEach(e => {
     confAll[confOf(e.k, "all").lvl]++;
-    if (confOf(e.k, "solo").score == null) soloHeldCount++;
+    const c = confOf(e.k, "solo");
+    const m = soloEstimateModel().byK[e.k];
+    if (c && c.modelOnly) soloModelOnlyCount++;
+    if (!m || !Number.isFinite(m.scores.all.total)) soloUnscoredCount++;
   });
+  const soloEstimate = soloEstimateModel();
+  const soloRankAudit = Object.keys(SOLO_MODEL_ESTIMATE_WEIGHTS).map(mode => {
+    const rows = soloEstimate.rows;
+    const ranks = rows.map(r => r.scores[mode] && r.scores[mode].rank).sort((a, b) => a - b);
+    return { mode, rows: rows.length, fullPermutation: ranks.length === ROSTER.length && ranks.every((rank, i) => rank === i + 1),
+      finiteScores: rows.every(r => Number.isFinite(r.scores[mode].total) && Number.isFinite(r.scores[mode].exact)) };
+  });
+  const mapEstimateAudit = (() => {
+    let scored = 0, estimated = 0, existingScored = 0, invalid = 0;
+    const rankedMaps = Object.keys(MAP_DATA.maps).filter(k => MAP_DATA.maps[k] && MAP_DATA.maps[k].scope === "ranked");
+    rankedMaps.forEach(k => mapRankedList(k).forEach(r => {
+      if (!r.ms || !Number.isFinite(r.ms.score)) { invalid++; return; }
+      scored++;
+      if (r.ms.estimateOnly) estimated++; else existingScored++;
+    }));
+    return { rankedMaps: rankedMaps.length, rows: scored, estimated, existingScored, invalid };
+  })();
 
   // 8. ビルド監査（低採用ギア<20%残存・rey・Buffie）
   const lowGears = [];
@@ -257,7 +278,7 @@ const report = vm.runInContext(`(() => {
     modeJumpCount: modeJumps.length, modeTopJumps: modeJumps.slice(0, 12),
     mapJumpCount: mapJumps.length, mapTopJumps: mapJumps.slice(0, 12), mapUnscored,
     bvSummary,
-    soloHeldCount,
+    soloModelOnlyCount, soloUnscoredCount, soloRankAudit, mapEstimateAudit,
     confAll,
     mapUnscoredCount: mapUnscored.reduce((n, x) => n + x.brawlers.length, 0),
     lowGears, buffieYes, buffieNo,
@@ -292,7 +313,7 @@ const mpHash = crypto.createHash("sha256").update(mpLine, "utf8").digest("hex");
 console.log("=== ブロスタ分析サイト 自動採点ベンチマーク (2027-01-01 JST) ===");
 console.log(`ロード＆初回描画時間: ${loadMs} ms`);
 console.log(`対象キャラ数: ${report.rosterCount}（総合の算定保留: ${report.heldKs.join(", ") || "なし"}）`);
-console.log("ソロ順位・確度は全キャラ保留。比較に用いたYTはモデル入力のため独立ベンチマークではありません。");
+console.log(`ソロ：モデル推定 ${report.rosterCount - report.soloUnscoredCount}/${report.rosterCount}体（実測順位ではない）。独立精度ベンチマークは未実施。`);
 console.log(`MAP_DATA: ${report.mapDataCount} (Ranked ${report.mapScopeCounts.ranked || 0} / rotation ${report.mapScopeCounts.rotation || 0} / rotation-only ${report.mapScopeCounts["rotation-only"] || 0}) / MAP_TERRAIN: ${report.mapTerrainCount}`);
 console.log(`MY_PROFILE SHA-256: ${mpHash}`);
 console.log(`情報元監査件数:`, JSON.stringify(report.sourceAuditCounts));
@@ -317,6 +338,7 @@ console.log("\n[3b] 総合→モード・モード→固定マップ 急上昇�
 console.log(`  総合→モード候補=${report.modeJumpCount}`, report.modeTopJumps.map(x => `${x.jp}/${x.mode} ${x.overallRank}→${x.modeRank}(+${x.jump}, ${x.decidedBattles}判定戦, 確度${x.confidence})`).join(" / ") || "なし");
 console.log(`  モード→固定マップ候補=${report.mapJumpCount}`, report.mapTopJumps.map(x => `${x.jp}/${x.map} ${x.modeRank}→${x.mapRank}(+${x.jump}, mapN=${x.mapSampleN ?? "未計測"}, ${x.dataStatus || "status未記載"})`).join(" / ") || "なし");
 console.log("  マップ行はMapStatsの出典/サンプル状態を併記。mapN未計測はモード土台＋地形の推定として扱う。");
+console.log(`  固定マップ行監査: ${JSON.stringify(report.mapEstimateAudit)}（estimateOnlyをモデル推定、その他を既存スコア行として区別）`);
 console.log("  固定マップの未採点キャラ行:", JSON.stringify(report.mapUnscored));
 console.log(`  未採点キャラ行合計: ${report.mapUnscoredCount}件（該当マップ${report.mapUnscored.length}/24。上記にマップ名とキャラ名を列挙）`);
 
@@ -330,11 +352,12 @@ console.log(`  強BAN保護 (${report.bvSummary.protectedStrongBan.length}体):`
 console.log(`  嫌われBAN抑制 (${report.bvSummary.hateBanSuppressed.length}体):`, report.bvSummary.hateBanSuppressed.map(x => `${x.jp}(${x.adj})`).join(", ") || "なし");
 console.log(`  人気罠抑制 (${report.bvSummary.popTrapSuppressed.length}体):`, report.bvSummary.popTrapSuppressed.map(x => `${x.jp}(${x.adj})`).join(", ") || "なし");
 
-console.log(`\n[6] ソロ: 主順位・確度保留 ${report.soloHeldCount}/${report.rosterCount}体。旧補助計算値は診断・順位出力に使用しません。`);
+console.log(`\n[6] ソロ：モデル推定順位 ${report.rosterCount - report.soloUnscoredCount}/${report.rosterCount}体、未採点${report.soloUnscoredCount}体、モデルのみ確度△ ${report.soloModelOnlyCount}体`);
+console.log(`  全/Top4/1位狙い順位監査: ${JSON.stringify(report.soloRankAudit)}。高ランク総合v4＋CHAR_TRAITSのみを直接使用。全帯/帯不明Solo統計は不使用。上位帯3v3統計は総合v4経由で間接反映。`);
 
 console.log("\n[7] 確度 ◎/○/△ 分布:");
 console.log(`  総合: ◎${report.confAll["◎"]} / ○${report.confAll["○"]} / △${report.confAll["△"]}`);
-console.log(`  ソロ: 全${report.soloHeldCount}体未算定（◎/○/△を付与しない）`);
+console.log(`  ソロ：モデル確度△ ${report.soloModelOnlyCount}体（校正済み確率ではない。独立検証なし）`);
 
 console.log("\n[8] ビルド監査:");
 console.log(`  低採用ギア(<20%)残存: ${report.lowGears.length}件`, report.lowGears.slice(0, 10));
@@ -349,9 +372,11 @@ if (report.lowGears.length > 0) fails.push(`低採用ギア(<20%)残存 ${report
 if (report.mapDataCount !== 45) fails.push(`MAP_DATA件数=${report.mapDataCount} (期待45)`);
 if (report.mapScopeCounts.ranked !== 24 || report.mapScopeCounts.rotation !== 17 || report.mapScopeCounts["rotation-only"] !== 4) fails.push(`MAP_DATA scope件数不一致: ${JSON.stringify(report.mapScopeCounts)} (期待: Ranked24/rotation17/rotation-only4)`);
 if (report.mapTerrainCount !== 42) fails.push(`MAP_TERRAIN件数=${report.mapTerrainCount} (期待42)`);
+if (report.soloUnscoredCount !== 0 || report.soloModelOnlyCount !== report.rosterCount || report.soloRankAudit.some(x => x.rows !== report.rosterCount || !x.fullPermutation || !x.finiteScores)) fails.push("Soloモデル順位が全キャラ完全順位/有限値ではない");
+if (report.mapEstimateAudit.rankedMaps !== 24 || report.mapEstimateAudit.rows !== 24 * report.rosterCount || report.mapEstimateAudit.invalid !== 0 || report.mapUnscoredCount !== 0) fails.push(`固定Ranked map score coverage不一致: ${JSON.stringify(report.mapEstimateAudit)}`);
 if (fails.length) {
   console.error("\n[WARN/FAIL]", fails.join(" / "));
   process.exitCode = 1;
 } else {
-  console.log(`\n[PASS] 構文・プロフィール・データ構造・異常値ゲート通過。固定24マップの未採点キャラ行${report.mapUnscoredCount}件は明示済み。スコアの独立した正解ラベル検証は未実施です。`);
+  console.log(`\n[PASS] 構文・プロフィール・データ構造・異常値ゲート通過。固定24マップ ${report.mapEstimateAudit.rows}行を採点、未採点${report.mapUnscoredCount}。ソロは全${report.rosterCount}体のモデル順位を生成。独立した正解ラベル検証は未実施です。`);
 }

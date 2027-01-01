@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>おちゃまる ブロスタ早見表</title>
-<meta name="description" content="おちゃまる作・ブロスタ非公式早見表（全111体）。総合・モード・マップ順位はサイト内モデル出力。ソロ主順位は上位帯根拠不足で保留し、ソース別参考値と期間・母数を分離表示。">
+<meta name="description" content="おちゃまる作・ブロスタ非公式早見表（全111体）。総合・モード・マップ順位はサイト内モデル出力。ソロ全111体は未校正の3視点モデル推定。指数は勝率ではなく、ソース別参考値と期間・母数を分離表示。">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="おちゃまる ブロスタ早見表（全111体・更新日表示）">
-<meta property="og:description" content="総合・モード・マップ順位はサイト内モデル出力。ソロ主順位は保留し、独立ソース参考値と未取得項目を分けて表示。">
+<meta property="og:description" content="総合・モード・マップ順位はサイト内モデル出力。ソロ全111体は未校正のモデル推定。独立ソース参考値と未取得項目を分けて表示。">
 <meta property="og:image" content="https://otyamaru3.github.io/-/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -1372,16 +1372,16 @@ body[data-tab="ranked"] .only-meta, body[data-tab="ranked"] .only-solo { display
       </div>
       <div class="qt-panels" id="qtPanels">
         <details class="qt-panel" id="counterSearchBox" data-qt-panel="counter" hidden>
-          <summary class="qt-ph"><span class="qt-pt">🛡️ 相性メモ</span><span class="qt-ps">相手を選ぶ → 方向未確認の注意と登録済み相性メモ</span><span class="qt-px" aria-hidden="true">閉じる ▲</span></summary>
+          <summary class="qt-ph"><span class="qt-pt">🛡️ カウンター候補</span><span class="qt-ps">相手を選ぶ → 構造モデル候補（対面実測とは別）</span><span class="qt-px" aria-hidden="true">閉じる ▲</span></summary>
           <div class="box-body">
-            <input class="search cs-search" id="csSearch" type="search" placeholder="相手キャラ名で絞り込み…（例: エドガー）">
+            <input class="search cs-search" id="csSearch" type="search" aria-label="相手キャラを探す（日本語名・英語名・別名）" placeholder="相手キャラ名で絞り込み…（例: エドガー / Shelly / Piper）">
             <div class="cs-bar" id="csEnemyBar" role="group" aria-label="相手キャラ選択"></div>
             <div class="cs-band-row" id="csBandRow" role="group" aria-label="カウンター表示帯切替"></div>
             <div class="cs-result" id="csResult" aria-live="polite"></div>
           </div>
         </details>
         <details class="qt-panel" id="vsBox" data-qt-panel="vs" hidden>
-          <summary class="qt-ph"><span class="qt-pt">⚖️ 2キャラVS比較</span><span class="qt-ps">全111体から選んで1画面比較（総合・ソロ・直接対面・苦手・ビルド）｜ソロ判定は保留</span><span class="qt-px" aria-hidden="true">閉じる ▲</span></summary>
+          <summary class="qt-ph"><span class="qt-pt">⚖️ 2キャラVS比較</span><span class="qt-ps">全111体から選んで1画面比較（総合・ソロ・直接対面・苦手・ビルド）｜ソロは未校正モデル推定</span><span class="qt-px" aria-hidden="true">閉じる ▲</span></summary>
           <div class="box-body" id="vsBody"></div>
         </details>
         <details class="qt-panel" id="priorityBox" data-qt-panel="prio" hidden>
@@ -1502,7 +1502,12 @@ body[data-tab="ranked"] .only-meta, body[data-tab="ranked"] .only-solo { display
         <div class="own-note" id="ownNoteSolo">🔒 <b>持ちキャラ・プレイヤータグ</b>：登録データはこの端末のブラウザ（<code>localStorage</code>）にのみ保存され、外部サーバーへ自動送信されません。未登録時は内蔵デフォルト（<code>#2QCYQYGRY0</code>）を表示します。ソロバトロワは10人個人戦で、チーム戦のドラフト情報は対象外です。ランク帯の独立参考値は全モードのみで、モード／マップ／ソロのモデル順位には未適用です。</div>
       </details>
     </div>
-    <div class="brk-note" role="status"><b>ソロ集計モード：</b>判定保留のため、総合・TOP4・1位の切替は提供していません。条件を確認できるデータがそろうまで順位・率を推定しません。</div>
+    <div class="solo-switch" role="group" aria-label="ソロモデルの視点切替">
+      <button type="button" class="solo-btn" data-solo-mode="all" aria-pressed="true">総合<small>モデル推定</small></button>
+      <button type="button" class="solo-btn" data-solo-mode="top4" aria-pressed="false">Top4安定<small>モデル推定</small></button>
+      <button type="button" class="solo-btn" data-solo-mode="win" aria-pressed="false">1位狙い<small>モデル推定</small></button>
+    </div>
+    <div class="brk-note" role="status"><b>ソロの3視点：</b>重みを変えた未校正のモデル指数です。実測勝率・Top4率・1位率ではありません。</div>
     <div class="section-head">
       <h2 id="soloTierTitle">ソロバトロワ 総合Tier表</h2>
       <span id="soloTierNote">6ソース自動計算（0–100）</span>
@@ -1582,7 +1587,7 @@ body[data-tab="ranked"] .only-meta, body[data-tab="ranked"] .only-solo { display
 
   <footer class="footer-sign">
     <p class="foot-about">おちゃまる作・ブロスタ非公式早見表（全111体／更新日を表示）</p>
-    <p class="foot-note">非公式のファンメイド早見表です（Supercellとは関係ありません）。順位・スコアはサイト内モデル出力です。ソロ主順位は根拠不足で保留、モード/マップ専用確度は未算定。独立参考値は主得点と分けて表示します。気づいた点は上の「🐞 バグ報告・改善案」から教えてください。</p>
+    <p class="foot-note">非公式のファンメイド早見表です（Supercellとは関係ありません）。順位・スコアはサイト内モデル出力です。ソロ順位は未校正のモデル推定（△）、モード/マップ専用確度は未算定。独立参考値は主得点と分けて表示します。気づいた点は上の「🐞 バグ報告・改善案」から教えてください。</p>
     <p class="foot-copy">© おちゃまる / @b.otyamaru</p>
   </footer>
 </div>
@@ -1894,7 +1899,7 @@ const BANDS = {
   "label": "ガチ勢（上位帯3v3）",
   "short": "ガチ勢",
   "summary": "サイト内モデル出力。独立ソース全体Top10は未確認。",
-  "basis": "レビュー候補（2026-12-31）。現行総合式は式欄に表示。各情報元の更新日・観測期間・標本は出典欄を参照。モード/マップ専用確度は未算定。Solo主順位は保留。"
+  "basis": "現行総合式は式欄に表示。各情報元の更新日・観測期間・標本は出典欄を参照。モード/マップ専用確度は未算定。ソロは未校正のモデル推定。"
  }
 };
 const BADGE_DEFS = {
@@ -2573,7 +2578,7 @@ const DEFAULT_DATA = {
   "take": "弾避け依存の上級者EX枠。数字は中位（BZ {bzAdj}%・top4率{bmT4}%）で、使いこなせた人だけが伸ばせる上限型。"
  }
 ],
-  solo_sources_html: "<h3>📚 ソロの参照データ</h3>\n<p><strong>主順位・Tier・主評価点は保留中。</strong>下表はソースごとに異なる指標・対象帯・期間・母数を分けた参考情報です。全帯・帯不明の値から上位帯順位を推定せず、ソース間で合成しません。個別値一覧は名前順で、順位・おすすめ順ではありません。</p>",
+  solo_sources_html: "<h3>📚 ソロの参照データ</h3>\n<p><strong>主順位・Tier・指数は未校正のモデル推定。</strong>下表はソースごとに異なる指標・対象帯・期間・母数を分けた参考情報です。全帯・帯不明の値から上位帯順位を推定せず、ソース間で合成しません。個別値一覧は名前順で、順位・おすすめ順ではありません。</p>",
   update_log_html: "<p><strong>📌 2026-12-30 23時 総合精度＆地形・多角観点・VS比較 大型改修</strong>：①<b>ソロ補強</b>：BrawlMetricsを12/30最新全111体個別値（<b>2,645,409戦・単純平均66.05%</b>）へ同期し、Mobalyst（12/10–24・84,000戦）・DraftMeta Crystal Eye Castle（12/30 Top20）・BrawlSignal（12/29 21:00 UTC・30d＆最新単一ローテ）・Nave 12/26（<code>nave1226</code>重複なし照合）を統合。旧動画・矛盾ソース6件を除外明記。②<b>全39マップ公式v70.892.1地形実測</b>：3v3全37＋ソロ2マップの実測タイル数（開け・草・壁・破壊壁・水・危険ギミック・直通レーン数）で誤分類20件を修正し、連続地形補正＋タグ表示を導入。③<b>勝率以外の多角観点（CHAR_TRAITS）統合</b>：全111体の射程・壁破壊・草むら索敵・機動力・耐久・支援/制圧・先手安全性・立ち回りを総合/モード/マップ/ソロTier表のミニバッジ＆観点フィルター・詳細シート・VS比較へ反映。④<b>バグ修正＆単一ソース整合</b>：育成優先度の判定保留0点落ち＆null表示修正、VSキャッシュ時刻/更新境界無効化・直接対面加重平均＆ソース矛盾警告・場面別結論カード追加、全更新日/母数表記の動的同期。</p><p><strong>📌 2026-12-30 21時 更新（今日のマップ／次ローテ4マップ追加／HQ・BZ最新化／ローテ共通v4統一）</strong>：①<b>今日の3v3開催中マップ更新</b>：終了済みのヒューマンネイチャーを<b>ピンボールドリーム</b>（15000118・〜12/31 17:00 JST）へ切替。②<b>次ローテ4マップ追加（予測表記・画像同梱）</b>：<b>プリントストリーム</b>（強奪・15001384・混合）、<b>ダンジョン列車</b>（エメハン・15001332・混合）、<b>ジャングルトップ</b>（ノックアウト・15001276・混合）、<b>狭き門</b>（ブロスト・15000026・ブッシュ多め）を<code>scope:rotation</code>で追加。ソロは<b>透視の要塞</b>へ日本語名修正し、次予定<b>スターフルーツ超新星</b>（15001216・予測）を掲載。③<b>上位帯統計更新</b>：Brawl HQ Season 57を<b>12/30 11:19 UTC</b>版（Leg+ 59,029戦 / M+ 21,419戦、半減期3日 Leg+ 134,496戦 / M+ 46,115戦）、BrawlZone 7dを<b>3,765,354戦</b>（Leg 2,746,650 + M+ 1,018,704・12/30 12:29 UTC取得）へ更新。④<b>全ローテv4統一・鮮度強化・カード表示復旧</b>：通常ローテも固定プールと同じv4方式へ統一。HQマップ未計測時は<b>未計測・モード土台＋地形のみの暫定推定</b>と明示（トロフィー統計・古い24h超BS PICKは除外。急上昇は実測不足なら補正保留）。併せてマップ詳細カードの <code>mapCrossHtml</code> 未定義エラーをv4準拠で復旧。</p><p><strong>📌 2026-12-30 夜 修正（YT統合・推薦コンセンサス・実測重み・逆転補正の根本原因5点を解消）</strong>：①<b>YT統合の「選ばれると下がる」逆転バグ解消</b>：同一クリエイターが全キャラ比較Tier表（full-tier）を持つ場合はfull-tierを1票に採用し、full-tierが2人以上揃うキャラ（全111体）はその1人1票平均のみを一律<b>55%</b>で反映（別テーマ初手/TOP10/育成/tips/実戦1試合の混入や、じぇね下端欠落24体だけが28%に落ちて実測ノイズで浮上する非対称性を解消）。②<b>プロ推薦コンセンサスの別枠加算を廃止（18%→0%）</b>：別テーマ動画に未選出な強キャラへの20〜42点罰と二重計上を撤去。③<b>実測アンカーの重み配分を適正化（45%分）</b>：無相関に近い勝率偏重（HQ勝率12→5・BM勝率16→6・BZ勝率5→3・SP勝率5→2）を抑え、プロ評価と強相関する採用率・BAN率・BIガチ順位（BM採用3→14・BM BAN5→12・HQ使用2→6・DraftMeta BAN3→8・BIガチ18→20・BIマルチ4→6）へ再配分し、一部環境遅れがあるGW最強も22→15へ調整。④<b>総合の逆転補正3種（汎用性・常時自動・直近）を停止（0点）</b>：人気強キャラを一律−6点・弱キャラを+2〜+5点動かして相関を下げていた平均への回帰を解消（汎用性・直近は参考値として保持）。⑤<b>改善数値</b>：あちゃぴ相関 <b>0.889→0.953</b>・じぇね相関 <b>0.869→0.928</b>・Sou相関 <b>0.827→0.906</b>・実測（採用/BAN/BI）相関 <b>0.829→0.877</b>・平均順位誤差 <b>11.4位→7.5位</b>。</p><p><strong>📌 2026-12-30 夕方 修正（プロYT完成版データの入れ替わり・欠落修正／多重減点キャップ・バグ修正）</strong>：①<b>あちゃぴ完成版（全111体）</b>で4組のキャラ入れ替わり（アンバー↔メグ、エリザベス↔ジェシー、アッシュ↔ダミアン、バズ↔レオン）とチャック／ドラコ／ルミのズレを画像照合で修正。②<b>じぇね完成版（広告上87体）</b>で同じ3組の入れ替わりと各行右端（11列目）の欠落による68体のズレ（グレイ／ジャネット／カール／ジュジュ／スクウィーク／メイジー／レオン／アッシュ／アンバー／エリザベス欠落）を修正（未確認の88位以下は推測で埋めず）。③<b>多重減点の暴走防止</b>：自動補正（常時職人・人気偏重・感情BAN）の合計上限を−6点（総合・6モード別とも）、直近＋自動＋汎用性の合算上限を±6点に設定し、強キャラが−15〜−20点沈む現象を解消。④<b>軽微なバグ修正</b>：<code>ytClamp</code>に動画本数<code>n</code>ではなくユニーク人数<code>uN</code>を渡すよう修正、同点判定<code>exact</code>に新キャラ減点<code>penalty</code>と合算上限を反映、更新ログ見出し等の古い日付表記を修正。</p><p><strong>📌 2026-12-30 昼④ 改定（前回比↑↓・6モード別の最新ルール統一・マイキャラLv11自動登録）</strong>：①<b>📊 前回比の矢印</b>：前回公開版（2026-12-30 昼＝12:14版・commit 2122f55）を機械計算した実測スナップショット（PREV_SNAPSHOT）と比べ、Tierチップに ↑n／↓n（上昇=緑・下落=赤・変動0は非表示・前回なしはNEW）、TOP8カードに「前回比 ↑3位・+4点」、詳細シートに前回比ブロック（総合・6モード別・ソロ3種）、ソロTierに矢印を追加。全モード／6モード別の切替に連動する「📈 急上昇 / 📉 急落 TOP3」ストリップも追加（前回との順位差・点差つき）。②<b>🎯 6モード別スコアを最新ルールへ統一</b>：モード別プロYouTubeを新設＝じぇね 12/19「全6モード最強初手ピック TOP5×6」（slot1〜5→100−5×(slot−1)）＋Ash 12/23「モード別キャリー6選」（均一85）の2人分だけを、総合と同じユニーククリエイター1票化（同一クリエイターは鮮度加重平均・3人以上は中央値±25）・同じ重み ytWeight(uN)（5人以上50%／3〜4人40%／2人28%／1人12%）で合成（現在は2人分のため実上限28%）。全体Tier表のYouTube・プロ推薦コンセンサス・🌐汎用性・直近補正（全体）はモード別から完全に分離。BZモード実測は対戦数 n≥1,000 のマスだけ採用（標本小は除外して重み再正規化）。GameWith初心者おすすめ0%。モード別の判定保留（BIガチ同モード・BZモード実測の両方が未計測＝ルビー・レイ）を追加。内訳ラベルのキー生文字列（biR/biMP）も日本語ラベルへ修正。③<b>👤 マイキャラ（Lv11）自動登録</b>：おちゃまる（#2QCYQYGRY0）の公開プロフィール（Brawlify・2026-12-30 13:57 JST取得・🏆39,695・所持100/111体）からLv11 26体を初期ON（Lv10 SHADE／Lv9 DARRYL・PEARL はLv11に含めない）。持ちキャラ登録モーダルに「#プレイヤータグ」入力＋「自動読込」を追加（#あり/なし両対応・O→0自動補正・localStorage保存）。PLAYER_PROXY_URL（現在空）を設定すると全プレイヤーを中継Worker経由でリアルタイム読込。空のときは #2QCYQYGRY0 の内蔵スナップショットで即反映、他タグは先行対応中＋Brawlifyリンク案内。</p><p><strong>📌 2026-12-30 昼③ 改定（ソロのYouTube統一・表示修正・読みやすさ改善）</strong>：①<b>ソロのプロYouTubeをメインと同じユニーククリエイター1票化に統一</b>：本数ベース（4本以上30%／2〜3本22%／1本10%）を廃止し、uN（ユニーククリエイター人数）で 5人以上50%／3〜4人40%／2人28%／1人12%／0人0%。同一クリエイターの複数動画は鮮度加重平均で1票にまとめ、本数で水増ししません（ソロ独自の外れ値キャップ±20/±18/±14はuN基準で維持）。②<b>ソロ「今日のソロマップ」の表示修正</b>：出典行に生のまま出ていた文字列（変数展開の失敗）を実値表示に修正、マップ名の二重表示を解消、TOP4率・平均順位・勝率の小数桁を統一（例：69.2%・3.77位）、古い更新表現を「次のマップに自動で入れ替わります」へ。③<b>ソロ元データの取得日を明記</b>：BIソロは12/28 19時版と同値（12/29 18:14再取得）・BrawlMetrics/BrawlZone/Gamercraftは12/29 18:10〜18:14取得・GameWithは12/22更新。SOLO_META.updated_at=2026-12-29は取得日として正確。④<b>ソロ注目・ビルドカード</b>：ソロ順位昇順に整列し、「ピクルの見解」の実測値は描画時に自動差し込み（ハードコード廃止）で常に最新値と一致。⑤<b>レイアウト</b>：ヘッダーのTikTokボタンが単独で2段目に落ちる問題を解消、見出しの縦積み（1文字改行）を解消、ソロTier表を整列カードグリッドへ、VS比較を項目別の見やすい表＋勝敗ハイライトに刷新、🛡️対策されやすいバッジを追加。⑥<b>表記同期</b>：スコア式・ツールチップを昼②ルール（uN・recU・重み50/40/28/12・推薦18%）へ統一、二重カッコを修正、TOP8内訳の%は合計100.0%に整える。</p><p><strong>📌 2026-12-30 昼② 改定（ユニーククリエイター1票化＋YouTube合意強化＋完成版Tier表で全数修正）</strong>：①<b>同一クリエイターの重複カウントを廃止</b>：動画の「本数」ではなく<b>ユニーククリエイター人数 uN</b>で数え、同一クリエイター内は鮮度加重平均で1票にまとめる（例：じぇね4本→1票／Sou2本→1票）。②<b>プロYouTube重み</b>：5人以上50%／3〜4人40%／2人28%／1人12%／0人0%（従来 4本以上42%／2〜3本32%／1本15%）。③<b>プロ推薦コンセンサス</b>：選出本数→<b>ユニーク推薦クリエイター人数 recU</b>へ変更し、重み12%→<b>18%</b>（滑らかなカーブ0人20→1人42→…→7人92は維持）。④<b>強キャラ保護</b>をアンカー合意≥72から<b>複数プロ合意</b>へ：recU≥2 または（uN≥3 かつ プロYT平均≥80）のときだけ感情BAN補正を半減（人気・嫌われだけで高BANのキャラにはブレーキ）。⑤<b>じぇね12/17を完成版スクリーンショットと1体ずつ突合して修正</b>（10列×8行の可視80体を正式配置・順位パーセンタイルへ。★のグレイ/アンバー誤配置を除外、メグ→★、ジェシー→かなり強い、ジャネット→最強から除外 等）。⑥<b>Achapi 12/15 全111体 8段階完成版（S+/S/A+/A/B+/B/C/D）を追加</b>（同環境のため継続採用・全111体を順位パーセンタイル化）。⑦<b>マップ別プロ動画</b>：Rurustar317 12/25 のマップ別初手ピック（Triple Dribble／Pinball Dreams／Burning Phoenix／Out in the Open）を MAP_YT へ反映（1本=6%・±10点）。⑧<b>ソロ</b>：なる 12/26（5fLPKMaVoWw・ソロTOP10）は既に naru1226 として登録済みを再確認。</p>" + "<p><strong>📌 2026-12-30 昼 改定（プロYouTube厚め＋プロ推薦コンセンサスの滑らかカーブ＋🌐汎用性ルール＋動画追加＋データ監査）</strong>：①<b>プロYouTubeを総合の主役級へ</b>：重み <b>4本以上42%／2〜3本32%／1本のみ15%／言及なし0%</b>（旧30/22/14）。1本だけの動画は控えめ、複数プロの合意を強く反映。②<b>プロ推薦コンセンサス</b>：20%→<b>12%</b>、選出本数の順位パーセンタイル（0本27.7→1本67.7の+40点ジャンプ）を<b>滑らかなカーブ</b>（0本20→1本42→2本59→3本70→4本79→5本85→6本89→7本92）へ。複数本キャラのYouTube＋コンセンサス合計は最大54%前後。③<b>1人の外れ評価対策</b>：3本以上あるキャラは動画別スコアを中央値±25点で丸めて鮮度加重平均（動画間の幅・標準偏差・日系↔海外の温度差は注記）。④<b>🌐汎用性ルール（総合のみ・全111体共通・名前指定なし）</b>：BrawlZone 6モード実測（1,000戦以上のモードのみ・4モード以上で判定）から <code>V=平均−0.5×偏り</code> を計算し、汎用性順位パーセンタイルと補正前総合順位パーセンタイルの差で <b>−6〜+3点</b>。⑤<b>14日ルール更新（12/16〜12/30）</b>：12/15公開のやぴ×あちゃぴ（15日前）を削除し、<b>Sou 12/17 全111体Tier表（6段階・110体評価）</b>・<b>Sou 12/18 育成必須7選</b>・<b>Ash Brawl Stars 12/23 モード別キャリー6選</b>を追加（検証済み15本＝ガチ勢12／ソロ2／速報1）。⑥<b>データ源の全数監査</b>：更新日・母数・欠損・順位相関・乖離TOP15を work/overhaul-1230/REPORT.md に記録し、画面の固定日付表記（BS PICK 24h / BTN 30d / BP取得時刻 / BM時刻 等）を実メタデータ参照（MAP_SRC_META）へ統一。</p><ul class=\"log-list\"><li><strong>TOP10（変更前→変更後）</strong>：変更前 1.サージ90・2.メロディー90・3.ルー86・4.8ビット84・5.ミスターP83・6.チェスター80・7.チャック79・8.ヴィンス79・9.Emz77・10.アンジェロ77 ／ 変更後 1位<strong>サージ（89点）</strong>・2位<strong>メロディー（87点）</strong>・3位<strong>ミスターP（82点）</strong>・4位<strong>エドガー（82点）</strong>・5位<strong>ルー（81点）</strong>・6位<strong>8ビット（79点）</strong>・7位<strong>Emz（76点）</strong>・8位<strong>アンジェロ（75点）</strong>・9位<strong>グレイ（73点）</strong>・10位<strong>チェスター（73点）</strong>。</li><li><strong>主な動き</strong>：エドガー 13→4位（75→82）＝プロYouTubeを厚く反映（jene/sitetampo/rebi/jene1227）＋汎用性0（6モードすべて平均以上）／ルー 3→5位（86→81）＝汎用性補正 −2（6モード中4モード適正・偏り29）／8ビット 4→6位（84→79）＝汎用性補正 −2（6モード中2モード適正・強奪特化の偏り）／チェスター 6→10位（80→73）＝汎用性補正 −5（2モード適正・上位2と残りの差が大きい）／チャック 7→11位（79→71）＝汎用性補正 −6（ホットゾーン/強奪の2モード特化・偏り47.5）／ヴィンス 8→14位（79→70）＝汎用性補正 −6（賞金/ノックアウト特化・苦手モード3）＋人気偏重 −5／サンダーフロッグ 14→18位（75→67）＝汎用性補正 −5（偏り44.1）＋感情BAN −5／ノリ 15→16位（75→68）＝汎用性補正 −6（強奪特化・6モード中1モード適正）＋感情BAN −6／エル・プリモ 33→15位（66→70）＝プロYouTube採点（じぇね初手/Ash/れび等）＋汎用性 −2／モー 36→17位（64→68）＝Sou Tier 準メタ等のプロ評価／MAX 25→19位（69→66）＝汎用性 −4／エリザベス 62→55位（48→51）＝プロYouTubeは高いが汎用性 −6（6モード中1モード適正・苦手3）／アンジェロ 10→8位（77→75）＝汎用性は判定保留（実測3モードのみ・標本不足で補正0）。</li><li><strong>汎用性補正の内訳（総合のみ）</strong>：減点（−2〜−6点）は14体（チャック−6・ヴィンス−6・ノリ−6・モーティス−6・エリザベス−6ほか）、底上げ（+1〜+3点）は17体（エドガー+3・ビー+3・チャーリー+3ほか）、判定保留（実測4モード未満）=26体は補正0（アンジェロ・ジュジュ・グレイ等）。</li></ul><p><strong>📌 2026-12-30 朝② 改定（旧版・数値は当時のもの）</strong>：プロ推薦コンセンサス20%追加・使用率/採用率/BAN率の重み半減（HQ使用率2・採用率3・BAN率5）。総合TOP10は 1.サージ90・2.メロディー90・3.ルー86・4.8ビット84・5.ミスターP83・6.チェスター80・7.チャック79・8.ヴィンス79・9.Emz77・10.アンジェロ77。</p><p><strong>📌 2026-12-30 朝 改定（旧版・数値は当時のもの）</strong>：プロYouTubeのキャップ撤廃・上位帯アンカー再設計・GameWith最強をアンカーへ復帰・判定保留帯の分離・ガチ勢一本化。</p><p>・<strong>日付</strong>：反映 2026-12-30（昼）。データ取得は 2026-12-29 18:03〜18:20 JST（Brawl HQ 12/29 8:49・Brawl Meta 12/29・GameWith 12/22 13:43・BI 12/29 18:04〜18:15・BrawlZone/BS PICK 12/29・DraftMeta 12/29）、プロYouTube 12/16〜30の検証済み15本。</p>",
   patch_watch: DEFAULT_PATCH_WATCH
 };
@@ -2587,19 +2592,19 @@ const SOLO_MODE_DEFS = {
     "id": "all",
     "label": "総合",
     "short": "総合",
-    "note": "順位・Tierの主評価は保留中。以下は個別ソースの参考情報です"
+    "note": "順位・Tierは未校正のモデル推定。実測ソロ値は別欄に表示します"
   },
   "top4": {
     "id": "top4",
-    "label": "top4安定",
-    "short": "top4安定",
-    "note": "順位・Tierの主評価は保留中。以下は個別ソースの参考情報です"
+    "label": "Top4安定",
+    "short": "Top4安定",
+    "note": "順位・Tierは未校正のモデル推定。実測ソロ値は別欄に表示します"
   },
   "win": {
     "id": "win",
     "label": "1位狙い",
     "short": "1位狙い",
-    "note": "順位・Tierの主評価は保留中。以下は個別ソースの参考情報です"
+    "note": "順位・Tierは未校正のモデル推定。実測ソロ値は別欄に表示します"
   }
 };
 const SOLO_TIER_DEFS = [
@@ -3310,7 +3315,7 @@ function biasV2MiniHtml(k, isSolo) {
 }
 function confOf(k, scope) {
   const unknown = (reason) => ({ lvl: "—", cls: "", score: null, shrink: 0, battles: null, sources: null, spread: null, reason: reason });
-  if (scope === "solo") return unknown("ソロは上位帯・観測期間・母数を検証できる主評価根拠が不足し、順位と確度を判定保留しています。");
+  if (scope === "solo") { const m = soloEstimateModel().byK[k]; return m ? m.confidence : unknown("ソロモデル行がありません。"); }
   if (scope === "mode" || scope === "map" || (typeof scope === "string" && scope.indexOf("mode:") === 0)) return unknown("このモード／マップ専用の確度は未算定です。総合確度を転用していません。");
   const e = rosterByK()[k];
   const m = (BZ_RANKS_7D && BZ_RANKS_7D.ranks && BZ_RANKS_7D.ranks.masters && BZ_RANKS_7D.ranks.masters.rows) ? BZ_RANKS_7D.ranks.masters.rows[k] : null;
@@ -3345,6 +3350,7 @@ function confOf(k, scope) {
 
 function confMiniHtml(k, scope) {
   const c = confOf(k, scope);
+  if (c.modelOnly) return `<span class="conf-mk ${c.cls}" title="${esc("モデル推定の確度表示（実測・校正値ではありません）：" + c.reason)}">${c.lvl}</span>`;
   if (c.score == null) return `<span class="conf-mk c-na" title="${esc("確度未算定：" + c.reason)}">未算定</span>`;
   return `<span class="conf-mk ${c.cls}" title="${esc("確度" + c.lvl + "（" + c.score + "/100）: " + c.reason)}">${c.lvl}</span>`;
 }
@@ -3853,7 +3859,7 @@ function curRankIndex() {
     rankedList("all", m).forEach((r, i) => { if (r.s && r.s.total != null) o[r.e.k] = [i + 1, r.s.total]; });
   });
   try {
-    const M = soloModel();
+    const M = soloEstimateModel();
     ["all", "top4", "win"].forEach(md => {
       const o = idx.solo[md] = {};
       M.rows.forEach(r => { const sc = r.scores[md]; if (sc && sc.total != null) o[r.k] = [sc.rank, sc.total]; });
@@ -3940,7 +3946,7 @@ function sheetDeltaHtml(k) {
   rows.push(`<b>総合（ガチ勢）</b>：${esc(dltFullText("all", k))}`);
   const mm = ["brawl_ball", "gem_grab", "heist", "bounty", "knockout", "hot_zone"].map(m => `<b>${esc(MODES[m].label)}</b> ${esc(dltFullText("mode:" + m, k))}`).join("<br>");
   rows.push(`<b>6モード別（ガチ勢）</b>：<br>${mm}`);
-  rows.push("ソロは主順位を判定保留中のため前回比を表示しません。");
+  rows.push("ソロは今回モデルを変更したため、旧式との前回比を表示しません。");
   return `<div class="sheet-block"><h4>📊 前回比（${esc(PREV_SNAPSHOT.label)} 版 → 今回）</h4><div class="cs-note">${rows.join("<br>")}</div><div class="cs-note">※ ${esc(PREV_SNAPSHOT.source || "")}。↑＝順位が上がった（前回順位−今回順位）／点数は今回−前回。</div></div>`;
 }
 
@@ -5532,7 +5538,7 @@ function loadData() {
   return d;
 }
 const DATA = loadData();
-DATA.update_log_html = "<p><strong>🚀 2026-12-31 昼 更新履歴（旧ソロ順位式は現在不使用）・タグ登録UI・ガチバトル攻略タブ・小文字監査</strong>（※当時のソロ順位・式は現在の候補に適用せず、主順位を保留）：①<b>ソロ根本改善</b>：BI/GW比重50%→24%・外れ値基準をBI+GWのみから全5ソース中央値±25ptへ変更（エドガー6位→45位・モーティス12位→104位・ダミアン23位→5位・オーリー80位→36位）。3v3大会bscOfの誤参照廃止、二重減点防止（人気罠上限−4pt）、大標本3ソース整合の特化候補緩和、確度◎○△再校正、Starfruit上位150人実測（Mobalyst）と全帯混在（BTN/BrawlHub＝参考・非使用）の分離表示を実装。②<b>持ちキャラ登録UI</b>：実ブラウザCORS検証に基づき端末内localStorage保存・複数タグ切替・キャラ検索・ワンタップLv11/Lv1〜11指定・JSON/テキスト検証インポート（50KB上限・__proto__等拒否・部分更新禁止）・書出し・#2QCYQYGRY0復元を実装。③<b>ガチバトル攻略タブ</b>：シーズン52固定24マップの攻略画面を新設（真の強BAN＝初手おすすめ誤除外修正・嫌われBAN別注記・初手/後手TOP3・編成・3段階立ち回り・NG/人気罠・ビルド差し替え・所持Lv11表示）。④<b>小文字/補正監査同期</b>：旧3補正・直近補正・汎用性補正の総合非適用とV2実適用を完全一致させ、ダイヤ以下/全帯混在に「参考・不安定（メイン評価に非使用）」を明記。</p>" + "<p><strong>🚀 2026-12-31 09:35 JST 検索型ビルド・確度◎○△・ランク帯切替・バイアス抑制・ソース点検</strong>：①<b>ビルド刷新</b>：ランキング一覧を廃止しキャラ名（日・英・かな/カナ・別名）・ロールで探せる検索型UIに変更。低採用ギア13体・レイ推奨逆転・BZ 12/30–31勝率・Buffie有無（実装済8／未実装5実ページ確認）を修正し全UI単一ソース化。②<b>ランク帯切替（BZ 7d 626万戦）</b>：上位帯プロ／マスター〜プロ／レジェンド／エリート／ダイヤ以下を切替可能（ban誤読7件null化・DM mythic/legendary調整前除外を明記）。③<b>確度◎/○/△保守縮小</b>：総合・ソロで低確度キャラほど平均側へ縮小表示。④<b>嫌われBAN・人気使用バイアス検知＆防止</b>：上位帯強BANを保護しつつ過剰嫌われBAN・ソロ人気罠（エドガー/モーティス/コルト等）を抑制。⑤<b>ソロ真実（15001087）</b>：地形分類<code>MAP_TERRAIN</code>登録・BrawlPlanet 902,405戦（期間非公開・参考）追加。⑥<b>全情報元ライブ点検UI</b>（採用/参考/警告/除外理由）。⑦再帰解消（<code>rawRankIndex</code>）で描画高速化。</p>" + "<p><strong>🚀 2026-12-31 09:15 JST ローテ確定照合・初手/後手刷新・カウンター強化</strong>：①<b>ローテ7ソース照合</b>：エメハン「ダンジョン列車」（12/31 09:00〜1/1 09:00）を確定へ昇格。賞金稼ぎ枠は現在デュエル「ビックリ洞窟」、ホットゾーン枠は強奪「プリントストリーム」開催中と判明。新規2マップ「錬金術」（15001336）「フレームワーク」（15001381）と「真実」（15001087・旧トゥルース表記修正）を画像・公式v70.892.1地形分類ごと登録（39マップ・42地形）。②<b>初手おすすめ／後手おすすめ刷新</b>：低使用率の抜け穴（ミコ・ブル・ダグ等の誤分類）を廃止し、順位×汎用性×上位帯被カウンター耐性×役割構造で統一。モード／マップ選択にも連動。③<b>カウンター強化</b>：エリザベス（Piper）のBrawlZone実測を追加（109/111体）。全ペアで上位帯/全ランク相互照合（両一致／矛盾注意）、サンプル少表示、短い理由文、モード/マップ連動対策候補を追加（レイ・ルビーは実測未蓄積のため架空勝率なし・構造目安のみ表示）。</p><p><strong>📌 2026-12-31 07:14 JST ローテーション確認</strong>：3v3開催中＝ピンボールドリーム（ブロスト）、サボテンの罠（エメハン）、プリントストリーム（強奪）、先読み街道（ノックアウト）。次回予測＝ダンジョン列車、ジャングルトップ、狭き門。ソロ開催中＝スターフルーツ超新星、次回候補＝トゥルース（1/1 05:00頃、終了時刻未確認）。Bounty／Hot Zoneは開催マップ未確認。BrawlZone・Brawl HQの同条件全件ランキング統計は12/30取得分を維持（新しい互換データ未確認）。新しい調整・全キャラYouTube Tier表は今回確認なし。</p>" + (DATA.update_log_html || "");
+DATA.update_log_html = "<p><strong>🚀 2026-12-31 昼 更新履歴（旧ソロ順位式は現在不使用）・タグ登録UI・ガチバトル攻略タブ・小文字監査</strong>（※当時のソロ順位・式は現在のモデル推定に適用しません）：①<b>ソロ根本改善</b>：BI/GW比重50%→24%・外れ値基準をBI+GWのみから全5ソース中央値±25ptへ変更（エドガー6位→45位・モーティス12位→104位・ダミアン23位→5位・オーリー80位→36位）。3v3大会bscOfの誤参照廃止、二重減点防止（人気罠上限−4pt）、大標本3ソース整合の特化候補緩和、確度◎○△再校正、Starfruit上位150人実測（Mobalyst）と全帯混在（BTN/BrawlHub＝参考・非使用）の分離表示を実装。②<b>持ちキャラ登録UI</b>：実ブラウザCORS検証に基づき端末内localStorage保存・複数タグ切替・キャラ検索・ワンタップLv11/Lv1〜11指定・JSON/テキスト検証インポート（50KB上限・__proto__等拒否・部分更新禁止）・書出し・#2QCYQYGRY0復元を実装。③<b>ガチバトル攻略タブ</b>：シーズン52固定24マップの攻略画面を新設（真の強BAN＝初手おすすめ誤除外修正・嫌われBAN別注記・初手/後手TOP3・編成・3段階立ち回り・NG/人気罠・ビルド差し替え・所持Lv11表示）。④<b>小文字/補正監査同期</b>：旧3補正・直近補正・汎用性補正の総合非適用とV2実適用を完全一致させ、ダイヤ以下/全帯混在に「参考・不安定（メイン評価に非使用）」を明記。</p>" + "<p><strong>🚀 2026-12-31 09:35 JST 検索型ビルド・確度◎○△・ランク帯切替・バイアス抑制・ソース点検</strong>：①<b>ビルド刷新</b>：ランキング一覧を廃止しキャラ名（日・英・かな/カナ・別名）・ロールで探せる検索型UIに変更。低採用ギア13体・レイ推奨逆転・BZ 12/30–31勝率・Buffie有無（実装済8／未実装5実ページ確認）を修正し全UI単一ソース化。②<b>ランク帯切替（BZ 7d 626万戦）</b>：上位帯プロ／マスター〜プロ／レジェンド／エリート／ダイヤ以下を切替可能（ban誤読7件null化・DM mythic/legendary調整前除外を明記）。③<b>確度◎/○/△保守縮小</b>：総合・ソロで低確度キャラほど平均側へ縮小表示。④<b>嫌われBAN・人気使用バイアス検知＆防止</b>：上位帯強BANを保護しつつ過剰嫌われBAN・ソロ人気罠（エドガー/モーティス/コルト等）を抑制。⑤<b>ソロ真実（15001087）</b>：地形分類<code>MAP_TERRAIN</code>登録・BrawlPlanet 902,405戦（期間非公開・参考）追加。⑥<b>全情報元ライブ点検UI</b>（採用/参考/警告/除外理由）。⑦再帰解消（<code>rawRankIndex</code>）で描画高速化。</p>" + "<p><strong>🚀 2026-12-31 09:15 JST ローテ確定照合・初手/後手刷新・カウンター強化</strong>：①<b>ローテ7ソース照合</b>：エメハン「ダンジョン列車」（12/31 09:00〜1/1 09:00）を確定へ昇格。賞金稼ぎ枠は現在デュエル「ビックリ洞窟」、ホットゾーン枠は強奪「プリントストリーム」開催中と判明。新規2マップ「錬金術」（15001336）「フレームワーク」（15001381）と「真実」（15001087・旧トゥルース表記修正）を画像・公式v70.892.1地形分類ごと登録（39マップ・42地形）。②<b>初手おすすめ／後手おすすめ刷新</b>：低使用率の抜け穴（ミコ・ブル・ダグ等の誤分類）を廃止し、順位×汎用性×上位帯被カウンター耐性×役割構造で統一。モード／マップ選択にも連動。③<b>カウンター強化</b>：エリザベス（Piper）のBrawlZone実測を追加（109/111体）。全ペアで上位帯/全ランク相互照合（両一致／矛盾注意）、サンプル少表示、短い理由文、モード/マップ連動対策候補を追加（レイ・ルビーは実測未蓄積のため架空勝率なし・構造目安のみ表示）。</p><p><strong>📌 2026-12-31 07:14 JST ローテーション確認</strong>：3v3開催中＝ピンボールドリーム（ブロスト）、サボテンの罠（エメハン）、プリントストリーム（強奪）、先読み街道（ノックアウト）。次回予測＝ダンジョン列車、ジャングルトップ、狭き門。ソロ開催中＝スターフルーツ超新星、次回候補＝トゥルース（1/1 05:00頃、終了時刻未確認）。Bounty／Hot Zoneは開催マップ未確認。BrawlZone・Brawl HQの同条件全件ランキング統計は12/30取得分を維持（新しい互換データ未確認）。新しい調整・全キャラYouTube Tier表は今回確認なし。</p>" + (DATA.update_log_html || "");
 if (Array.isArray(DATA.rosterOverride) && DATA.rosterOverride.length) {
   try {
     const map = {};
@@ -6550,7 +6556,7 @@ function renderFormula() {
     <p>・<strong>🎯 モード別 自動補正（実適用）</strong>：6モードの通常表示は <code>computeBand</code> が先に <code>v4ModeIndex</code> を返すため、<code>biasModeOf</code> の全帯BI由来補正はv4モード得点にもマップ評価にも適用されません。<code>biasModeOf</code> は詳細診断表示とv4未生成時の旧式フォールバックに限られます（この補正値をv4/マップに流用しません）。</p>
     <p>・<strong>🛡 BAN率の扱い（2026-12-30 昼 明文化）</strong>：BAN率は上位帯でのドラフト圧力を示すモデル入力の一つで、<b>単独の強さ判定には使いません</b>（アンカーに Brawl Meta レジェ+ BAN率 ${wL.bscB}%、クロスに DraftMeta Masters+ BAN ${cwA.ban}%、モード別クロスに BZモードBAN ${cwM.ban}%）。そのうえで<b>感情BAN（嫌い・ウザいだけで実力以上にBANされている）だけ</b>を「BAN順位 − 実力（0.5×勝率＋0.25×上位帯BSC順位＋0.25×プロ評価）≥ ${BIAS.ban.gapMin}」の式で除去（−${BIAS.ban.min}〜−${BIAS.ban.max}点）。<b>強キャラ保護は「複数プロの合意」ベース（2026-12-30 昼②）：ユニーク推薦クリエイター人数 recU ≥ ${BIAS.ban.protRecU}、または uN ≥ ${BIAS.ban.protYtU} かつプロYT平均 ≥ ${BIAS.ban.protYtScore} のときだけこの補正を半減（最大−3点）</b>し、実力でBANされる強キャラを誤って削りすぎない（実測アンカー合意だけでは保護しない＝人気・嫌われだけで高BANのキャラにはブレーキが効く）。該当：${biasListText("banAdj")}。BAN順位は他の勝率/採用/プロ評価と組み合わせ、嫌われBANだけを補正します。VS比較のBAN率は<b>強さの優位矢印を付けず</b>頻度情報として別々に表示します。</p>
     <p>・<strong>使っていない情報（意図的）</strong>：初心者帯の統計、鮮度基準外のマップ統計、対象帯未確認のBS PICKマップ値。BIやGameWithは比較参考でモードv4の直接入力ではありません。</p>
-    <p>・<strong>📊 前回比（PREV_SNAPSHOT）</strong>：前回公開版の順位・スコアと現在値の差を機械計算し、対応するTierチップと急上昇/急落欄に表示します。ソロは主順位を保留しているため、前回比の対象外です。差分は実ファイル由来で、推測・手入力はしません。※モード別の前回比は前回公開版のモード別スコア（旧式で計算された画面の実値）との差です。</p>
+    <p>・<strong>📊 前回比（PREV_SNAPSHOT）</strong>：前回公開版の順位・スコアと現在値の差を機械計算し、対応するTierチップと急上昇/急落欄に表示します。ソロは今回モデルを変更したため、旧式との前回比の対象外です。差分は実ファイル由来で、推測・手入力はしません。※モード別の前回比は前回公開版のモード別スコア（旧式で計算された画面の実値）との差です。</p>
     <p>・<strong>データ取得（2026-12-29 18:03〜18:20 JST）</strong>：Brawl HQ 12/29 8:49更新（124,076戦・106体）／Brawl Meta レジェ+ 12/29（6,288,155戦・109体・採用率・BAN率含む）／Brawl Insights ガチ・マルチ 12/29 18:04〜18:15／BrawlZone 12/29・109体／BS PICK 12/29 18:03・8,823,558戦・109体／DraftMeta 12/29・111体／GameWith最強 12/22 13:43。詳細な監査は work/overhaul-1230/REPORT.md。</p>
     <p>・<strong>バッジ</strong>：穴場＝実測クロスで勝率65以上＆使用率30以下／過大評価＝使用率85以上＆勝率40以下／BAN常連＝DraftMeta BAN率40%以上／新キャラ＝実装45日以内／判定保留＝ランク戦上位帯実測が両方未計測／一部未取得＝主軸・クロスにnullあり。</p>
     <ul class="legend-list">
@@ -6571,6 +6577,46 @@ function renderFormula() {
 function soloTierOfRank(rank) {
   for (let i = 0; i < SOLO_TIER_DEFS.length; i++) { if (rank <= SOLO_TIER_DEFS[i].max) return SOLO_TIER_DEFS[i].k; }
   return "C";
+}
+/* ソロモデル推定 v1：検証済みの高ランク総合v4を低めの事前値として、既存CHAR_TRAITSの生存・機動・索敵・チーム連携特性で補う。
+   帯不明のソロ実測・全ランク混在値・3v3の使用率/勝率を直接入力しない（総合v4には上位帯3v3統計を含む）。点数は性能確率/勝率ではなくモデル指数。 */
+const SOLO_MODEL_ESTIMATE_WEIGHTS = {
+  all:  { overall: 0.35, surv: 0.30, mob: 0.15, scout: 0.15, indep: 0.05 },
+  top4: { overall: 0.25, surv: 0.45, mob: 0.10, scout: 0.15, indep: 0.05 },
+  win:  { overall: 0.40, surv: 0.10, mob: 0.30, scout: 0.15, indep: 0.05 }
+};
+let SOLO_ESTIMATE_CACHE = null;
+function soloEstimateModel() {
+  if (SOLO_ESTIMATE_CACHE) return SOLO_ESTIMATE_CACHE;
+  const overall = v4OverallBase();
+  const rows = ROSTER.map(e => {
+    const trait = (typeof CHAR_TRAITS !== "undefined" && CHAR_TRAITS[e.k]) ? CHAR_TRAITS[e.k] : null;
+    const level = key => trait && Number.isFinite(Number(trait[key])) ? clamp(Number(trait[key]), 0, 3) : 1.5;
+    const traitScore = key => clamp(50 + (level(key) - 1.5) * 12, 32, 68);
+    const overallScore = overall && overall.scores && Number.isFinite(overall.scores[e.k]) ? overall.scores[e.k] : 50;
+    const axes = {
+      surv: traitScore("surv"), mob: traitScore("mob"), scout: traitScore("scout"),
+      indep: clamp(50 + (1.5 - level("syn")) * 8, 38, 62)
+    };
+    const scores = {};
+    Object.keys(SOLO_MODEL_ESTIMATE_WEIGHTS).forEach(mode => {
+      const w = SOLO_MODEL_ESTIMATE_WEIGHTS[mode];
+      const exact = overallScore * w.overall + axes.surv * w.surv + axes.mob * w.mob + axes.scout * w.scout + axes.indep * w.indep;
+      scores[mode] = { exact: exact, total: Math.round(exact), rank: null, tier: null };
+    });
+    const reason = "モデル推定のみ：高ランク総合v4スコア＋CHAR_TRAITS構造特性。ソロ上位帯の実測確度・独立精度検証は未取得。";
+    return { k: e.k, jp: e.jp, overallScore: overallScore, axes: axes, traitDataPresent: !!trait, scores: scores,
+      confidence: { lvl: "△", cls: "c-lo", score: null, shrink: 0, battles: null, sources: null, spread: null, modelOnly: true, reason: reason } };
+  });
+  const byK = {};
+  Object.keys(SOLO_MODEL_ESTIMATE_WEIGHTS).forEach(mode => {
+    rows.slice().sort((a, b) => b.scores[mode].exact - a.scores[mode].exact || (a.k < b.k ? -1 : (a.k > b.k ? 1 : 0)))
+      .forEach((r, i) => { r.scores[mode].rank = i + 1; r.scores[mode].tier = soloTierOfRank(i + 1); });
+  });
+  rows.forEach(r => { byK[r.k] = r; });
+  SOLO_ESTIMATE_CACHE = { rows: rows, byK: byK, total: rows.length, modelOnly: true,
+    sources: ["v4OverallBase（Legendary+を軸にプロ/上位根拠を統合）", "CHAR_TRAITS（構造特性）"], weights: SOLO_MODEL_ESTIMATE_WEIGHTS };
+  return SOLO_ESTIMATE_CACHE;
 }
 /* ベイズ平滑化：(n×実測 + m×μ)/(n+m)。μ=各ソースの全111体平均 */
 function soloSmooth(x, n, mu, m) {
@@ -6856,52 +6902,37 @@ function soloModel() {
         reason: surge ? state + "。総合順位は順位のみ比較し、別尺度の点差による加減点なし" : "総合順位との差が急上昇基準未満" };
     });
   });
-  SOLO_CACHE = { rows: rows, byK: byK, total: rows.length, soloBias: SB };
+  const soloEst = soloEstimateModel();
+  rows.forEach(r => { r.modelEstimate = soloEst.byK[r.k] || null; r.conf = r.modelEstimate ? r.modelEstimate.confidence : null; });
+  SOLO_CACHE = { rows: rows, byK: byK, total: rows.length, soloBias: SB, modelEstimate: soloEst };
   return SOLO_CACHE;
 }
 
 /* ソロ用バッジ（テキストのみ） */
 function soloBadgesFor(r, mode) {
-  const s = r.scores[mode], total = soloModel().total;
-  const badges = [];
-  if ((s.rank <= 15 && r.bm.use < 0.5) || (r.soloBias && r.soloBias.artConsistent && r.soloBias.artAdj < 0)) badges.push("hidden");
-  if ((r.bm.use >= 1.5 && s.rank > total * 0.6) || (r.soloBias && r.soloBias.popAdj < 0)) badges.push("trap");
   const iso = RELEASE_DATES[r.k];
-  if (iso && REF_DATE) { const d = daysBetween(iso, REF_DATE); if (d >= 0 && d <= NEW_DECAY_DAYS) badges.push("new"); }
-  if (s.missing && s.missing.length) badges.push("partial");
-  return badges;
+  return iso && REF_DATE && daysBetween(iso, REF_DATE) >= 0 && daysBetween(iso, REF_DATE) <= NEW_DECAY_DAYS ? ["new"] : [];
 }
 function soloChipTag(r, mode) {
-  const gw = "GW " + r.gw;
-  const bi = r.bi ? `BIソロ ${r.bi.rank}位` : "BIソロ 未取得";
-  if (mode === "top4") return `BM top4 ${r.bm.adj.toFixed(1)}%／${bi}／${gw}`;
-  const ytv = r.scores[mode].yt;
-  const ytS = ytv ? `／最新YT ${Math.round(ytv.score)}点(${ytv.uN}人)` : "";
-  const ax = r.axes ? `｜4軸 1on1:${r.axes.duel}/草:${r.axes.bush}/生存:${r.axes.surv}/自立:${r.axes.carry}` : "";
-  if (mode === "win") return `BZ ${r.bz.adj.toFixed(1)}%・GC ${r.gc.adj.toFixed(1)}%／${bi}／${gw}${ytS}${ax}`;
-  return `BIソロ ${r.bi ? r.bi.raw.toFixed(1) : "—"}（${r.bi ? r.bi.rank + "位" : "—"}）／${gw}／BM ${r.bm.adj.toFixed(1)}%${ytS}${ax}`;
+  const m = soloEstimateModel().byK[r.k];
+  const s = m && m.scores[mode];
+  return s ? `ソロモデル推定 ${s.rank}位・指数${s.total}点・確度△（実測順位ではない）` : "ソロモデル推定・未算定";
 }
 function buildSoloTiers(mode) {
-  const M = soloModel();
+  const M = soloEstimateModel();
   const out = {};
   SOLO_TIER_DEFS.forEach(d => { out[d.k] = []; });
   M.rows.slice().sort((a, b) => a.scores[mode].rank - b.scores[mode].rank).forEach(r => {
     const s = r.scores[mode];
-    out[s.tier].push({
-      k: r.k, name: r.jp, score: s.total, rank: s.rank, tier: s.tier,
-      badges: soloBadgesFor(r, mode), tag: soloChipTag(r, mode),
-      kind: (s.missing && s.missing.length) ? "warn" : ""
-    });
+    out[s.tier].push({ k: r.k, name: r.jp, score: s.total, rank: s.rank, tier: s.tier,
+      badges: [], tag: `モデル推定・確度△・指数${s.total}点`, kind: "model" });
   });
   return out;
 }
 
 /* ソロ専用バッジの説明（環境TierのBADGE_DEFSは変更しない） */
 const SOLO_BADGE_DEFS = {
-  hidden:  { label: "特化・穴場", desc: "上位15位以内の低使用枠、または1万戦超×3ソース整合(幅25pt以内)の低使用×高勝率枠" },
-  trap:    { label: "人気罠注意", desc: "高使用率×低実測勝率（人気罠抑制対象）またはBM使用率1.5%以上かつ下位40%" },
-  new:     { label: "新キャラ",   desc: "実装から45日以内（実装日から自動判定・45日で自動消滅）" },
-  partial: { label: "一部未取得", desc: "主軸・クロスに未取得の項目あり（重みを再正規化）" }
+  new: { label: "新キャラ", desc: "実装から45日以内（実装日から自動判定・45日で自動消滅）。強さの実測ラベルではありません。" }
 };
 function soloBadgeChip(b) {
   const d = SOLO_BADGE_DEFS[b]; if (!d) return "";
@@ -6911,10 +6942,20 @@ function soloBadgeChip(b) {
 function renderSoloTiers() {
   const stfEl = document.getElementById("soloTraitFilter");
   if (stfEl) stfEl.innerHTML = "";
-  DATA.solo_tiers = {};
+  const M = soloEstimateModel();
+  const all = buildSoloTiers(currentSoloMode);
+  DATA.solo_tiers = all;
   const el = document.getElementById("soloTierRows");
-  if (el) el.innerHTML = `<div class="brk-note" role="status"><b>ソロ順位・Tier判定：保留</b> — 上位帯・観測期間・母数を確認できるソロ専用の根拠が不足しています。旧集計から作ったTier・点数は主評価として表示しません。ソース別の参考値は下の「参照情報」に分けています。</div>`;
-  lastSoloHits = 0;
+  const filtered = M.rows.filter(r => matchQ(r.jp + " " + r.k) && favPass(r.k));
+  if (el) {
+    const groups = SOLO_TIER_DEFS.map(d => {
+      const group = (all[d.k] || []).filter(r => matchQ(r.name + " " + r.k) && favPass(r.k));
+      if (!group.length) return "";
+      return `<div class="tier-row ${d.cls}"><div class="tier-lbl">${d.k}<small>${d.sub}・モデル</small></div><div class="tier-items">${group.map(r => `<span class="tchip" data-bk="${esc(r.k)}" title="タップで詳細。ソロモデル推定のみ。実測勝率・1位率ではありません。"><span class="face">${faceHtml(r.k, r.name, "sm")}</span><span class="tname">${esc(r.name)}</span><span class="sc">#${r.rank}・${r.score}点</span><span class="tag warn">モデル推定・確度△</span></span>`).join("")}</div></div>`;
+    }).join("");
+    el.innerHTML = `<div class="brk-note" role="status"><b>ソロ全${M.total}体：モデル推定順位</b> — 実測の勝率・1位率ではありません。高ランク総合v4土台＋ソロ構造特性で推定し、ソロ上位帯の直接実測と独立精度検証は未取得です。全帯/帯不明のソロ統計は順位式に混ぜず、下の参考欄に分離しています。</div>` + (groups || `<div class="empty">当てはまるキャラが見つかりませんでした</div>`);
+  }
+  lastSoloHits = filtered.length;
 }
 
 let soloRefSourceFilter = "all";
@@ -7044,17 +7085,17 @@ function renderSoloBuilds() {
 }
 
 function soloTopHtml(mode, n) {
-  const M = soloModel();
-  return M.rows.slice().sort((a, b) => a.scores[mode].rank - b.scores[mode].rank).slice(0, n).map(r => `<strong>${esc(r.jp)}（${r.scores[mode].total}点）</strong>`).join("・");
+  const M = soloEstimateModel();
+  return M.rows.slice().sort((a, b) => a.scores[mode].rank - b.scores[mode].rank).slice(0, n).map(r => `<strong>${esc(r.jp)}（#${r.scores[mode].rank}・指数${r.scores[mode].total}点）</strong>`).join("・");
 }
 function soloSummaryHtml() {
   const def = SOLO_MODE_DEFS[currentSoloMode];
-  return `<div class="brk-note" role="status"><b>ソロ主評価：判定保留</b> — 上位帯・集計期間・母数を検証できる条件適合データが不足しています。順位・主評価点・TOP5は確定できないため表示しません。既存の全帯／帯不明データは参考情報としてのみ扱います。</div>`
-    + `<strong>ソロバトロワ ${def.label}：主評価は判定保留</strong>`
-    + `<span class="summary-sub">TOP5・順位・勝者予測は非表示（条件適合データの確認後に再評価）。</span>`
-    + `<span class="summary-sub"><b>参考情報の範囲：</b>BIはトロ帯重み、BM/BZ/GCは帯域未検証、GWは帯域・期間・母数の根拠不足です。これらから現行環境の順位やTOP5を推定しません。ソースの数値を表示する箇所は参考値であり、主評価・順位・勝率や1位率を示すものではありません。</span>`
-   
-    + `<span class="summary-sub">参考データの詳細・取得元は下の方法・ソース欄を参照してください。</span>`;
+  const M = soloEstimateModel();
+  return `<div class="brk-note" role="status"><b>ソロ順位：サイト内モデル推定（全${M.total}体）</b> — 指数と順位は実測勝率・1位率ではありません。上位帯のソロ直接実測がないため全キャラの確度は△、モデルの独立精度検証も未実施です。</div>`
+    + `<strong>ソロバトロワ ${def.label}：モデル上位5</strong> ${soloTopHtml(currentSoloMode, 5)}`
+    + `<span class="summary-sub">この順位は高ランク総合v4スコアとソロ構造特性の推定。総合/Top4/1位狙いで重みを変えますが、実測の順位・勝者予測を示しません。</span>`
+    + `<span class="summary-sub"><b>主評価に使わない：</b>対象帯不明/全帯混在のBI・BM・BZ・GC・GW・BTN等ソロ数値。個別値は参照欄で出典ごとに分離し、未取得の期間・母数を補いません。</span>`
+    + `<span class="summary-sub">式と入力の限界は下の「評価方法」に、確認済みの指標・取得範囲は「参照情報」に表示します。</span>`;
 }
 
 function soloCoverage() {
@@ -7071,16 +7112,17 @@ function soloCoverage() {
   };
 }
 function soloMethodHtml() {
-  return `<h3>🧮 ソロバトロワ評価の状態</h3>
-    <p><strong>主評価は判定保留。</strong> 現在の公開スナップショットでは、ソロ専用の対象帯・観測期間・キャラ別母数を一貫して確認できる根拠がそろっていません。全体勝率や使用率から上位帯ランキングを推定しません。</p>
-    <p><strong>参考として分離：</strong>BIはトロフィー帯重みの集計、BM/BZ/GCは対象帯を確認できない集計、GWは帯域・期間・母数の根拠不足です。Mobalystの全体集計、マップ別のDraftMeta/BrawlSignal/BrawlPlanet、直近YouTube（現スナップショット2クリエイター）は定義・観測窓が異なるため、順位へ合成せず個別に表示します。BrawlSignalのStarfruit Supernova表はTOP-4率（勝率・1位率ではない）で、30日窓は調整前データを含む可能性があります。追跡対象は公式リーダーボード起点・選択Mainで高トロ寄りのため全人口を代表しません。BrawlPlanetの集計期間は非公開です。</p>
-    <p><strong>以前の式について：</strong>旧5ソース合成、ベイズ補正、人気罠・特化補正は主評価に適用しません。これらの旧算出値がビルド欄に残る場合も「参考値」と明示し、順位順・Tier・おすすめ判定には使いません。条件適合データが確認できた範囲から再評価します。</p>`;
+  return `<h3>🧮 ソロバトロワ評価：サイト内モデル推定</h3>
+    <p><strong>モデル入力：</strong>Legendary+を軸にプロ/上位根拠を統合した総合v4スコアと、既存CHAR_TRAITSの生存・機動・索敵・チーム連携特性のみ。対象帯不明/全帯混在ソロ統計、未確認のマップ戦績、3v3の採用率・勝率を直接入力しません。総合v4を通じ上位帯3v3統計は間接的に反映されます。</p>
+    <p><strong>指数式（確率ではありません）：</strong>構造特性は各0〜3段階を中心50・1段階差12点（連携依存度は逆向き・1段階差8点）に変換。総合は「総合v4 35%・生存30%・機動15%・索敵15%・自立5%」、Top4安定は「25%・45%・10%・15%・5%」、1位狙いは「40%・10%・30%・15%・5%」。Tierは順位範囲で区切ったモデル表示です。</p>
+    <p><strong>限界：</strong>ソロ上位帯の直接データ、確率校正、独立した正解順位ベンチマークはありません。よって全キャラの表示確度は△（モデル推定・未校正）です。個別の勝率/Top4率/母数を推定値で作らず、観測できた参考値は出典別に分けて表示します。</p>
+    <p><strong>削除した主評価補正：</strong>帯域が不明な使用率・勝率から計算した人気罠/特化の加減点、旧5ソース合成と補正は主順位から外しました。ソース参考欄には残してもランキングには影響しません。</p>`;
 }
 
 function renderSolo() {
   const def = SOLO_MODE_DEFS[currentSoloMode];
-  document.getElementById("soloTierTitle").textContent = "ソロバトロワ 参考情報（" + def.label + "・順位保留）";
-  document.getElementById("soloTierNote").textContent = "主評価：判定保留（順位・Tier未確定）｜旧集計は参考のみ・順位判定に不使用｜参考スナップショット取得 " + (SOLO_META.updated_at || "—");
+  document.getElementById("soloTierTitle").textContent = "ソロバトロワ モデル推定（" + def.label + "・全111体）";
+  document.getElementById("soloTierNote").textContent = "サイト内モデル順位・指数（勝率ではない）｜全帯/帯不明ソロ数値は主評価に不使用｜確度△・未校正";
   renderSoloTiers();
   renderSoloBuilds();
   document.getElementById("soloSummary").innerHTML = soloSummaryHtml();
@@ -7129,7 +7171,20 @@ function mapStatsOf(key, skipPrior) {
       const s = ROSTER[i].k, r = rows[s] || [];
       const mo = mIdx && mIdx[s];
       if (!mo || mo.holdRanked || mo.final == null) {
-        byK[s] = { k: s, score: null, anchor: null, bi: null, biCal: null, statCon: null, gap: null, src: {}, raw: { spAdj: r[5], spGames: r[6] }, missing: ["ランク戦未計測"], tw: 0, yt: [], role: "", gapWhy: "", terrain: terrain, tAdj: 0, priorBlend: 0, priorSrc: "", v4Map: true };
+        const ov = v4OverallBase();
+        const ovScore = ov && !ov.hold[s] && Number.isFinite(ov.scores[s]) ? ov.scores[s] : null;
+        if (ovScore == null) {
+          byK[s] = { k: s, score: null, anchor: null, bi: null, biCal: null, statCon: null, gap: null, src: {}, raw: { spAdj: r[5], spGames: r[6] }, missing: ["総合v4土台未取得"], tw: 0, yt: [], role: "", gapWhy: "", terrain: terrain, tAdj: 0, priorBlend: 0, priorSrc: "", v4Map: true };
+          continue;
+        }
+        const modelTerrain = skipPrior ? 0 : Math.round(terrainRoleAdj(terrain, s, key) * V4_CFG.mapTerrainScale * 10) / 10;
+        const modelScore = Math.round(clamp(ovScore + modelTerrain, 5, 99) * 10) / 10;
+        byK[s] = { k: s, score: modelScore, prov: modelScore, anchor: Math.round(ovScore * 10) / 10, baseMode: ovScore, modeRank: null,
+          bi: null, biCal: null, statCon: null, gap: null, src: { overallV4: Math.round(ovScore * 10) / 10, terrain: modelTerrain },
+          raw: { spAdj: null, spGames: null, hqMapUse: null, hqMapWin: null, hqMapN: null, hqMapMeasured: false, provisional: true, estimateOnly: true },
+          missing: ["モード/HQマップ未計測：総合v4土台＋地形のモデル推定", "BS PICKは対象帯未確認のため不使用"], tw: 100, yt: [], role: "", gapWhy: "", terrain: terrain,
+          tAdj: modelTerrain, priorBlend: 0, priorSrc: "", v4Map: true, provisional: true, estimateOnly: true, estimateConfidence: "△" };
+        liveKeys.push(s);
         continue;
       }
       liveKeys.push(s);
@@ -7487,7 +7542,7 @@ function soloMapReferenceHtml(mapId) {
     return `<tr style="border-top:1px solid rgba(255,255,255,.07)"><th scope="row" style="padding:4px 6px;text-align:left;font-weight:600">${escRef(jpOf(k))}</th><td style="padding:4px 6px;text-align:right">${Number(r.rank)}</td><td style="padding:4px 6px;text-align:right">${Number(r.average).toFixed(2)}位</td><td style="padding:4px 6px;text-align:right">${o.rank?Number(o.rank)+"位":"—"}</td></tr>`;
   }).join("");
   const sameTxt = sameScaleJumps.length ? sameScaleJumps.slice(0,12).map(x=>`${escRef(jpOf(x.k))}（BP全体 ${x.sr}位→マップ ${x.mr}位 / +${x.jump}）`).join("、") : "該当なし";
-  return tHtml + extraHtml + `<details class="solo-bp-ref" style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(10,16,30,.55);font-size:12px;line-height:1.55"><summary style="cursor:pointer;font-weight:700;color:#FFD66B">Brawl Planet マップ固有実測（参考のみ・主評価非使用）全111体（鮮度${Math.round(freshness*100)}%）</summary><p style="margin:4px 0"><strong>取得</strong>: ${escRef(SOLO_BP_REF.retrievedUtc)}（観測期間・母数はサイト非開示のため総合スコア加減点なし）</p><p style="margin:4px 0"><strong>同尺度急上昇（BP全体→マップ+15位）</strong>: ${sameTxt}</p><p style="margin:4px 0"><strong>当サイト主評価との比較：</strong>ソロ主評価を保留しているため比較対象外。</p><div style="max-height:240px;overflow:auto;margin-top:6px"><table><thead><tr><th style="text-align:left">キャラ</th><th>マップ順位</th><th>平均順位</th><th>BP全体</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+  return tHtml + extraHtml + `<details class="solo-bp-ref" style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(10,16,30,.55);font-size:12px;line-height:1.55"><summary style="cursor:pointer;font-weight:700;color:#FFD66B">Brawl Planet マップ固有実測（参考のみ・主評価非使用）全111体（鮮度${Math.round(freshness*100)}%）</summary><p style="margin:4px 0"><strong>取得</strong>: ${escRef(SOLO_BP_REF.retrievedUtc)}（観測期間・母数はサイト非開示のため総合スコア加減点なし）</p><p style="margin:4px 0"><strong>同尺度急上昇（BP全体→マップ+15位）</strong>: ${sameTxt}</p><p style="margin:4px 0"><strong>当サイト主評価との比較：</strong>サイト内モデル順位との比較参考（モデル採点には不使用）。</p><div style="max-height:240px;overflow:auto;margin-top:6px"><table><thead><tr><th style="text-align:left">キャラ</th><th>マップ順位</th><th>平均順位</th><th>BP全体</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 
 function renderSoloToday() {
@@ -7545,7 +7600,8 @@ function renderMapBar() {
 }
 function mapPeriodsHtml(M) {
   const bzTot = BZ_HIGH_7D.meta.totalBattles || (BZ_HIGH_7D.leg.all.b + BZ_HIGH_7D.mas.all.b);
-  if (M.scope === "ranked") return "⏱ 集計期間：<b>モード土台</b>＝BrawlZoneの各Legendary／Masters-to-Pro 7日ページ（" + fmtNum(bzTot) + "戦、2026-12-31表示分）／<b>マップ差分</b>＝適合する現行HQ 7日上位帯窓なし（保存版は取得24時間超のため除外）／<b>除外</b>＝BS PICK（対象ランク帯未確認）。マップ順位はモード土台＋地形の暫定値。";
+  const mapMeta = (M && M.scope === "ranked") ? ((mapStatsOf(Object.keys(MAP_DATA.maps).find(k => MAP_DATA.maps[k] === M)) || {})._meta || {}) : {};
+  if (M.scope === "ranked") return "⏱ 集計期間：<b>モード土台</b>＝BrawlZoneの各Legendary／Masters-to-Pro 7日ページ（" + fmtNum(bzTot) + "戦、2026-12-31表示分）／<b>マップ差分</b>＝適合する現行HQ 7日上位帯窓なし（保存版は取得24時間超のため除外）／<b>除外</b>＝BS PICK（対象ランク帯未確認）。モード順位がある行はモードv4土台＋地形、モード未算定" + (mapMeta.modelEstimateCount || 0) + "行は総合v4土台＋地形のモデル推定。";
   return "⏱ 集計期間：<b>土台</b>＝BrawlZone 7日上位帯（" + fmtNum(bzTot) + "戦）／<b>マップ別上位帯</b>＝未計測のためモード土台＋地形のみ。";
 } function mapYtHeaderHtml(key) {
   const M = MAP_DATA.maps[key] || {};
@@ -7562,7 +7618,7 @@ function mapFormulaHtml() {
   if (isR) {
     return `<div class="src-note"><strong>🗺️ マップ別スコアの式 v4（${esc(M.jp || "")}・旧11/30〜集計除外済）</strong><br>`
       + `① <strong>土台＝新モード別スコア</strong>（総合パワー土台＋BrawlZone 7d Leg/M+の採用率・BAN率・勝率差分。Brawl HQは適合する7日窓が24時間以内の場合のみ追加し、保存版は鮮度基準外で除外。飛び抜け特化キャラは総合引戻し解除）。<br>`
-      + `② <strong>マップ差分＝適合するBrawl HQ 7日上位帯窓のみ</strong>（更新から24時間以内・対象窓確認済みの場合）。現在は有効なマップ別窓がないため、旧14日フォームを混ぜず、モード土台＋地形のみの暫定順位。<br>`
+      + `② <strong>マップ差分＝適合するBrawl HQ 7日上位帯窓のみ</strong>（更新から24時間以内・対象窓確認済みの場合）。現在は有効なマップ別窓がないため、旧14日フォームを混ぜず、モード土台＋地形を使用。モードv4が未算定の32行だけは総合v4土台＋地形のモデル推定として分離表示。<br>`
       + `③ <strong>補助</strong>：<code>地形×役割</code>相性補正（×${V4_CFG.mapTerrainScale}）。BS PICKは対象ランク帯を確認できないため主評価から除外。<br>`
       + `④ <strong>急上昇ジャンプ自動検知・検証</strong>：モード別→マップ別で +${V4_CFG.mapJumpRankTh}位以上（TOP${V4_CFG.mapJumpTopRank}圏）または +${V4_CFG.mapJumpScoreTh}点以上上がったキャラを自動スキャン。HQ標本十分(n≥110)・使用率増・利用可能な24hデータに逆行なしなら <b>📍マップ適性検証済</b> として維持し、根拠不足は <b>⚠抑制</b>（差分×${V4_CFG.mapDampMul}・最大+${V4_CFG.mapDampMax}点）。<br>`
       + `⑤ <strong>YouTubeマップ解説</strong>：全マップ必須にはせず、最新検証動画があるマップ（現在${Object.keys(MAP_YT.picks || {}).length}マップ）だけ上乗せ枠（+${V4_CFG.mapYtW1}/+${V4_CFG.mapYtW2}点）として適用。<br>`
@@ -7583,7 +7639,7 @@ function mapSourcesHtml() {
     + `<p><strong>急上昇ジャンプ自動検知・検証</strong>：総合→モード別（+18位以上または+12点以上）およびモード別→マップ別（+15位以上または+8.5点以上）の急上昇を毎回自動スキャンし、標本数・採用/BAN突出・複数ソース一致・24h勝率整合を満たすものは検証済として残し、根拠不足はノイズ抑制します。</p>`
     + `<p><strong>📺 YouTubeマップ解説（任意の上乗せ枠）</strong>：全マップ必須にはせず、最新検証動画があるマップ（${Object.keys(MAP_YT.picks || {}).length}マップ）だけ上乗せ（+3.0/+4.5点）します。調整前リセットと高速鮮度減衰は継続適用。</p>`
     + `<p><strong>🗓 今日のマップ（トロフィー通常ローテ）</strong>：開催中 ${esc(slotsTxt || "—")}（ローテ/予定${nt}マップも固定プールと同じv4方式。旧30日トロフィー統計不使用、HQマップ未計測時はモード土台＋地形のみの暫定推定）。</p>`
-    + `<p><strong>🗓 今日のソロマップ（${esc((S && S.jp) || "—")}）</strong>：ソロ主評価・順位は判定保留です。マップ固有値は独立した参考枠（DraftMeta・BrawlSignal・Mobalyst・BrawlPlanet）で指標と日付を分けて表示し、ソロ順位には合成しません。地形のタイル分類は比較参考で、ソロ順位に合成していません。</p>` + extraSourcesHtml();
+    + `<p><strong>🗓 今日のソロマップ（${esc((S && S.jp) || "—")}）</strong>：ソロ順位はサイト内モデル推定（全帯/帯不明ソロ統計は不使用）です。マップ固有値は独立した参考枠（DraftMeta・BrawlSignal・Mobalyst・BrawlPlanet）で指標と日付を分け、モデル順位へ合成しません。地形のタイル分類は比較参考で、ソロ順位に合成していません。</p>` + extraSourcesHtml();
 }
 function mapStatLine(r) {
   const m = r.ms || {}, raw = m.raw || {};
@@ -7629,6 +7685,7 @@ function mapBreakdownHtml(r) {
 function mapBadgesHtml(m, ctx) {
   const cls = ctx === "t" ? "tag" : "chip";
   const out = [];
+  if (m.estimateOnly) out.push('<span class="' + cls + ' warn" title="実測ではありません。総合v4土台＋地形特性によるサイト内モデル推定（このキャラのマップ実測未取得）">' + (ctx === "t" ? "推定" : "モデル推定（△）") + '</span>');
   if (m.jumpFlag === "verified_map") out.push('<span class="' + cls + ' jver" title="' + esc(m.jumpReason) + '">' + (ctx === "t" ? "適" : "📍マップ適性") + '</span>');
   if (m.jumpFlag === "map_noise_damped" || m.jumpFlag === "map_unverified_damped") out.push('<span class="' + cls + ' jdamp" title="' + esc(m.jumpReason) + '">' + (ctx === "t" ? "抑" : (m.provisional ? "⚠未検証・補正保留" : "⚠急上昇抑制")) + '</span>');
   if (m.role === "初手おすすめ") out.push('<span class="' + cls + ' role1" title="上位帯の採用率・マップ勝率差から抽出した先出し候補。ドラフト勝率の直接検証ではありません">先出し候補（統計）</span>');
@@ -7664,7 +7721,7 @@ function renderMapView() {
     + `<div class="mv-games">📊 実測: ${esc(mapSourcesShort(M))}</div>`
     + `<div class="mv-games">${mapPeriodsHtml(M)}</div>`
     + mapYtHeaderHtml(currentMap)
-    + (() => { const mm = (mapStatsOf(currentMap) || {})._meta || {}; const tjp = MAP_TERRAIN_JP[mm.terrain || MAP_TERRAIN[currentMap] || "mix"]; const stTxt = mm.provisionalMap ? `⚠️ HQマップ未計測（モード土台＋地形の暫定推定・急上昇${mm.dampedJumps || 0}件は実測不足で補正保留）` : (`先出し候補（統計）<b>${mm.firstCount || 0}体</b>・後出し候補（統計）<b>${mm.lastCount || 0}体</b>｜急上昇 検証済<b>${mm.verifiedJumps || 0}</b>/抑制<b>${mm.dampedJumps || 0}</b>${mm.spIsStale ? "｜BS PICK 時刻不明/24h超は除外" : ""}`); return `<div class="mv-src">🧱 地形：<b>${esc(tjp)}</b>｜${stTxt}<br>🧮 マップ別スコア v4 = モードv4土台＋${mm.provisionalMap ? "役割×地形相性のみ（暫定）" : "HQ直近7d/半減期3d差分＋役割×地形相性＋動画上乗せ（任意）"}（BS PICKは対象帯未確認のため不使用）</div>`; })()
+    + (() => { const mm = (mapStatsOf(currentMap) || {})._meta || {}; const tjp = MAP_TERRAIN_JP[mm.terrain || MAP_TERRAIN[currentMap] || "mix"]; const stTxt = mm.provisionalMap ? `⚠️ HQマップ未計測（モード土台＋地形の暫定推定。モード未算定${mm.modelEstimateCount || 0}体は総合v4土台＋地形モデル推定・急上昇${mm.dampedJumps || 0}件は実測不足で補正保留）` : (`先出し候補（統計）<b>${mm.firstCount || 0}体</b>・後出し候補（統計）<b>${mm.lastCount || 0}体</b>｜急上昇 検証済<b>${mm.verifiedJumps || 0}</b>/抑制<b>${mm.dampedJumps || 0}</b>${mm.spIsStale ? "｜BS PICK 時刻不明/24h超は除外" : ""}`); return `<div class="mv-src">🧱 地形：<b>${esc(tjp)}</b>｜${stTxt}<br>🧮 マップ別スコア v4 = モードv4土台＋${mm.provisionalMap ? "役割×地形相性のみ（暫定）" : "HQ直近7d/半減期3d差分＋役割×地形相性＋動画上乗せ（任意）"}（BS PICKは対象帯未確認のため不使用）</div>`; })()
     + `</div></div>`
     + mapBanHtml(currentMap)
     + `<div class="mv-top3">${top3}</div>`;
@@ -7687,7 +7744,7 @@ function mapCrossHtml(r) {
   if (m.v4Map) {
     const hqTxt = raw.hqMapUse != null
       ? `<b>${raw.hqMapUse}%</b>（比${raw.hqUseRatio}x・勝率${raw.hqMapWin}%・n=${fmtNum(raw.hqMapN)}）`
-      : (m.provisional ? "未計測（モード土台＋地形の暫定推定）" : "未計測");
+      : (m.estimateOnly ? "未計測（総合v4土台＋地形のモデル推定）" : (m.provisional ? "未計測（モード土台＋地形の暫定推定）" : "未計測"));
     const spTxt = raw.spAdj != null
       ? `<b>${raw.spAdj}%</b>（${fmtNum(raw.spGames)}件）`
       : (mm.spIsStale ? (mm.spAgeHours == null ? "時刻不明で除外" : "24h超で除外") : (m.provisional ? "暫定推定のため不適用" : "未取得"));
@@ -7703,7 +7760,7 @@ function renderMapCards(list) {
     const m = r.ms || {};
     const M = MAP_DATA.maps[currentMap] || {};
     const chips = [];
-    chips.push(`<span class="chip mode">${m.provisional ? "暫定: モード別v4土台＋地形（HQマップ未計測）" : "v4: モード別土台＋HQマップ差分＋地形（BS PICKは対象帯未確認のため不使用）"}</span>`);
+    chips.push(`<span class="chip mode">${m.estimateOnly ? "モデル推定: 総合v4土台＋地形（モード/HQ未計測）" : (m.provisional ? "暫定: モード別v4土台＋地形（HQマップ未計測）" : "v4: モード別土台＋HQマップ差分＋地形（BS PICKは対象帯未確認のため不使用）")}</span>`);
     if (m.missing && m.missing.length) chips.push(`<span class="chip miss">未取得/未算出: ${esc(m.missing.join("・"))}</span>`);
     if (mapIsToday(currentMap)) chips.push(`<span class="chip todaym">🗓 今日のマップ</span>`);
     chips.push(mapBadgesHtml(m));
@@ -7739,7 +7796,7 @@ function renderAll() {
   renderProfileLine();
 
   document.querySelectorAll(".mode-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.mode === currentMode));
-  document.querySelectorAll(".solo-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.soloMode === currentSoloMode));
+  document.querySelectorAll(".solo-btn").forEach(btn => { const active = btn.dataset.soloMode === currentSoloMode; btn.classList.toggle("active", active); btn.setAttribute("aria-pressed", String(active)); });
   const b = BANDS[currentBand];
   const m = MODES[currentMode];
   const isMode = currentMode !== "all";
@@ -7920,21 +7977,21 @@ function counterReason(targetK, oppK, oppWins) {
   const wG = oppWins ? op[1] : tr[1], lG = oppWins ? tr[1] : op[1];
   const wT = oppWins ? oTr : tTr, lT = oppWins ? tTr : oTr;
   const rs = [];
-  if (wG - lG >= 2) rs.push("射程差で距離管理しやすい");
-  else if (lG - wG >= 2 && (wT.mob >= 3 || wR === 6)) rs.push("高機動で懐に詰めて有利");
-  if (wT.wb >= 2 && (lR === 3 || lR === 1)) rs.push("壁破壊で遮蔽物を崩せる");
-  if (wT.water && !lT.water && lG <= 2) rs.push("水上移動で接近を防げる");
-  if (wT.scout >= 3 && (lR === 6 || lR === 1)) rs.push("草索敵で位置を暴きやすい");
-  if (wR === 1 && lR === 6) rs.push("耐久差で飛び込みを受け切れる");
-  else if (wR === 3 && (lR === 2 || lR === 0) && lT.wb < 2) rs.push("壁越しに安全に削りやすい");
-  else if (wR === 6 && lR === 3) rs.push("壁越し職へ奇襲が刺さりやすい");
-  else if (wR === 5 && lR === 1) rs.push("制圧/妨害で接近を抑えやすい");
-  else if (wR === 0 && lR === 1 && wG >= 2) rs.push("火力と間合いでタンクを溶かしやすい");
+  if (wG - lG >= 2) rs.push("相手より射程が長い構造");
+  else if (lG - wG >= 2 && (wT.mob >= 3 || wR === 6)) rs.push("高機動または接近型の構造");
+  if (wT.wb >= 2 && (lR === 3 || lR === 1)) rs.push("壁破壊の特性あり");
+  if (wT.water && !lT.water && lG <= 2) rs.push("水上移動の特性あり");
+  if (wT.scout >= 3 && (lR === 6 || lR === 1)) rs.push("草索敵の特性あり");
+  if (wR === 1 && lR === 6) rs.push("耐久型と接近型の組み合わせ");
+  else if (wR === 3 && (lR === 2 || lR === 0) && lT.wb < 2) rs.push("壁越し攻撃を想定した役割の組み合わせ");
+  else if (wR === 6 && lR === 3) rs.push("接近型と壁越し攻撃型の組み合わせ");
+  else if (wR === 5 && lR === 1) rs.push("制圧型と耐久型の組み合わせ");
+  else if (wR === 0 && lR === 1 && wG >= 2) rs.push("火力型と耐久型の組み合わせ");
   if (!rs.length) {
-    if (wT.surv > lT.surv && wG <= 2) rs.push("近中距離の撃ち合いで耐久有利");
-    else if (wT.syn > lT.syn) rs.push("盤面制圧・牽制力で押し勝ちやすい");
-    else if (wT.mob > lT.mob) rs.push("機動力差で不利な撃ち合いを回避しやすい");
-    else rs.push("対面レンジ・ロール相性でやや優位");
+    if (wT.surv > lT.surv && wG <= 2) rs.push("近中距離で生存特性が高い構造");
+    else if (wT.syn > lT.syn) rs.push("連携・制圧特性の差");
+    else if (wT.mob > lT.mob) rs.push("機動特性の差");
+    else rs.push("射程・役割の組み合わせ");
   }
   return rs.slice(0, 2).join("・");
 }
@@ -7947,7 +8004,7 @@ function counterPairCheck(targetK, oppK) {
   return { status: "single", label: "", title: present ? "Brawl Metaの勝率方向は未確定。BrawlZone値との一致判定は行わない" : "" };
 }
 
-function structCounterFallback(k) {
+function structCounterFallback(k, maxCandidates = 4) {
   const rd = (typeof ROLE_DATA !== "undefined" && ROLE_DATA[k]) ? ROLE_DATA[k] : null;
   if (!rd) return { counters: [], favored: [] };
   const role = rd[0], rng = rd[1];
@@ -7957,7 +8014,7 @@ function structCounterFallback(k) {
     if (e.k === k) return false;
     const r2 = ROLE_DATA[e.k]; if (!r2) return false;
     return roles.indexOf(r2[0]) >= 0 && (!preferWb || (CHAR_TRAITS[e.k] && CHAR_TRAITS[e.k].wb >= 2) || r2[1] >= rng);
-  }).slice(0, 4).map(e => ({ k: e.k, why: counterReason(k, e.k, oppWins) }));
+  }).slice(0, maxCandidates).map(e => ({ k: e.k, why: counterReason(k, e.k, oppWins) }));
   return { counters: pickBy(want, role === 3, true), favored: pickBy(favW, false, false) };
 }
 function csNormRow(kind, r, isCounter, targetK) {
@@ -8038,8 +8095,8 @@ function bindBk() {
 }
 function renderCsBar() {
   const bar = document.getElementById("csEnemyBar"); if (!bar) return;
-  const q = String(csQuery || "").toLowerCase();
-  const keys = ROSTER.filter(e => !q || String(e.jp).toLowerCase().includes(q) || String(e.k).toLowerCase().includes(q)).map(e => e.k);
+  const q = String(csQuery || "").trim();
+  const keys = ROSTER.filter(e => counterSearchMatches(e.k, q)).map(e => e.k);
   bar.innerHTML = keys.length ? keys.map(k => { const e = rosterByK()[k] || { jp: k }; return `<button type="button" class="cs-pill ${csEnemy === k ? "active" : ""}" data-csenemy="${esc(k)}" aria-pressed="${csEnemy === k ? "true" : "false"}">${faceHtml(k, e.jp, "sm")}<span>${esc(e.jp)}</span>${isOwn(k) ? '<span class="lvmark">Lv11</span>' : ""}</button>`; }).join("")
     : `<div class="cs-empty">「${esc(csQuery)}」に一致するキャラはいません</div>`;
   if (bar.querySelectorAll) bar.querySelectorAll("[data-csenemy]").forEach(b => b.addEventListener("click", () => {
@@ -8048,10 +8105,36 @@ function renderCsBar() {
     renderCsBar(); renderCsResult(); bindBk();
   }));
 }
+function counterSearchMatches(k, query) {
+  const q = normJp(query);
+  if (!q) return true;
+  const e = rosterByK()[k] || {};
+  const names = [e.jp, k].concat(BUILD_ALIASES[k] || []);
+  Object.keys(BRAWLIFY_NAME_ALIAS || {}).forEach(alias => { if (BRAWLIFY_NAME_ALIAS[alias] === k) names.push(alias); });
+  return names.some(name => normJp(name).includes(q));
+}
+function counterSearchModel(targetK) {
+  const fallback = typeof structCounterFallback === "function" ? (structCounterFallback(targetK, ROSTER.length) || {}) : {};
+  const ctx = typeof curPickCtx === "function" ? curPickCtx() : { kind: "all" };
+  const mapRows = ctx.kind === "map" && typeof mapStatsOf === "function" ? mapStatsOf(ctx.mapKey) : null;
+  const overall = typeof v4OverallBase === "function" ? v4OverallBase() : null;
+  const candidates = (fallback.counters || []).filter(x => x && x.k && x.k !== targetK);
+  const unique = Array.from(new Map(candidates.map(x => [x.k, x])).values());
+  const ranked = unique.map(x => {
+    const mapRow = mapRows && mapRows[x.k];
+    const mapScore = mapRow && Number.isFinite(mapRow.score) ? mapRow.score : null;
+    const overallScore = overall && overall.scores && Number.isFinite(overall.scores[x.k]) ? overall.scores[x.k] : null;
+    const score = mapScore != null ? mapScore : overallScore;
+    const rank = mapScore != null && mapRow && Number.isFinite(mapRow.rank) ? mapRow.rank : null;
+    return { k: x.k, why: x.why || "役割・射程・構造特性からのモデル仮説", score: score, rank: rank,
+      basis: rank != null ? "選択中マップ順位" : "総合v4モデル順位", estimateOnly: true, confidence: "△" };
+  }).sort((a, b) => (Number.isFinite(b.score) ? b.score : -1e9) - (Number.isFinite(a.score) ? a.score : -1e9) || a.k.localeCompare(b.k)).slice(0, 4);
+  return { items: ranked, context: ctx.kind === "map" ? "選択中マップ評価（未採点候補は総合v4）" : "総合v4モデル評価", confidence: "△", source: "structural-model-only" };
+}
 function renderCsResult() {
   const el = document.getElementById("csResult"); if (!el) return;
   if (!csEnemy || !rosterByK()[csEnemy]) {
-    el.innerHTML = `<div class="cs-empty">相手キャラを選ぶと、対面データの状態と登録済みの相性メモを確認できます。対面勝率の勝者側は未確認のため、カウンターおすすめは現在保留です。</div>`;
+    el.innerHTML = `<div class="cs-empty">相手キャラを選ぶと、サイト内モデルによるカウンター候補を表示します。日本語名・英語名・登録済み別名で検索できます。</div>`;
     return;
   }
   const k = csEnemy, e = rosterByK()[k], r = roleOf(k);
@@ -8060,7 +8143,12 @@ function renderCsResult() {
   const anti = cd.antiMeta || e.antiMeta || "";
   let html = `<div class="cs-head">${faceHtml(k, e.jp, "lg")}<span class="nm">${esc(e.jp)}</span>${isOwn(k) ? '<span class="badge own">Lv11登録済</span>' : ""}<button type="button" class="sheet-btn" data-bk="${esc(k)}">詳細</button></div>`;
   if (r) html += `<div class="cs-tags"><span class="chip rtag">${esc(r.role)}・${esc(r.range)}</span><span class="chip mode">立ち位置目安: ${esc(RANGE_POS[r.ri - 1] || "")}</span></div>`;
-  html += `<div class="cs-block"><h4>📊 対面相性：方向判定保留</h4><div class="cs-rev-note">対面勝率の主体（どちら側の勝率か）を一次情報で確認できないため、勝者・苦手・有利な相手を断定しません。全ランク値を含む方向由来のカウンター候補・おすすめ補正・耐性スコアは採点に使っていません。元の記録値はVS画面で記録順の参考値として確認できます。</div></div>`;
+  const model = counterSearchModel(k);
+  html += `<div class="cs-block"><h4>🛡️ カウンター候補：サイト内構造モデル推定（確度△）</h4><div class="cs-rev-note">ロール・射程による簡易条件で候補を絞り、該当者全体から${esc(model.context)}順に最大4体を表示しています。構造理由は役割・射程・CHAR_TRAITSの目安です。対面勝率・勝者方向を検証した実測推奨ではなく、確度は校正済み性能確率ではありません。直接対面の記録値は勝者方向が未確認のため、候補の採点に混ぜていません。</div>`;
+  if (model.items.length) {
+    html += `<div class="cs-list">${model.items.map((x, i) => { const ce = rosterByK()[x.k] || { jp: x.k }; const scoreText = x.rank != null ? `・選択中マップ ${x.rank}位` : (x.score != null ? `・総合指数 ${Math.round(x.score)}点` : ""); return `<button type="button" class="cs-row" data-bk="${esc(x.k)}" aria-label="${esc(ce.jp)}の詳細を開く。構造モデル候補、確度△"><span class="rk">${i + 1}</span>${faceHtml(x.k, ce.jp, "sm")}<span class="nm">${esc(ce.jp)}</span><span class="tag warn">モデル候補・確度△</span><span class="sub">${esc(x.why)}${scoreText}</span></button>`; }).join("")}</div>`;
+  } else html += `<div class="cs-empty">この相手には構造モデルから候補を作成できませんでした。</div>`;
+  html += `</div><div class="cs-block"><h4>📊 実測対面の状態</h4><div class="cs-rev-note">対面勝率の主体（どちら側の勝率か）を一次情報で確認できないため、勝者・苦手・有利な相手を断定しません。実測値はVS画面で記録順の参考値として別表示し、ここでのモデル候補には使用していません。</div></div>`;
   if (wk.length || cd.note || anti) {
     html += `<div class="cs-block"><h4>📝 登録済み相性メモ（未検証・主評価やおすすめに不使用）</h4>`;
     if (wk.length) html += `<div class="cs-memo"><b>メモ記載キャラ:</b> ${wk.map(x => esc(jpOf(x))).join("・")}</div>`;
@@ -8110,17 +8198,19 @@ function sheetHtml(k) {
       const cf = confOf(k, inSoloSheet ? "solo" : (currentMode === "all" ? "all" : "mode:" + currentMode));
       const cidx = curRankIndex(), ov = ((cidx.all || {})[k] || null), mv = currentMode !== "all" ? (((cidx.modes || {})[currentMode] || {})[k] || null) : null;
       const dl = inSoloSheet ? null : scopeDelta(currentMode !== "all" ? "mode:" + currentMode : "all", k);
-      const deltaText = inSoloSheet ? "順位判定保留のため比較対象外" : (dl && dl.d ? `${dl.d.rank > 0 ? "順位上昇 " + dl.d.rank : (dl.d.rank < 0 ? "順位下降 " + Math.abs(dl.d.rank) : "順位変動なし")}・${dltSign(dl.d.score)}点` : "未取得");
-      h += `<div class="sheet-block"><h4>🔎 順位の根拠・確度</h4><div class="cs-note"><b>表示範囲：</b>${inSoloSheet ? "ソロ" : currentMode === "all" ? "3v3総合" : "3v3・" + esc((MODES[currentMode] || {}).label || currentMode)}。${inSoloSheet ? "ソロ専用確度 未算定" : currentMode === "all" ? "総合専用確度 " + esc(cf.lvl || "未取得") : "この範囲専用の確度は未取得"}。別スコープの確度は転用しません。</div>`
-        + `<div class="cs-note"><b>参照：</b>${inSoloSheet ? "ソロ参照ソース欄を参照。順位への採用は保留" : "総合は検証済みプロYouTube 70%・World Finals 2026 8%・HQ/Brawl Meta Legendary+アンカー22%。GameWithおよび帯不明crossは主得点0%。モード／マップは別計算でこの割合を適用しません。"}</div>`
+      const deltaText = inSoloSheet ? "モデル変更前の比較対象なし" : (dl && dl.d ? `${dl.d.rank > 0 ? "順位上昇 " + dl.d.rank : (dl.d.rank < 0 ? "順位下降 " + Math.abs(dl.d.rank) : "順位変動なし")}・${dltSign(dl.d.score)}点` : "未取得");
+      h += `<div class="sheet-block"><h4>🔎 順位の根拠・確度</h4><div class="cs-note"><b>表示範囲：</b>${inSoloSheet ? "ソロ" : currentMode === "all" ? "3v3総合" : "3v3・" + esc((MODES[currentMode] || {}).label || currentMode)}。${inSoloSheet ? "モデル確度 △（未校正・実測確度なし）" : currentMode === "all" ? "総合専用確度 " + esc(cf.lvl || "未取得") : "この範囲専用の確度は未取得"}。別スコープの確度は転用しません。</div>`
+        + `<div class="cs-note"><b>参照：</b>${inSoloSheet ? "総合v4と構造特性から推定。ソロ参照ソース値は順位に不使用" : "総合は検証済みプロYouTube 70%・World Finals 2026 8%・HQ/Brawl Meta Legendary+アンカー22%。GameWithおよび帯不明crossは主得点0%。モード／マップは別計算でこの割合を適用しません。"}</div>`
         + `<div class="cs-note"><b>期間・試合数：</b>${inSoloSheet ? "ソロ参照ソース欄記載値。キャラ別集計 n は未取得" : "YouTube直近14日枠／BZ直近7日等、ソースごとに異なる。キャラ別統合試合数・共通期間は未取得"}。Legendary+ と Masters+ の母数は合算していません。${!inSoloSheet && currentMode === "all" && ov ? " 順位 " + ov[0] + "位・" + ov[1] + "点。" : ""}${!inSoloSheet && mv ? " モード順位 " + mv[0] + "位・" + mv[1] + "点。" : ""}</div>`
         + `<div class="cs-note"><b>前回差：</b>${deltaText}。差分の個別要因：未特定（原因不明）。</div></div>`;
     }
   }
   if (inSoloSheet) {
-    h += `<div class="sheet-block"><h4>🏆 ソロバトロワ：判定保留</h4>`
-      + `<div class="cs-note">ソロは10人個人戦です。順位・Tierは、上位帯・集計期間・母数を確認できるソロ専用根拠が不足しているため未確定です。</div>`
-      + `<div class="cs-note">旧スコア・補正は主評価に使いません。マップ固有の独立ソース値は「今日のソロマップ」内で、出典ごとに対象範囲を分けて表示します。</div></div>`;
+    const modelRow = soloEstimateModel().byK[k];
+    const modelScore = modelRow && modelRow.scores[currentSoloMode];
+    h += `<div class="sheet-block"><h4>🏆 ソロバトロワ：モデル推定</h4>`
+      + `<div class="cs-note">${esc(SOLO_MODE_DEFS[currentSoloMode].label)}：${modelScore ? esc(modelScore.rank) + "位・指数" + esc(modelScore.total) + "点・Tier " + esc(modelScore.tier) : "未取得"}。確度△（未校正）。実測順位・勝率・Top4率・1位率ではありません。</div>`
+      + `<div class="cs-note">高ランク3v3総合v4と構造特性を使う推定で、ソロ上位帯の直接実測や独立精度検証は未取得。帯不明のソロ参考値は主評価に使いません。</div></div>`;
     h += `<div class="sheet-block"><h4>🧩 おすすめビルド（参考） <span class="src" style="margin-left:6px;font-weight:500">順位評価とは独立</span></h4>${buildDetailHtml(k)}</div>`;
     return h; // ソロ詳細には3v3ドラフト用の情報を混在させない
   }
@@ -8154,9 +8244,9 @@ function sheetHtml(k) {
   h += `<div class="sheet-block"><h4>🚫 全ランク参考BAN（主BAN選定には不使用）</h4>`;
   h += bl.length ? `<div class="cs-note">${bl.slice(0, 6).map(x => `${esc(x[0])} <b>${x[1].toFixed(1)}%</b>（${x[2]}位）`).join("・")}${bl.length > 6 ? ` ほか${bl.length - 6}マップ` : ""}</div><div class="cs-note">BTN全ランク・旧30日 ${esc(MAP_BAN_META.from)}〜${esc(MAP_BAN_META.to)}・保存上位8体のみ。参考専用。上位帯マップ別BANではありません。</div>` : `<div class="cs-note">全ランクBAN参考データなし（上位帯マップ別BAN未取得）。主BAN評価には使用しません。</div>`;
   h += `</div>`;
-  h += `<div class="sheet-block"><h4>📊 データ確度・バイアス点検・ル2外れ値カット</h4>${(() => { const cf = confOf(k, "all"); const bv = biasV2Of(k); const scf = confOf(k, "solo"); const lRes = computeBand(e, "legend", "all"); const hc = (typeof hiddenCraftOf === "function") ? hiddenCraftOf(k) : null; let out = `<div class="cs-note"><b>3v3確度 ${cf.lvl}（${cf.score}/100）</b>：${esc(cf.reason)}</div><div class="cs-note"><b>ソロ主評価：判定保留（確度未算定）</b>：${esc(scf.reason)}</div>`; if (lRes && lRes.provisional) out += `<div class="bd-swap">🧪 <b>新キャラ暫定評価（保留解消・ランク戦集計待ち）</b>：${esc(lRes.provReason || "")}</div>`; if (hc) out += `<div class="cs-note">🔨 <b>隠れ職人検知</b>：総合${hc.ovRank}位ですが <b>${hc.modes.map(m => esc(m.label) + m.rank + "位").join("・")}</b> で上位安定（n≥2,000）。</div>`; if (lRes && lRes.outlierCuts && lRes.outlierCuts.length) out += `<div class="bd-swap">🛡️ <b>ル2 単独ソース外れ値カット適用（${lRes.outlierCuts.length}件）</b>：${lRes.outlierCuts.map(c => c.kind === "winsor" ? (esc(c.creator) + " " + c.raw + "→" + c.clipped + "(中央値" + c.med + ")") : (c.kind === "share" ? (esc(c.creator) + " 重み" + c.oldShare + "%→" + c.newShare + "%") : (esc(c.label) + " " + c.raw + "→" + c.clipped + "(合意" + c.med + ")"))).join("／")}</div>`; if (bv && bv.hateBan) out += `<div class="bd-swap">🚫 <b>嫌われBAN抑制 ${bv.hateAdj}pt</b>：${esc(bv.hateReason)}</div>`; if (bv && bv.popTrap) out += `<div class="bd-swap">📈 <b>人気使用バイアス抑制 ${bv.popAdj}pt</b>：${esc(bv.popReason)}</div>`; if (bv && bv.realBanProt) out += `<div class="cs-note">🛡️ <b>真の上位帯強BAN保護</b>：マスターBAN ${bv.mBan != null ? bv.mBan.toFixed(1) + "%" : "—"}（プロ/上位帯の実力裏付けがあるため抑制対象外）</div>`; return out; })()}</div>`;
+  h += `<div class="sheet-block"><h4>📊 データ確度・バイアス点検・ル2外れ値カット</h4>${(() => { const cf = confOf(k, "all"); const bv = biasV2Of(k); const scf = confOf(k, "solo"); const lRes = computeBand(e, "legend", "all"); const hc = (typeof hiddenCraftOf === "function") ? hiddenCraftOf(k) : null; let out = `<div class="cs-note"><b>3v3確度 ${cf.lvl}（${cf.score}/100）</b>：${esc(cf.reason)}</div><div class="cs-note"><b>ソロ順位：モデル推定・確度△（実測確度未算定）</b>：${esc(scf.reason)}</div>`; if (lRes && lRes.provisional) out += `<div class="bd-swap">🧪 <b>新キャラ暫定評価（保留解消・ランク戦集計待ち）</b>：${esc(lRes.provReason || "")}</div>`; if (hc) out += `<div class="cs-note">🔨 <b>隠れ職人検知</b>：総合${hc.ovRank}位ですが <b>${hc.modes.map(m => esc(m.label) + m.rank + "位").join("・")}</b> で上位安定（n≥2,000）。</div>`; if (lRes && lRes.outlierCuts && lRes.outlierCuts.length) out += `<div class="bd-swap">🛡️ <b>ル2 単独ソース外れ値カット適用（${lRes.outlierCuts.length}件）</b>：${lRes.outlierCuts.map(c => c.kind === "winsor" ? (esc(c.creator) + " " + c.raw + "→" + c.clipped + "(中央値" + c.med + ")") : (c.kind === "share" ? (esc(c.creator) + " 重み" + c.oldShare + "%→" + c.newShare + "%") : (esc(c.label) + " " + c.raw + "→" + c.clipped + "(合意" + c.med + ")"))).join("／")}</div>`; if (bv && bv.hateBan) out += `<div class="bd-swap">🚫 <b>嫌われBAN抑制 ${bv.hateAdj}pt</b>：${esc(bv.hateReason)}</div>`; if (bv && bv.popTrap) out += `<div class="bd-swap">📈 <b>人気使用バイアス抑制 ${bv.popAdj}pt</b>：${esc(bv.popReason)}</div>`; if (bv && bv.realBanProt) out += `<div class="cs-note">🛡️ <b>真の上位帯強BAN保護</b>：マスターBAN ${bv.mBan != null ? bv.mBan.toFixed(1) + "%" : "—"}（プロ/上位帯の実力裏付けがあるため抑制対象外）</div>`; return out; })()}</div>`;
   if (!inSoloSheet) {
-    h += `<div class="sheet-block"><h4>🏆 ソロバトロワ評価</h4><div class="cs-note">主評価は判定保留。条件適合する上位帯・観測期間・母数を一貫して確認できないため、旧ソロ補正・順位・勝率予測は表示・採点に使用しません。ソロは個人戦として扱います。</div></div>`;
+    h += `<div class="sheet-block"><h4>🏆 ソロバトロワ評価</h4><div class="cs-note">ソロ順位はモデル推定（総合v4＋ソロ構造特性）で表示し、勝率/1位率は推定しません。対象帯不明の旧ソロ統計は順位に使わず、実測確度・独立ベンチマークは未取得です。ソロは個人戦として扱います。</div></div>`;
     h += `<div class="sheet-block"><h4>🧩 おすすめビルド <span class="src" style="margin-left:6px;font-weight:500">${esc(buildSummaryObj(k).src || "")}</span></h4>${buildDetailHtml(k)}</div>`;
   } else {
     h += `</div></details>`;
@@ -8437,7 +8527,7 @@ function prioBasisHtml(r) {
   const f = v => (v == null || !isFinite(v)) ? "—" : (Math.round(v * 10) / 10);
   const riskTxt = p.tags.length ? p.tags.map(t => `<span class="prio-tag unconf">${esc(t)}・未確定</span>`).join(" ") : `<span class="prio-tag ${p.cls}">調整予告なし</span>`;
   const pf = r.prof ? `｜${esc(r.prof.pickType)}${r.prof.fpSafety != null ? "(安全度" + r.prof.fpSafety + ")" : ""}${r.prof.wb >= 2 ? "・壁破壊" : ""}${r.prof.water ? "・水上移動" : ""}` : "";
-  return `<div class="prio-basis">総合 <b>${f(r.overall)}</b>・ガチ <b>${f(r.legend)}</b>（総合力 ${f(r.base)}）｜汎用 <b>${r.cnt}/${r.measuredModes || 6}モード</b>（${PRIO_T}以上）・最低 <b>${f(r.floor)}</b>点｜ソロ <b>非使用（判定保留）</b>${pf}｜${riskTxt}｜${esc(p.p11note)}</div>`;
+  return `<div class="prio-basis">総合 <b>${f(r.overall)}</b>・ガチ <b>${f(r.legend)}</b>（総合力 ${f(r.base)}）｜汎用 <b>${r.cnt}/${r.measuredModes || 6}モード</b>（${PRIO_T}以上）・最低 <b>${f(r.floor)}</b>点｜ソロ <b>非使用（ソロは未校正モデル推定）</b>${pf}｜${riskTxt}｜${esc(p.p11note)}</div>`;
 }
 function prioCardHtml(r) {
   const f = v => (v == null || !isFinite(v)) ? "—" : Number(v).toFixed(1);
@@ -8446,7 +8536,7 @@ function prioCardHtml(r) {
 function prioRowHtml(r) {
   const f = v => (v == null || !isFinite(v)) ? "—" : v;
   const pf = r.prof ? `・${r.prof.pickType}` : "";
-  return `<button type="button" class="prio-row" data-bk="${esc(r.k)}"><span class="prk">${r.rank != null ? r.rank : "—"}</span>${faceHtml(r.k, r.jp, "sm")}<span class="pnm">${esc(r.jp)}${r.provisional ? ' <span class="jmark prov">暫</span>' : ""}${isOwn(r.k) ? ' <span class="lvmark">Lv11</span>' : ""}</span><span class="psc">${r.total != null ? r.total.toFixed(1) + "点" : "保留"}</span><span class="psub">汎用${r.cnt}/${r.measuredModes || 6}・最低${f(r.floor)}・ソロ非使用（判定保留）${esc(pf)}</span></button>`;
+  return `<button type="button" class="prio-row" data-bk="${esc(r.k)}"><span class="prk">${r.rank != null ? r.rank : "—"}</span>${faceHtml(r.k, r.jp, "sm")}<span class="pnm">${esc(r.jp)}${r.provisional ? ' <span class="jmark prov">暫</span>' : ""}${isOwn(r.k) ? ' <span class="lvmark">Lv11</span>' : ""}</span><span class="psc">${r.total != null ? r.total.toFixed(1) + "点" : "保留"}</span><span class="psub">汎用${r.cnt}/${r.measuredModes || 6}・最低${f(r.floor)}・ソロ非使用（ソロは未校正モデル推定）${esc(pf)}</span></button>`;
 }
 function prioFormulaHtml() {
   const w = PRIO_W_V3;
@@ -8455,7 +8545,7 @@ function prioFormulaHtml() {
     + `・総合力 ＝（環境Tier総合スコア＋ガチ勢スコア）÷2（環境Tierと単一ソース完全一致）<br>`
     + `・汎用性 ＝ 0.6×（6モード中、ガチ勢スコアが${PRIO_T}以上のモード数 ÷6 ×100）＋ 0.4×（計測モードの最低スコア）<br>`
     + `・判定保留の扱い：ランク戦上位帯実測が未計測のキャラは0点落ちさせず、下部の「判定保留」枠へ分離表示します<br>`
-    + `・ソロ適性：主評価が判定保留のため非使用（順位・点は優先度計算に使わず、配点は3v3重視の比率を適用）<br>`
+    + `・ソロ適性：モデルが未校正のため非使用（順位・点は優先度計算に使わず、配点は3v3重視の比率を適用）<br>`
     + `・調整リスク ＝ 50を基準に、12/26 #BPAssemble 予告の強化＋20／新バフィー＋15／弱体化−25（<b>未実装・未確定</b>）。11/11 バランス調整は実測変化を注記のみ<br>`
     + `・初手/後手構造候補・壁破壊・水上移動ラベルは多角プロファイル（${esc(MAP_TERRAIN_META.version)}地形連動）からの参考表示（勝率未検証・重み外）</div></details>`;
 }
@@ -8470,7 +8560,7 @@ function renderPriority() {
   const next5 = filtered.slice(0, 5);
   const b1 = false, bu = prioUnownedOnly;
   let h = `<div class="prio-tools"><div class="prio-tg" role="group" aria-label="ソロ加点切替">`
-    + `<button type="button" class="prio-btn" disabled aria-disabled="true" title="ソロ主評価は判定保留のため加点しません">ソロ加点：非使用（判定保留）</button>`
+    + `<button type="button" class="prio-btn" disabled aria-disabled="true" title="ソロモデルは未校正の推定値のため育成優先度には加点しません">ソロ加点：非使用（未校正モデル）</button>`
     + `<button type="button" class="prio-btn ${!b1 ? "active" : ""}" data-priomode="v3" aria-pressed="${!b1 ? "true" : "false"}">3v3重視（ソロ0%）</button></div>`
     + `<button type="button" class="prio-btn unown ${bu ? "active" : ""}" data-prioun="1" aria-pressed="${bu ? "true" : "false"}">未育成（Lv11以外）だけ</button></div>`;
   h += `<div class="cs-note">${bu ? (ownN ? "Lv11登録済み" + ownN + "体を除外して表示中。" : "Lv11登録が0体なので全対象から表示中（⚙持ちキャラ登録で登録すると未育成だけに絞れます）。") : "計測済み" + rows.length + "体から自動計算（判定保留" + heldRows.length + "体は別枠）。「未育成（Lv11以外）だけ」で今育てるべきキャラに絞れます。"}${query ? " 検索「" + esc(query) + "」適用中。" : ""}</div>`;
@@ -8511,7 +8601,7 @@ document.addEventListener("click", function(ev) {
   renderCsBar();
   renderCsResult();
   const csS = document.getElementById("csSearch");
-  if (csS) csS.addEventListener("input", e => { csQuery = (e.target && e.target.value ? e.target.value : "").trim(); renderCsBar(); });
+  if (csS) csS.addEventListener("input", e => { csQuery = (e.target && e.target.value ? e.target.value : "").trim(); if (csEnemy && csQuery && !counterSearchMatches(csEnemy, csQuery)) csEnemy = null; renderCsBar(); renderCsResult(); });
   const ownBtn = document.getElementById("ownEditBtn"); if (ownBtn) ownBtn.addEventListener("click", openOwnModal);
   const ownBtnS = document.getElementById("ownEditBtnS"); if (ownBtnS) ownBtnS.addEventListener("click", openOwnModal);
   const ownC = document.getElementById("ownClose"); if (ownC) ownC.addEventListener("click", closeOwnModal);
@@ -8587,11 +8677,13 @@ function vsInfo(k) {
   const r = roleOf(k), ye = ytEntryOf(k), pc = proConsensusOf(k);
   const rk = vsRankIndex()[k] || { rank: null, tier: null };
   const ytSc = ye && ye.score != null ? ytFreshScore(ye) : null;
+  const soloModelRow = soloEstimateModel().byK[k];
+  const soloAll = soloModelRow && soloModelRow.scores.all, soloTop4 = soloModelRow && soloModelRow.scores.top4, soloWin = soloModelRow && soloModelRow.scores.win;
   return { k: k, jp: e.jp, total: (a ? a.total : null), legend: (l ? l.total : null), holdRanked: !!(l && l.holdRanked), provisional: !!(l && l.provisional),
     rank: rk.rank, tier: rk.tier,
-    solo: null, soloRank: null, soloTier: null,
-    soloT4: null, soloT4Rank: null, soloT4Tier: null,
-    soloWin: null, soloWinRank: null, soloWinTier: null,
+    solo: soloAll ? soloAll.total : null, soloRank: soloAll ? soloAll.rank : null, soloTier: soloAll ? soloAll.tier : null,
+    soloT4: soloTop4 ? soloTop4.total : null, soloT4Rank: soloTop4 ? soloTop4.rank : null, soloT4Tier: soloTop4 ? soloTop4.tier : null,
+    soloWin: soloWin ? soloWin.total : null, soloWinRank: soloWin ? soloWin.rank : null, soloWinTier: soloWin ? soloWin.tier : null,
     modes: modes,
     role: r ? (r.role + "・" + r.range) : null, ban: (l && l.ban != null ? l.ban : (e.ban != null ? e.ban : null)),
     bscBan: _bst ? _bst[1] : null, bscPick: _bst ? _bst[0] : null, bzBan: _bz && _bz.bb != null ? _bz.bb : null,
@@ -8653,7 +8745,7 @@ function vsRowHtml(label, tip, a, b, higherBetter, neutral) {
 /* 1キャラ分の詳細テキスト群（苦手・得意・ビルド・調整リスク・自動補正・汎用性・YT・対策されやすい） */
 function vsDetailHtml(d) {
   let h = `<div class="vs-chead">${faceHtml(d.k, d.jp, "lg")}<span class="nm">${esc(d.jp)}</span>${isOwn(d.k) ? ' <span class="lvmark">Lv11</span>' : ""}</div>`;
-  h += `<div class="vs-rl">${d.role ? esc(d.role) : "役割 未取得"}｜総合 ${vsNum(d.total)}点（${d.rank ? d.rank + "位・" + esc(d.tier || "") : "判定保留"}）／ソロ ${vsNum(d.solo)}点（${d.soloRank ? d.soloRank + "位・" + esc(d.soloTier || "") : "—"}）</div>`;
+  h += `<div class="vs-rl">${d.role ? esc(d.role) : "役割 未取得"}｜総合 ${vsNum(d.total)}点（${d.rank ? d.rank + "位・" + esc(d.tier || "") : "判定保留"}）／ソロモデル推定 ${vsNum(d.solo)}点（${d.soloRank ? d.soloRank + "位・" + esc(d.soloTier || "") : "—"}）</div>`;
   if (d.countered && d.countered.elig && d.countered.hit) {
     h += `<div class="vs-sec vs-ctr"><h5>🛡️ 対策されやすい</h5>${esc(counteredText(d.k))}</div>`;
   }
@@ -8708,7 +8800,7 @@ function renderVs() {
   } else {
     dirVd = `<div class="vs-vd none"><span class="lbl">⚔️ 直接対面</span><span class="who">実測なし</span><span class="sub">この2体の直接対面データは未収録</span></div>`;
   }
-  h += `<div class="vs-verdict">${vd("🏆 総合（環境Tier）", da.total, db.total, totA, totB)}${vd("🏆 ソロ（総合）", da.solo, db.solo, soA, soB)}${dirVd}</div>`;
+  h += `<div class="vs-verdict">${vd("🏆 総合（環境Tier）", da.total, db.total, totA, totB)}<div class="vs-vd tie"><span class="lbl">🏆 ソロ（モデル推定）</span><span class="who">未校正・確度△</span><span class="sub">${soA} ／ ${soB}</span></div>${dirVd}</div>`;
 
   /* ── 項目別の比較表（すべて環境Tier表・ソロ表・実測と同一の数値） ── */
   const S = (v, suf) => (v == null || !isFinite(v)) ? "—" : (Math.round(v * 10) / 10) + (suf || "");
@@ -8716,9 +8808,9 @@ function renderVs() {
   h += `<div class="vs-tbl" role="table" aria-label="項目別比較">`;
   h += `<div class="vs-tr vs-tr-h"><span class="vs-td k">項目</span><span class="vs-td">${faceHtml(da.k, da.jp, "sm")} ${nameA}</span><span class="vs-td">${faceHtml(db.k, db.jp, "sm")} ${nameB}</span></div>`;
   h += vsRowHtml("総合（ガチ勢）", "環境Tier表の総合スコア（" + PRO_YT_LATEST.updated_at + " 更新・単一ソース）", rowA(S(da.total), da.rank ? da.rank + "位・" + (da.tier || "") : "判定保留", da.total), rowA(S(db.total), db.rank ? db.rank + "位・" + (db.tier || "") : "判定保留", db.total));
-  h += vsRowHtml("ソロ 総合", "ソロバトロワ 総合スコア（" + SOLO_META.updated_at + " 更新・単一ソース）", rowA(S(da.solo), da.soloRank ? da.soloRank + "位・" + (da.soloTier || "") : "—", da.solo), rowA(S(db.solo), db.soloRank ? db.soloRank + "位・" + (db.soloTier || "") : "—", db.solo));
-  h += vsRowHtml("ソロ top4安定", "ソロバトロワ top4安定スコア", rowA(S(da.soloT4), da.soloT4Rank ? da.soloT4Rank + "位・" + (da.soloT4Tier || "") : "—", da.soloT4), rowA(S(db.soloT4), db.soloT4Rank ? db.soloT4Rank + "位・" + (db.soloT4Tier || "") : "—", db.soloT4));
-  h += vsRowHtml("ソロ 1位狙い", "ソロバトロワ 1位狙いスコア", rowA(S(da.soloWin), da.soloWinRank ? da.soloWinRank + "位・" + (da.soloWinTier || "") : "—", da.soloWin), rowA(S(db.soloWin), db.soloWinRank ? db.soloWinRank + "位・" + (db.soloWinTier || "") : "—", db.soloWin));
+  h += vsRowHtml("ソロ 総合（モデル推定）", "総合v4と構造特性の未校正モデル指数（実測勝率ではない）", rowA(S(da.solo), da.soloRank ? da.soloRank + "位・" + (da.soloTier || "") : "—", da.solo), rowA(S(db.solo), db.soloRank ? db.soloRank + "位・" + (db.soloTier || "") : "—", db.solo), true, true);
+  h += vsRowHtml("ソロ top4安定（モデル推定）", "Top4安定の未校正モデル指数（実測Top4率ではない）", rowA(S(da.soloT4), da.soloT4Rank ? da.soloT4Rank + "位・" + (da.soloT4Tier || "") : "—", da.soloT4), rowA(S(db.soloT4), db.soloT4Rank ? db.soloT4Rank + "位・" + (db.soloT4Tier || "") : "—", db.soloT4), true, true);
+  h += vsRowHtml("ソロ 1位狙い（モデル推定）", "1位狙いの未校正モデル指数（実測1位率ではない）", rowA(S(da.soloWin), da.soloWinRank ? da.soloWinRank + "位・" + (da.soloWinTier || "") : "—", da.soloWin), rowA(S(db.soloWin), db.soloWinRank ? db.soloWinRank + "位・" + (db.soloWinTier || "") : "—", db.soloWin), true, true);
   const versCell = (d) => d.vers ? (d.vers.hold ? rowA("保留", "実測" + d.vers.n + "/6", null) : rowA(Math.round(d.vers.v) + "点", "補正" + (d.vers.adj ? (d.vers.adj > 0 ? "+" : "−") + Math.abs(d.vers.adj) : "0") + "点", d.vers.v)) : rowA("—", "", null);
   h += vsRowHtml("🌐 汎用性", "🌐汎用性（総合のみ・6モード実測 mean−0.5×偏り）", versCell(da), versCell(db));
   h += vsRowHtml("📺 最新プロYT", "最新プロYouTube（直近14日・ユニーククリエイター1票化・鮮度減衰後）。括弧内は ユニーク人数 uN／推薦クリエイター recU。", rowA(S(da.yt) + "点", da.yt != null ? "uN" + da.ytU + "人・推薦" + da.recU + "人" : "言及なし", da.yt), rowA(S(db.yt) + "点", db.yt != null ? "uN" + db.ytU + "人・推薦" + db.recU + "人" : "言及なし", db.yt));
@@ -8868,11 +8960,11 @@ function extraSourcesHtml() {
   return `<p><strong>🚫 ガチバトルのマップ別BAN（上位帯未取得・おすすめ保留）</strong>：確認できるBTNのマップ別BANは全ランク・旧30日データのため、主BAN候補選定・マップBANおすすめ・嫌われBAN補正には使用しません。キャラ詳細では全ランク値を参考情報として分離表示します。信頼できる上位帯マップ別BANが取得できるまではおすすめを保留し、全ランク値やモード全体BANで代用しません。</p>`
   + `<p><strong>🎯 対面データの扱い（2026-12-31監査）</strong>：Brawl Meta（brawlstats.org・レジェンド以上・12月）とBrawlZone（ランク戦21日・全ランク・12/29取得）に対面記録はありますが、勝率主体を一次情報で確認できません。記録値はVS画面に順序・主体未確認の参考値としてのみ表示し、勝者・有利不利・カウンター候補・苦手バッジ・耐性スコア・おすすめ補正には使いません。旧 COUNTER_DB は未検証メモとして分離。</p>`
   + `<p><strong>🧩 おすすめビルド 全111体（2026-12-29 夜⑤にTOP30から拡大）</strong>：全111体のガジェット・スタパ・ギア2・ハイパーチャージを、<strong>Draft Lookout「Suggested build」（2026-12-28）</strong>の推奨と切替メモ、<strong>Brawl Meta マスター以上所持者の使用率（2026年12月）</strong>、<strong>BrawlZone 初回購入者の勝率（2026-12-29）</strong>の3ソースで照合して収録。数値は各ソースの実測値のままで、創作はしていません（2026-12-29 夜⑤に全111体へ拡大。エリザベスは brawlstats／DL／BZ の英語表記「Piper」＝同ID 16000015 から、ルビー・レイもBM使用率・BZ初回購入勝率・DL推奨を取得済み）。既存の画像つき6体（シェリー・ゲイル・チェスター・コーデリアス・サージ・ストゥー）はソロタブのビルドカードをそのまま使用。</p>`
-  + `<p><strong>📈 育成優先度ランキング（現行配点）</strong>：総合力45%＋汎用性35%＋調整リスク20%で全111体を自動計算（手動順位なし）。ソロ適性は主評価保留のため配点0%。調整リスクは 12/26 #BPAssemble 予告（未実装・未確定）の強化＋20／新バフィー＋15／弱体化−25と、11/11 バランス調整の実測変化（BrawlZone Patch Impact・2026-10-28〜11-11 vs 11-12〜11-26）の注記。</p>`
+  + `<p><strong>📈 育成優先度ランキング（現行配点）</strong>：総合力45%＋汎用性35%＋調整リスク20%で全111体を自動計算（手動順位なし）。ソロ適性は未校正のモデル推定のため配点0%。調整リスクは 12/26 #BPAssemble 予告（未実装・未確定）の強化＋20／新バフィー＋15／弱体化−25と、11/11 バランス調整の実測変化（BrawlZone Patch Impact・2026-10-28〜11-11 vs 11-12〜11-26）の注記。</p>`
   + `<p><strong>🛡️ 役割・相性メモ</strong>：役割・射程と、古い COUNTER_DB 等の相性メモは別データです。相性メモは未検証の参考記録で、現在の勝率方向や有利不利を示す根拠にはせず、順位・バッジ・自動おすすめに使いません。構造メモをVSに表示する場合も勝率実測ではないと明記します。</p>`
   + `<p><strong>⏳ 高速鮮度減衰・調整後リセット・📐 パーセンタイル正規化（2026-12-30 v3）</strong>：プロYouTubeは平常時 <code>0.5^(日数/7)</code>（28日超除外）、大規模調整後21日間は <code>0.5^(日数/3.5)</code>（21日超除外）を full-tier 票含む全経路で適用。大規模調整前は0%リセット（大会WF2026含む）・個別小調整前(同日含)は×0.10。調整直後は30d/14d/7d統計も経過比率で自動縮小し直近データへ素早く切り替えます。動画Tier表は固定ラベルをやめ、全行の人数・並びから順位パーセンタイルで採点（新キャラ追加時も同じ）。統計クロスは直近ウィンドウ（BS PICK 24h・BZ 7日）をやや厚く（SP 3→5・BZ 5→6・HQ 4→3）。</p>`
   + `<p><strong>🧪 旧・直近補正（総合では非適用・参考診断値のみ）</strong>：直近指数と30日アンカーの差による総合スコア加減点は二重補正・平均回帰を招くため廃止（<code>recAdj = 0</code>）。現在は鮮度半減期（平常7日／調整後3.5日）とMasters 7d vs Diamond 7dのV2抑制で反映します。</p>`
-  + `<p><strong>⚖️ 実適用バイアス抑制（2026-12-31 監査同期）・VS比較・今日のおすすめ</strong>：<b>3v3総合</b>では旧3補正（<code>biasOf</code>）と汎用性補正（<code>versAdj</code>）を非適用（<code>0点</code>・診断参考のみ）とし、<b>Masters 7d 人気罠抑制（<code>biasV2Of</code>）＋確度の保守縮小（<code>confOf</code>）。Diamond 7dとの比較は嫌われBANの参考警告のみ</b>を実適用しています。<b>モード別</b>では <code>biasModeOf</code> は詳細診断表示とv4未生成時の旧式フォールバックに限られます、<b>ソロ</b>の旧主評価記述（5ソース中央値±25pt等）は旧方式の参考記述で、現行のソロ主評価は判定保留です。ダイヤ以下・全帯混在はメイン得点・確度に使用しません（嫌BAN差は警告表示のみ）。VS比較・今日のおすすめも同一ソースで同期。</p>`
+  + `<p><strong>⚖️ 実適用バイアス抑制（2026-12-31 監査同期）・VS比較・今日のおすすめ</strong>：<b>3v3総合</b>では旧3補正（<code>biasOf</code>）と汎用性補正（<code>versAdj</code>）を非適用（<code>0点</code>・診断参考のみ）とし、<b>Masters 7d 人気罠抑制（<code>biasV2Of</code>）＋確度の保守縮小（<code>confOf</code>）。Diamond 7dとの比較は嫌われBANの参考警告のみ</b>を実適用しています。<b>モード別</b>では <code>biasModeOf</code> は詳細診断表示とv4未生成時の旧式フォールバックに限られます、<b>ソロ</b>は高ランク総合v4土台＋構造特性のモデル順位を表示し、帯不明ソロ統計は不使用。確度は△・独立精度検証は未実施です。ダイヤ以下・全帯混在はメイン得点・確度に使用しません（嫌BAN差は警告表示のみ）。VS比較・今日のおすすめも同一ソースで同期。</p>`
   + `<p><strong>🏆 ソロ「今日のマップ」画像・勝率（2026-12-29 夜②）</strong>：今日のソロマップ（${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.jp) || "—")}）の公式マップ画像（assets/maps/${esc((MAP_DATA.active && MAP_DATA.active.solo && MAP_DATA.active.solo.id) || "")}.webp）と、ソロ全体参考TOP10に加え、Starfruit Supernovaでは上位150人実測（Mobalyst 12/10–24）と全帯混在の参考値（BTN・BrawlHub＝参考・不安定／メイン評価非使用）を分離表示します。データキーは <code>MAP_DATA.active.solo</code>（毎朝の自動更新・🗺️今日のマップ1時間更新と同一構造）。</p>`
 }
 
